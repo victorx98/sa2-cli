@@ -69,6 +69,28 @@ sa2 whoami
 {"data":{"id":"8b93fc3c-c385-43fd-bf90-bfe24a6c7faa","email":"you@example.com","roles":["student"]}}
 ```
 
+### 查看我名下的学生
+
+```sh
+sa2 students list
+sa2 students list --page 2 --page-size 50
+```
+
+使用当前登录账号及其顾问角色查询名下学生，管理员也使用个人范围。每次返回一页，默认第 1 页、每页 20 人，`--page-size` 支持 1–100。结果中的 `data.students` 包含学生 ID、中文名和英文名，分页信息位于 `data.total`、`data.page`、`data.pageSize` 和 `data.totalPages`。
+
+### 查询、推荐及分配长期导师
+
+```sh
+sa2 students mentors list --student-id "$STUDENT_ID"
+sa2 students mentors recommend --student-id "$STUDENT_ID" --page 1 --page-size 20
+sa2 students mentors assign --student-id "$STUDENT_ID" --mentor-id "$MENTOR_ID"
+sa2 students mentors assign --student-id "$STUDENT_ID" --mentor-id "$MENTOR_ID" --confirm
+```
+
+`list` 返回现有的导师关系。`recommend` 根据学生已保存的目标岗位匹配导师，沿用服务端的评分和价格档位排序。两者均通过 `data.mentors` 返回结果。
+
+`assign` 先检查关系是否已存在，默认只返回预览。选定具体学生和导师后加 `--confirm` 创建长期关系。已存在的关联返回 `alreadyAssigned: true`。如遇 `MENTOR_ASSIGNMENT_OUTCOME_UNKNOWN`，先用 `list` 核对该导师是否已关联，再决定后续操作。
+
 ### 清除本地会话
 
 ```sh
@@ -112,6 +134,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 ## Agent Skill
 
 将 [agent-cli-usage](./skills/agent-cli-usage/SKILL.md) 所在目录按 Agent 宿主支持的方式注册，再为宿主提供已安装的 `sa2` 和对应的 OS 凭据库。Skill 说明输入模式、结果解析和失败恢复。
+查询名下学生、推荐及关联长期导师使用 [sa2-manage-student-mentors](./skills/sa2-manage-student-mentors/SKILL.md)。
 
 ### 在本地 Codex 中使用
 
@@ -125,6 +148,7 @@ ln -s "$PWD/skills/agent-cli-usage" "$HOME/.agents/skills/agent-cli-usage"
 ln -s "$PWD/skills/sa2-book-session" "$HOME/.agents/skills/sa2-book-session"
 ln -s "$PWD/skills/sa2-manage-session" "$HOME/.agents/skills/sa2-manage-session"
 ln -s "$PWD/skills/sa2-manage-monthly-report" "$HOME/.agents/skills/sa2-manage-monthly-report"
+ln -s "$PWD/skills/sa2-manage-student-mentors" "$HOME/.agents/skills/sa2-manage-student-mentors"
 ```
 
 在 Codex 中输入 `/skills` 查看列表，也可以显式调用：
@@ -152,7 +176,7 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
 发布前从仓库根目录运行 `go run ./tools/contract -runtime https://sa2.mentorx.org`（本地改用 `http://localhost:8094`）。检查只读取公开的 `/api/docs-json`，逐项比较 CLI 使用的操作、参数与关联数据结构，同时报告全部缺失和差异。源码快照仍用 `go run ./tools/contract -check` 验证。
 
 1. 确认目标提交的 CI 已通过，在预发布验证目标宿主的认证链路和峰值续期负载，再由维护者创建发行 tag。
-2. 在 Linux、macOS 和 Windows 的 amd64 环境中检出同一 tag。从仓库根目录用 Bash 执行以下命令，Windows 可使用 Git Bash。
+2. 在 GitHub Actions 对该 tag 手动运行 `CLI checks`，通过后下载三平台的 `sa2-*` 构建产物并将归档放入 `dist/`。也可在 Linux、macOS 和 Windows 的 amd64 环境中检出同一 tag，从仓库根目录用 Bash 生成归档。
 
    ```bash
    set -e
@@ -184,7 +208,7 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    sha256sum "sa2_${sa2_version}_"{linux,darwin,windows}-amd64.tar.gz agent-cli-usage.zip > checksums.txt
    ```
 
-   macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传三个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。Actions 只运行 CI 检查。
+   macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传三个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。
 
 实施与验收条件见 [Go 安全重构方案](./docs/plans/active/2026-11-19-go-migration.md)。
 

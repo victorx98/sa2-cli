@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -78,11 +79,27 @@ jobs:
         env:
           CGO_ENABLED: ${{ matrix.cgo }}
           SA2_BINARY: sa2${{ matrix.suffix }}
+          SA2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
         run: |
           mkdir -p dist
-          go build -trimpath -o "dist/$SA2_BINARY" ./cmd/sa2
-          test "$(./dist/"$SA2_BINARY" --version | tr -d '\r')" = dev
+          go build -trimpath -ldflags "-X main.version=$SA2_VERSION" -o "dist/$SA2_BINARY" ./cmd/sa2
+          test "$(./dist/"$SA2_BINARY" --version | tr -d '\r')" = "$SA2_VERSION"
           ./dist/"$SA2_BINARY" --help
+      - name: Package release executable
+        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
+        shell: bash
+        env:
+          SA2_BINARY: sa2${{ matrix.suffix }}
+          SA2_VERSION: ${{ github.ref_name }}
+          SA2_PLATFORM: ${{ matrix.platform }}
+        run: tar -czf "dist/sa2_${SA2_VERSION}_${SA2_PLATFORM}.tar.gz" -C dist "$SA2_BINARY"
+      - name: Upload release archive
+        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sa2-${{ matrix.platform }}
+          path: dist/sa2_${{ github.ref_name }}_${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
 
   upstream-contract:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

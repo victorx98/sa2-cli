@@ -58,7 +58,8 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 	}
 	commit := path == "/api/services/session-bookings/commit"
 	milestonePatch := method == "PATCH" && strings.HasPrefix(path, "/api/reports/students/") && strings.Contains(path, "/monthly-service-reports/") && strings.Contains(path, "/milestones/")
-	uncertainWrite := commit || milestonePatch
+	mentorAssignment := method == http.MethodPost && strings.HasPrefix(path, "/api/students/") && strings.HasSuffix(path, "/mentors")
+	uncertainWrite := commit || milestonePatch || mentorAssignment
 	// Go may transparently replay requests carrying an idempotency key on a stale connection.
 	if uncertainWrite {
 		req.GetBody = nil
@@ -96,6 +97,9 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 			Error     json.RawMessage `json:"error"`
 		}
 		_ = json.Unmarshal(raw, &detail)
+		if mentorAssignment && res.StatusCode == http.StatusNotFound && detail.Message == "Student mentor relation created but not found" {
+			return ErrOutcomeUnknown
+		}
 		if res.StatusCode == http.StatusNotFound && strings.HasPrefix(path, "/api/services/session-bookings/") &&
 			(detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
 			return ErrBookingAPINotDeployed
