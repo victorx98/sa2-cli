@@ -1,6 +1,18 @@
 {
   "components": {
     "schemas": {
+      "AddStudentMentorRequestDto": {
+        "properties": {
+          "mentorId": {
+            "description": "Mentor user ID (UUID)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mentorId"
+        ],
+        "type": "object"
+      },
       "AuthResponseDto": {
         "properties": {
           "accessToken": {
@@ -1441,6 +1453,41 @@
         ],
         "type": "object"
       },
+      "PaginatedStudentCounselorViewResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Student list data",
+            "items": {
+              "$ref": "#/components/schemas/StudentCounselorViewResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of records",
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages",
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
       "PatchMonthlyServiceReportMilestoneDto": {
         "properties": {
           "expectedUpdatedAt": {
@@ -1477,6 +1524,76 @@
         "required": [
           "reportPeriod",
           "expectedUpdatedAt"
+        ],
+        "type": "object"
+      },
+      "RecommendedStudentMentorListResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendedStudentMentorResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "RecommendedStudentMentorResponseDto": {
+        "properties": {
+          "company": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentMentorCompanyResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "mentorId": {
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "priceLevel": {
+            "type": "number"
+          },
+          "rating": {
+            "nullable": true,
+            "type": "number"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "mentorId",
+          "priceLevel"
         ],
         "type": "object"
       },
@@ -1850,6 +1967,317 @@
           "contract_number",
           "product",
           "status"
+        ],
+        "type": "object"
+      },
+      "StudentCounselorViewResponseDto": {
+        "properties": {
+          "aiResumeSummary": {
+            "description": "AI resume summary",
+            "type": "string"
+          },
+          "backgroundInfo": {
+            "description": "Background info",
+            "type": "string"
+          },
+          "counselorStatus": {
+            "description": "Counselor status",
+            "type": "string"
+          },
+          "counselorType": {
+            "description": "Counselor type",
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "customerImportance": {
+            "description": "Customer importance",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email address",
+            "type": "string"
+          },
+          "gender": {
+            "description": "Gender",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "grades": {
+            "description": "Grades",
+            "type": "string"
+          },
+          "graduateCollege": {
+            "description": "Graduate college ID",
+            "type": "string"
+          },
+          "graduateCollegeNameEn": {
+            "description": "Graduate college name in English",
+            "type": "string"
+          },
+          "graduateCollegeNameZh": {
+            "description": "Graduate college name in Chinese",
+            "type": "string"
+          },
+          "graduateGraduationDate": {
+            "description": "Graduate graduation date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "graduateMajor": {
+            "description": "Graduate major ID",
+            "type": "string"
+          },
+          "graduateMajorNameEn": {
+            "description": "Graduate major name in English",
+            "type": "string"
+          },
+          "graduateMajorNameZh": {
+            "description": "Graduate major name in Chinese",
+            "type": "string"
+          },
+          "hasMonthlyReport": {
+            "description": "Whether the student has a monthly service report for monthlyReportPeriod; only returned when that query parameter is set",
+            "type": "boolean"
+          },
+          "highSchool": {
+            "description": "High school ID",
+            "type": "string"
+          },
+          "highSchoolNameEn": {
+            "description": "High school name in English",
+            "type": "string"
+          },
+          "highSchoolNameZh": {
+            "description": "High school name in Chinese",
+            "type": "string"
+          },
+          "id": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "jobTitles": {
+            "description": "Job titles with id, nameZh, nameEn",
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "nameZh": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "modifiedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "type": "string"
+          },
+          "placementType": {
+            "description": "Placement type (job search type: full_time, internship, part_time, contract)",
+            "type": "string"
+          },
+          "primaryCounselorId": {
+            "description": "Primary counselor ID (student_counselor.type = counselor)",
+            "nullable": true,
+            "type": "string"
+          },
+          "primaryCounselorNameEn": {
+            "description": "Primary counselor English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "primaryCounselorNameZh": {
+            "description": "Primary counselor Chinese name",
+            "nullable": true,
+            "type": "string"
+          },
+          "products": {
+            "description": "Target job titles for UI filtering",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "proxyStatus": {
+            "description": "Proxy status for daitou students (P0-Urgent, P1-Soon, P2-Normal, Paused, Completed)",
+            "type": "string"
+          },
+          "relationTypes": {
+            "description": "Relation types between current counselor and student",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Student status",
+            "type": "string"
+          },
+          "underCollege": {
+            "description": "Undergraduate college ID",
+            "type": "string"
+          },
+          "underCollegeNameEn": {
+            "description": "Undergraduate college name in English",
+            "type": "string"
+          },
+          "underCollegeNameZh": {
+            "description": "Undergraduate college name in Chinese",
+            "type": "string"
+          },
+          "underGraduationDate": {
+            "description": "Undergraduate graduation date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "underMajor": {
+            "description": "Undergraduate major ID",
+            "type": "string"
+          },
+          "underMajorNameEn": {
+            "description": "Undergraduate major name in English",
+            "type": "string"
+          },
+          "underMajorNameZh": {
+            "description": "Undergraduate major name in Chinese",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "underMajor",
+          "underCollege",
+          "graduateMajor",
+          "graduateCollege",
+          "highSchool",
+          "aiResumeSummary",
+          "customerImportance",
+          "underGraduationDate",
+          "graduateGraduationDate",
+          "backgroundInfo",
+          "grades",
+          "createdAt",
+          "modifiedAt",
+          "email",
+          "nameEn",
+          "nameZh",
+          "underCollegeNameZh",
+          "underCollegeNameEn",
+          "graduateCollegeNameZh",
+          "graduateCollegeNameEn",
+          "highSchoolNameZh",
+          "highSchoolNameEn",
+          "underMajorNameZh",
+          "underMajorNameEn",
+          "graduateMajorNameZh",
+          "graduateMajorNameEn",
+          "primaryCounselorId",
+          "primaryCounselorNameZh",
+          "primaryCounselorNameEn",
+          "counselorStatus",
+          "counselorType",
+          "jobTitles",
+          "products",
+          "relationTypes"
+        ],
+        "type": "object"
+      },
+      "StudentMentorCompanyResponseDto": {
+        "properties": {
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StudentMentorPriceRelationResponseDto": {
+        "properties": {
+          "company": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentMentorCompanyResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createdTime": {
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mentorId": {
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "priceLevel": {
+            "type": "number"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mentorId",
+          "priceLevel"
         ],
         "type": "object"
       },
@@ -3127,6 +3555,167 @@
         ]
       }
     },
+    "/api/students/listOfCounselorView": {
+      "get": {
+        "operationId": "StudentsController_listOfCounselorView",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in both Chinese and English names)",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by specific student ID",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by job title ID",
+            "in": "query",
+            "name": "jobTitle",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by student status. Supports a single value or CSV list, e.g. Urgent,In progress,Completed - placed",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by counselor-student relation type. Supports a single value or CSV list, e.g. counselor,daitou",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort field. Supported values: gender, status",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order. Supported values: ascend, descend",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter students that have a monthly service report for monthlyReportPeriod",
+            "in": "query",
+            "name": "hasMonthlyReport",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Monthly service report period in YYYY-MM format; when set, each student includes hasMonthlyReport",
+            "in": "query",
+            "name": "monthlyReportPeriod",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (starting from 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Number of items per page (max 100)",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Exclude students with these proxy statuses. Supports a single value or CSV list. Supported values: P0-Urgent, P1-Soon, P2-Normal, Paused, Completed",
+            "in": "query",
+            "name": "excludeProxyStatuses",
+            "required": false,
+            "schema": {
+              "example": "Paused,Completed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Proxy student scope. scope=all is honored only for placement managers, support counselors, and admins.",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mine",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter scope=all proxy students by placement counselor ID.",
+            "in": "query",
+            "name": "counselorId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedStudentCounselorViewResponseDto"
+                }
+              }
+            },
+            "description": "Paginated student list for counselor view retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get paginated student list for counselor view with school and major names",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
     "/api/students/{studentId}/contracts": {
       "get": {
         "operationId": "CounselorStudentContractController_getServiceBalance",
@@ -3202,6 +3791,146 @@
         "summary": "Get service balance for a student",
         "tags": [
           "Counselor Portal"
+        ]
+      }
+    },
+    "/api/students/{studentId}/mentors": {
+      "get": {
+        "operationId": "StudentMentorController_listStudentMentors[0]",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StudentMentorPriceRelationResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Student mentor relations retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student mentor relations",
+        "tags": [
+          "Student Mentor Relations"
+        ]
+      },
+      "post": {
+        "operationId": "StudentMentorController_addStudentMentor[0]",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddStudentMentorRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentMentorPriceRelationResponseDto"
+                }
+              }
+            },
+            "description": "Student mentor relation created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add mentor relation for student",
+        "tags": [
+          "Student Mentor Relations"
+        ]
+      }
+    },
+    "/api/students/{studentId}/mentors/recommended": {
+      "get": {
+        "operationId": "StudentMentorController_listRecommendedMentors",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendedStudentMentorListResponseDto"
+                }
+              }
+            },
+            "description": "Recommended mentors retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List recommended mentors for student",
+        "tags": [
+          "Student Mentor Relations"
         ]
       }
     }

@@ -37,6 +37,8 @@ type App struct {
 type options struct {
 	reports   reports.Command
 	sessions  booking.Command
+	students  studentListOptions
+	mentors   studentMentorOptions
 	command   string
 	apiURL    *string
 	dev       bool
@@ -55,6 +57,7 @@ const helpText = `sa2 [--dev | --api-url ORIGIN] <command>
   logout                                Clear the local session for this origin
   sessions                              Find, preview, commit and track session bookings
   reports                               Read monthly reports and extract milestones
+  students                              List assigned students and manage their mentors
 
   --dev                                 Use local sa2-api at ` + config.DevelopmentOrigin + `
   --api-url ORIGIN                      Overrides SA2_API_URL and config.json
@@ -79,6 +82,14 @@ func (a App) Run(ctx context.Context, args []string) int {
 	}
 	if opts.help && opts.command == "sessions" {
 		fmt.Fprint(a.Out, booking.Help)
+		return 0
+	}
+	if opts.help && opts.command == "students" {
+		fmt.Fprint(a.Out, studentsHelp)
+		return 0
+	}
+	if opts.help && opts.command == "students mentors" {
+		fmt.Fprint(a.Out, studentMentorsHelp)
 		return 0
 	}
 	if opts.help {
@@ -136,6 +147,18 @@ func (a App) Run(ctx context.Context, args []string) int {
 		defer clear(result.AccessToken)
 		client := booking.Client{API: a.API, Origin: origin, Actor: result.Identity.ID, Token: result.AccessToken}
 		data, err := client.Run(ctx, opts.sessions)
+		return a.result(data, err)
+	case "students", "students mentors":
+		result, err := service.Renew(ctx, origin)
+		if err != nil {
+			return a.failure(err)
+		}
+		defer clear(result.AccessToken)
+		if opts.command == "students mentors" {
+			data, err := a.studentMentors(ctx, origin, result.AccessToken, locks, opts.mentors)
+			return a.result(data, err)
+		}
+		data, err := a.listStudents(ctx, origin, result.AccessToken, opts.students)
 		return a.result(data, err)
 	case "login":
 		if opts.feishu {
@@ -206,6 +229,30 @@ func parse(args []string) (options, error) {
 			return opts, errArgument
 		}
 		opts.sessions = cmd
+		return opts, nil
+	case "students":
+		if root.Arg(1) == "mentors" {
+			opts.command = "students mentors"
+			cmd, err := parseStudentMentors(root.Args()[2:])
+			if errors.Is(err, flag.ErrHelp) {
+				opts.help = true
+				return opts, nil
+			}
+			if err != nil {
+				return opts, errArgument
+			}
+			opts.mentors = cmd
+			return opts, nil
+		}
+		cmd, err := parseStudentList(root.Args()[1:])
+		if errors.Is(err, flag.ErrHelp) {
+			opts.help = true
+			return opts, nil
+		}
+		if err != nil {
+			return opts, errArgument
+		}
+		opts.students = cmd
 		return opts, nil
 	case "login", "whoami", "logout":
 	default:
@@ -301,6 +348,8 @@ func describeError(err error) (errorDetail, int) {
 		return errorDetail{"REPORT_NOT_FOUND", err.Error()}, 1
 	case errors.Is(err, api.ErrBookingAPINotDeployed):
 		return errorDetail{"BOOKING_API_NOT_DEPLOYED", err.Error()}, 1
+	case errors.Is(err, errMentorAssignmentUnknown):
+		return errorDetail{"MENTOR_ASSIGNMENT_OUTCOME_UNKNOWN", err.Error()}, 1
 	case errors.Is(err, api.ErrInvalidOrigin):
 		return errorDetail{"INVALID_ARGUMENT", "Use an HTTPS origin or a loopback HTTP origin in --api-url, SA2_API_URL, or config.json."}, 2
 	case errors.Is(err, errPasswordMode):

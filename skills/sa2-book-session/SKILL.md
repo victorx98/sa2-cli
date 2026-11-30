@@ -13,6 +13,7 @@ description: 使用 SuperAcademy sa2 CLI 为学生准备或创建一对一导师
 
 1. 分清“查能否约”“帮我准备”和“替我提交”。班课、沟通记录、模拟面试及已完成课补录各有独立流程。已有一对一课次的调整使用 `sa2-manage-session`。
 2. 用 `sa2 sessions find --kind student|mentor --text …` 查可访问的候选（kind 选其一）。名称冲突时给出最少可识别信息，让用户选定。准备具体预约时，用 `sa2 sessions options --student-id … --mentor-id …` 获取合同，再加 `--contract-id …` 查看合同可用权益和导师适用的课型。保留返回的课型 UUID；同一课型代码可出现在多个服务类别。受限或查无结果时停止，不自行扩大查询身份。
+   导师搜索匹配中英文姓名。用户希望优先考虑已关联的长期导师或按目标岗位推荐时，先用 `sa2-manage-student-mentors` 读取候选，再核对约课条件。
 3. 只问“下周哪些时间能约”时，确认双方身份、所指日期范围、时区及所需时长即可用 `sa2 sessions slots --student-id … --mentor-id … --from … --to … --timezone … --duration …`。只返回候选时段，无需合同或标题，不建立预约。一个空闲时段只代表平台当时未查到冲突。
 4. 确定预约日期、开始时间、IANA 时区、时长、标题、双方、业务合同、实际预占的 Internal/External 权益和备注可见性。遇到夏令时重复小时要求明确偏移，不存在的本地时间请用户重选。多合同、同名导师和跨权益扣课都不能靠猜测。
 5. 使用 `sa2 sessions plan create --student-id … --mentor-id … --contract-id … --type-id … --entitlement … --start … --timezone … --duration … --title … --notes-visibility shared|mentor-only --out …`（两种可见性选其一）。生成的本机私有计划文件保留 requestId。展示预览中的学生、导师、课型、合同、预占数量、权益实际来源、备注可见性、带偏移的起止及北京时间；如会建飞书会议、触发通知或初始化 GAP 记录，也一并说明。仅导师可见的备注与会议通知的收件人是两个设置。只要求预览就停在这一步。

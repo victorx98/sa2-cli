@@ -18,6 +18,7 @@ description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign 
 - 邮箱登录使用 `sa2 login --email "$SA2_ACCOUNT_EMAIL"`。有终端时由用户通过隐藏输入完成。自动化加上 `--password-stdin`，由宿主的秘密管理器把密码直接送到子进程的 stdin 并关闭该流。密码只经隐藏输入或 stdin 提供。
 - 飞书登录使用 `sa2 login --feishu`。由用户在运行 CLI 的电脑上打开终端显示的链接，再用飞书 App 扫描 `sa2-ui` 页面上的二维码。完成授权后在终端查看结果。引导用户在自己的终端读取链接，避免把临时链接复制到聊天或日志。
 - 用户要求结束 CLI 会话时执行 `sa2 logout`。它只删除所选环境的本地凭据，重复运行仍成功。
+- 查询当前顾问名下的学生或维护长期导师关系时，使用 `sa2-manage-student-mentors`。
 
 ## 读取结果
 
