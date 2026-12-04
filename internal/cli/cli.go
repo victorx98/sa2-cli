@@ -56,6 +56,7 @@ const helpText = `sa2 [--dev | --api-url ORIGIN] <command>
   whoami                                Refresh the session and show the identity
   logout                                Clear the local session for this origin
   sessions                              Find, preview, commit and track session bookings
+  comm-sessions                         Manage counselor communication sessions
   reports                               Read monthly reports and extract milestones
   students                              List assigned students and manage their mentors
 
@@ -78,6 +79,10 @@ func (a App) Run(ctx context.Context, args []string) int {
 	}
 	if opts.help && opts.command == "reports" {
 		fmt.Fprint(a.Out, reports.Help)
+		return 0
+	}
+	if opts.help && opts.command == "comm-sessions" {
+		fmt.Fprint(a.Out, booking.CommHelp)
 		return 0
 	}
 	if opts.help && opts.command == "sessions" {
@@ -139,13 +144,17 @@ func (a App) Run(ctx context.Context, args []string) int {
 		client := reports.Client{API: a.API, Origin: origin, Token: result.AccessToken}
 		data, err := client.Run(ctx, opts.reports)
 		return a.result(data, err)
-	case "sessions":
+	case "sessions", "comm-sessions":
 		result, err := service.Renew(ctx, origin)
 		if err != nil {
 			return a.failure(err)
 		}
 		defer clear(result.AccessToken)
 		client := booking.Client{API: a.API, Origin: origin, Actor: result.Identity.ID, Token: result.AccessToken}
+		if opts.command == "comm-sessions" {
+			data, err := client.RunComm(ctx, opts.sessions)
+			return a.result(data, err)
+		}
 		data, err := client.Run(ctx, opts.sessions)
 		return a.result(data, err)
 	case "students", "students mentors":
@@ -219,11 +228,18 @@ func parse(args []string) (options, error) {
 		}
 		opts.reports = cmd
 		return opts, nil
-	case "sessions":
-		cmd, err := booking.Parse(root.Args()[1:])
+	case "sessions", "comm-sessions":
+		parser := booking.Parse
+		if opts.command == "comm-sessions" {
+			parser = booking.ParseComm
+		}
+		cmd, err := parser(root.Args()[1:])
 		if errors.Is(err, booking.ErrHelp) {
 			opts.help = true
 			return opts, nil
+		}
+		if errors.Is(err, booking.ErrCommDuration) {
+			return opts, err
 		}
 		if err != nil {
 			return opts, errArgument
@@ -344,6 +360,8 @@ type errorDetail struct {
 
 func describeError(err error) (errorDetail, int) {
 	switch {
+	case errors.Is(err, booking.ErrCommDuration):
+		return errorDetail{"INVALID_ARGUMENT", err.Error()}, 2
 	case errors.Is(err, reports.ErrNotFound):
 		return errorDetail{"REPORT_NOT_FOUND", err.Error()}, 1
 	case errors.Is(err, api.ErrBookingAPINotDeployed):
