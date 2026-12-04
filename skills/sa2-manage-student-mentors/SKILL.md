@@ -1,9 +1,11 @@
 ---
 name: sa2-manage-student-mentors
-description: 使用 SuperAcademy sa2 CLI 查询当前顾问名下的学生、查看学生已有的长期导师、按学生保存的目标岗位推荐导师，或为指定学生建立长期导师关系。预约单节课使用 sa2-book-session。
+description: 使用 SuperAcademy sa2 CLI 查询当前顾问名下的学生、查看学生已有的长期导师、按学生保存的目标岗位推荐导师，或为指定学生建立长期导师关系。预约一对一辅导使用 sa2-book-session。 沟通课使用 sa2-manage-comm-session。
 ---
 
 # 查询学生与长期导师
+
+导师或顾问沟通课使用 `sa2-manage-comm-session`。仅提到“导师的课”且课种不明确时，先核对具体课次或请用户确认。
 
 沿用当前登录账号及 API 环境。需要登录时使用 `agent-cli-usage`。先用 `sa2 students mentors --help` 确认本机版本支持这些命令。
 

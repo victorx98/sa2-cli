@@ -733,6 +733,329 @@
         ],
         "type": "object"
       },
+      "CancelCommSessionRequestDto": {
+        "properties": {
+          "reason": {
+            "description": "Cancellation reason",
+            "example": "Student requested reschedule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "CommSessionCategoryResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Category code",
+            "example": "regular",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Localized name (English)",
+            "example": "Regular",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Localized name (Chinese)",
+            "example": "普通",
+            "type": "string"
+          },
+          "sortOrder": {
+            "description": "Sort order",
+            "example": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "nameEn",
+          "nameZh",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
+      "CommSessionEvaluationReportDto": {
+        "properties": {
+          "evaluationId": {
+            "type": "string"
+          },
+          "evaluationType": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "evaluationId",
+          "evaluationType",
+          "status",
+          "reportUrl"
+        ],
+        "type": "object"
+      },
+      "CommSessionLocalizedNameDto": {
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "zh"
+        ],
+        "type": "object"
+      },
+      "CommSessionMeetingDto": {
+        "properties": {
+          "actualDurationMins": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastMeetingEndedTimestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "meetingId": {
+            "type": "string"
+          },
+          "meetingNo": {
+            "type": "string"
+          },
+          "meetingProvider": {
+            "type": "string"
+          },
+          "meetingTimeList": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "meetingUrl": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string"
+          },
+          "pendingTaskId": {
+            "type": "string"
+          },
+          "recordingUrl": {
+            "type": "string"
+          },
+          "scheduleDurationMins": {
+            "nullable": true,
+            "type": "number"
+          },
+          "scheduleStartTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "meetingNo",
+          "meetingProvider",
+          "meetingId",
+          "topic",
+          "meetingUrl",
+          "ownerId",
+          "scheduleStartTime",
+          "scheduleDurationMins",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "CommSessionResponseDto": {
+        "properties": {
+          "bookingTimeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cancelledBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cancelledByName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommSessionLocalizedNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "cancelledReason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "category": {
+            "description": "Communication session category (regular | strategic)",
+            "type": "string"
+          },
+          "counselorName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommSessionLocalizedNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "counselorUserId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByCounselorId": {
+            "type": "string"
+          },
+          "createdByCounselorName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommSessionLocalizedNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "durationMins": {
+            "nullable": true,
+            "type": "number"
+          },
+          "evaluationReport": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommSessionEvaluationReportDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "meeting": {
+            "$ref": "#/components/schemas/CommSessionMeetingDto"
+          },
+          "meetingId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "meetingProvider": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommSessionLocalizedNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "mentorUserId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduleStartTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studentName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommSessionLocalizedNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "studentUserId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sessionType",
+          "title",
+          "category",
+          "studentUserId",
+          "mentorUserId",
+          "counselorUserId",
+          "createdByCounselorId",
+          "meetingId",
+          "scheduledAt",
+          "status",
+          "cancelledBy",
+          "cancelledByName",
+          "durationMins",
+          "scheduleStartTime",
+          "meetingProvider",
+          "studentName",
+          "mentorName",
+          "counselorName",
+          "createdByCounselorName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "CounselorNoteCommentDto": {
         "properties": {
           "author": {
@@ -788,6 +1111,81 @@
         },
         "required": [
           "comments"
+        ],
+        "type": "object"
+      },
+      "CreateCommSessionResponseDto": {
+        "properties": {
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-03T06:00:00Z",
+            "type": "string"
+          },
+          "sessionId": {
+            "description": "Session ID",
+            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "type": "string"
+          },
+          "status": {
+            "description": "Session Status",
+            "example": "scheduled",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status",
+          "scheduledAt"
+        ],
+        "type": "object"
+      },
+      "CreateCounselorCommSessionDto": {
+        "properties": {
+          "bookingTimeZone": {
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Europe/London",
+              "Asia/Shanghai",
+              "Australia/Sydney"
+            ],
+            "type": "string"
+          },
+          "category": {
+            "default": "regular",
+            "type": "string"
+          },
+          "counselorId": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "durationMins": {
+            "default": 15,
+            "minimum": 15,
+            "type": "number"
+          },
+          "mentorId": {
+            "type": "string"
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "title",
+          "scheduledAt",
+          "bookingTimeZone"
         ],
         "type": "object"
       },
@@ -1420,6 +1818,36 @@
           "nextMonthPlans",
           "interviewProgress",
           "monthlySummary"
+        ],
+        "type": "object"
+      },
+      "PaginatedCommSessionResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CommSessionResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
         ],
         "type": "object"
       },
@@ -2409,6 +2837,45 @@
         ],
         "type": "object"
       },
+      "UpdateCommSessionRequestDto": {
+        "properties": {
+          "bookingTimeZone": {
+            "description": "IANA time zone picked in the booking dialog; Mira group cards show the time in it and in Beijing time",
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Europe/London",
+              "Asia/Shanghai",
+              "Australia/Sydney"
+            ],
+            "example": "America/New_York",
+            "type": "string"
+          },
+          "description": {
+            "description": "Session Description",
+            "example": "Session description",
+            "type": "string"
+          },
+          "durationMins": {
+            "description": "Session Duration in minutes",
+            "example": 60,
+            "type": "number"
+          },
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-03T06:00:00Z",
+            "type": "string"
+          },
+          "title": {
+            "description": "Session Title",
+            "example": "Discussion about career",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "UserEducationResponseDto": {
         "properties": {
           "createdAt": {
@@ -2696,6 +3163,283 @@
         "summary": "Get contracts purchased by a specific student",
         "tags": [
           "Contracts"
+        ]
+      }
+    },
+    "/api/counselor/comm-sessions": {
+      "get": {
+        "operationId": "CounselorCommSessionsController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending_meeting",
+                "scheduled",
+                "completed",
+                "cancelled",
+                "deleted",
+                "meeting_failed"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedCommSessionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counselor Communication Sessions"
+        ]
+      },
+      "post": {
+        "operationId": "CounselorCommSessionsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCounselorCommSessionDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCommSessionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counselor Communication Sessions"
+        ]
+      }
+    },
+    "/api/counselor/comm-sessions/categories": {
+      "get": {
+        "operationId": "CounselorCommSessionsController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CommSessionCategoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counselor Communication Sessions"
+        ]
+      }
+    },
+    "/api/counselor/comm-sessions/{id}": {
+      "get": {
+        "operationId": "CounselorCommSessionsController_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommSessionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counselor Communication Sessions"
+        ]
+      },
+      "patch": {
+        "operationId": "CounselorCommSessionsController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCommSessionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommSessionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counselor Communication Sessions"
+        ]
+      }
+    },
+    "/api/counselor/comm-sessions/{id}/cancel": {
+      "post": {
+        "operationId": "CounselorCommSessionsController_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelCommSessionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommSessionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Counselor Communication Sessions"
         ]
       }
     },

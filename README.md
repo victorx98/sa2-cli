@@ -136,6 +136,8 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 将 [agent-cli-usage](./skills/agent-cli-usage/SKILL.md) 所在目录按 Agent 宿主支持的方式注册，再为宿主提供已安装的 `sa2` 和对应的 OS 凭据库。Skill 说明输入模式、结果解析和失败恢复。
 查询名下学生、推荐及关联长期导师使用 [sa2-manage-student-mentors](./skills/sa2-manage-student-mentors/SKILL.md)。
 
+沟通课查询、预约、建会跟进及变更使用 [sa2-manage-comm-session](./skills/sa2-manage-comm-session/SKILL.md)。
+
 ### 在本地 Codex 中使用
 
 Codex 可以通过终端直接运行 `sa2`。先在 Codex 中输入“运行 `sa2 --version` 并告诉我版本号”，确认它能从 PATH 找到已安装的 CLI。
@@ -145,6 +147,7 @@ Codex 可以通过终端直接运行 `sa2`。先在 Codex 中输入“运行 `sa
 ```sh
 mkdir -p "$HOME/.agents/skills"
 ln -s "$PWD/skills/agent-cli-usage" "$HOME/.agents/skills/agent-cli-usage"
+ln -s "$PWD/skills/sa2-manage-comm-session" "$HOME/.agents/skills/sa2-manage-comm-session"
 ln -s "$PWD/skills/sa2-book-session" "$HOME/.agents/skills/sa2-book-session"
 ln -s "$PWD/skills/sa2-manage-session" "$HOME/.agents/skills/sa2-manage-session"
 ln -s "$PWD/skills/sa2-manage-monthly-report" "$HOME/.agents/skills/sa2-manage-monthly-report"
@@ -152,6 +155,8 @@ ln -s "$PWD/skills/sa2-manage-student-mentors" "$HOME/.agents/skills/sa2-manage-
 ```
 
 在 Codex 中输入 `/skills` 查看列表，也可以显式调用：
+
+> $sa2-manage-comm-session 帮我准备一节导师沟通课，先给我看预览。
 
 > $agent-cli-usage 请运行 `sa2 --help`，告诉我支持哪些登录方式。
 
@@ -204,6 +209,9 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    set -e
    sa2_version=$(git describe --tags --exact-match)
    git archive --format=zip --output=dist/agent-cli-usage.zip HEAD:skills
+   for skill in sa2-manage-comm-session sa2-book-session sa2-manage-session sa2-manage-student-mentors; do
+     unzip -p dist/agent-cli-usage.zip "$skill/SKILL.md" | cmp - <(git show "HEAD:skills/$skill/SKILL.md")
+   done
    cd dist
    sha256sum "sa2_${sa2_version}_"{linux,darwin,windows}-amd64.tar.gz agent-cli-usage.zip > checksums.txt
    ```
@@ -265,3 +273,17 @@ ID、key、时间为占位示例，必须使用 GET 返回的实际值。最后�
 状态只支持 `not_started`、`done`、`on_track`、`needs_attention`、`at_risk`、`critical`，不接受 `—`。“系统默认”等含糊指令需由用户明确。只按已有且唯一的 key 更新，不改名称、排序，不创建或删除里程碑，不替换整个数组。
 
 版本或原数组在读取后有变化时返回 `STALE_REPORT`，需重新核对；不自动改版本重试。`MILESTONE_API_NOT_DEPLOYED` 表示需先部署 API，不回退旧 PUT。`UPDATE_OUTCOME_UNKNOWN` 表示可能已写入，先回读；`UPDATE_VERIFICATION_FAILED` 表示需要核对最终状态，不盲目重放。成功返回 `submitted=true`、`verified=true`、before/after 及回读版本。原网页整段 PUT 的并发行为未改变。
+
+## 顾问沟通课
+
+```sh
+sa2 comm-sessions categories
+sa2 comm-sessions list --student-id "$STUDENT_ID"
+sa2 comm-sessions get --id "$SESSION_ID"
+sa2 comm-sessions create --student-id "$STUDENT_ID" --title '顾问沟通' --start 2027-01-05T09:00:00+08:00 --timezone Asia/Shanghai
+sa2 comm-sessions wait --id "$SESSION_ID" --timeout 60s
+sa2 comm-sessions update --id "$SESSION_ID" --duration 30
+sa2 comm-sessions cancel --id "$SESSION_ID" --reason '学生要求取消'
+```
+
+创建、编辑、取消默认输出预览，核对后用相同参数加 `--confirm` 提交。创建回执里的 `sessionId` 可直接用于等待建会。结果未知时按学生和时间或原 ID 回查。列表日期按 UTC 左闭右开。沟通课不扣合同权益。
