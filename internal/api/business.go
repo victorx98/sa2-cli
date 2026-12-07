@@ -61,7 +61,10 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 	mentorAssignment := method == http.MethodPost && strings.HasPrefix(path, "/api/students/") && strings.HasSuffix(path, "/mentors")
 	commRoute := path == "/api/counselor/comm-sessions" || strings.HasPrefix(path, "/api/counselor/comm-sessions/")
 	commWrite := commRoute && (method == http.MethodPatch || method == http.MethodPost)
-	uncertainWrite := commWrite || commit || milestonePatch || mentorAssignment
+	directComplete := method == http.MethodPost && path == "/api/files/direct-upload/complete"
+	referenceWrite := method != http.MethodGet && (strings.HasPrefix(path, "/api/reference/") || strings.HasPrefix(path, "/api/dictionaries/"))
+	interviewWrite := method != http.MethodGet && (strings.HasPrefix(path, "/api/services/mock-interviews") || strings.HasPrefix(path, "/api/counselor/interviews") || strings.HasPrefix(path, "/api/admin/interview-types"))
+	uncertainWrite := commWrite || commit || milestonePatch || mentorAssignment || directComplete || referenceWrite || interviewWrite
 	// Go may transparently replay requests carrying an idempotency key on a stale connection.
 	if uncertainWrite {
 		req.GetBody = nil
@@ -112,6 +115,9 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 		if milestonePatch && res.StatusCode == http.StatusNotFound && (detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
 			return &BusinessError{res.StatusCode, "MILESTONE_API_NOT_DEPLOYED"}
 		}
+		if strings.HasPrefix(path, "/api/files/direct-upload/") && res.StatusCode == http.StatusNotFound && (detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
+			return &BusinessError{res.StatusCode, "DIRECT_UPLOAD_API_NOT_DEPLOYED"}
+		}
 		code := detail.Code
 		if !safeCode.MatchString(code) {
 			code = detail.ErrorCode
@@ -143,6 +149,9 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 			}
 		}
 		return &BusinessError{res.StatusCode, code}
+	}
+	if output == nil {
+		return nil
 	}
 	if err = json.Unmarshal(raw, output); err != nil {
 		if uncertainWrite {

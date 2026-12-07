@@ -1,28 +1,498 @@
 [
-  {"method": "post", "path": "/api/auth/feishu/login"},
-  {"method": "post", "path": "/api/auth/login"},
-  {"method": "post", "path": "/api/auth/refresh"},
-  {"method": "get", "path": "/api/contracts/students/{studentId}"},
-  {"method": "get", "path": "/api/counselor/comm-sessions"},
-  {"method": "post", "path": "/api/counselor/comm-sessions"},
-  {"method": "get", "path": "/api/counselor/comm-sessions/categories"},
-  {"method": "get", "path": "/api/counselor/comm-sessions/{id}"},
-  {"method": "patch", "path": "/api/counselor/comm-sessions/{id}"},
-  {"method": "post", "path": "/api/counselor/comm-sessions/{id}/cancel"},
-  {"method": "get", "path": "/api/mentors/find"},
-  {"method": "get", "path": "/api/services/session-bookings/availability"},
-  {"method": "post", "path": "/api/services/session-bookings/commit"},
-  {"method": "get", "path": "/api/services/session-bookings/operations/{requestId}"},
-  {"method": "post", "path": "/api/services/session-bookings/preview"},
-  {"method": "get", "path": "/api/services/session-types"},
-  {"method": "get", "path": "/api/services/sessions"},
-  {"method": "get", "path": "/api/services/sessions/{id}"},
-  {"method": "get", "path": "/api/students/find"},
-  {"method": "get", "path": "/api/students/listOfCounselorView"},
-  {"method": "get", "path": "/api/students/{studentId}/contracts"},
-  {"method": "get", "path": "/api/students/{studentId}/mentors"},
-  {"method": "post", "path": "/api/students/{studentId}/mentors"},
-  {"method": "get", "path": "/api/students/{studentId}/mentors/recommended"},
-  {"method": "get", "path": "/api/reports/students/{studentId}/monthly-service-reports"},
-  {"method": "patch", "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/milestones/{milestoneKey}"}
+  {
+    "method": "post",
+    "path": "/api/auth/feishu/login"
+  },
+  {
+    "method": "post",
+    "path": "/api/auth/login"
+  },
+  {
+    "method": "post",
+    "path": "/api/auth/refresh"
+  },
+  {
+    "method": "get",
+    "path": "/api/files/download"
+  },
+  {
+    "method": "post",
+    "path": "/api/files/upload"
+  },
+  {
+    "method": "post",
+    "path": "/api/files/direct-upload/plan"
+  },
+  {
+    "method": "post",
+    "path": "/api/files/direct-upload/part-url"
+  },
+  {
+    "method": "post",
+    "path": "/api/files/direct-upload/complete"
+  },
+  {
+    "method": "get",
+    "path": "/api/contracts/students/{studentId}"
+  },
+  {
+    "method": "get",
+    "path": "/api/counselor/comm-sessions"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/comm-sessions"
+  },
+  {
+    "method": "get",
+    "path": "/api/counselor/comm-sessions/categories"
+  },
+  {
+    "method": "get",
+    "path": "/api/counselor/comm-sessions/{id}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/counselor/comm-sessions/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/comm-sessions/{id}/cancel"
+  },
+  {
+    "method": "get",
+    "path": "/api/mentors/find"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/session-bookings/availability"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/session-bookings/commit"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/session-bookings/operations/{requestId}"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/session-bookings/preview"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/session-types"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/sessions"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/sessions/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/students/find"
+  },
+  {
+    "method": "get",
+    "path": "/api/students/listOfCounselorView"
+  },
+  {
+    "method": "get",
+    "path": "/api/students/{studentId}/contracts"
+  },
+  {
+    "method": "get",
+    "path": "/api/students/{studentId}/mentors"
+  },
+  {
+    "method": "post",
+    "path": "/api/students/{studentId}/mentors"
+  },
+  {
+    "method": "get",
+    "path": "/api/students/{studentId}/mentors/recommended"
+  },
+  {
+    "method": "get",
+    "path": "/api/reports/students/{studentId}/monthly-service-reports"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/milestones/{milestoneKey}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/colleges"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/colleges/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/colleges"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/colleges/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/colleges/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/majors"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/majors/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/majors"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/majors/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/majors/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/major-categories"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/major-categories/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/major-categories"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/major-categories/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/major-categories/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/schools"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/schools/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/schools"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/schools/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/schools/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/companies"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/companies/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/companies"
+  },
+  {
+    "method": "put",
+    "path": "/api/reference/companies/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/companies/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/industries"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/industries"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/industries/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/industries/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/job-categories"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/job-categories/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/job-categories"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/job-categories/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/job-categories/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/job-titles"
+  },
+  {
+    "method": "get",
+    "path": "/api/reference/job-titles/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/reference/job-titles"
+  },
+  {
+    "method": "patch",
+    "path": "/api/reference/job-titles/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/reference/job-titles/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/dictionaries/{dictType}"
+  },
+  {
+    "method": "get",
+    "path": "/api/dictionaries/{dictType}/items"
+  },
+  {
+    "method": "post",
+    "path": "/api/dictionaries/{dictType}/items"
+  },
+  {
+    "method": "patch",
+    "path": "/api/dictionaries/{dictType}/items/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/dictionaries/{dictType}/items/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/dictionaries/service-types"
+  },
+  {
+    "method": "get",
+    "path": "/api/dictionaries/service-types/all"
+  },
+  {
+    "method": "get",
+    "path": "/api/dictionaries/service-types/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/dictionaries/service-types"
+  },
+  {
+    "method": "patch",
+    "path": "/api/dictionaries/service-types/{id}"
+  },
+  {
+    "method": "delete",
+    "path": "/api/dictionaries/service-types/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/mock-interviews/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/interviews/types"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/interviews/links"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/interviews/links/{id}/invite"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/{id}/regenerate-questions"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/{id}/reevaluate"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/mock-interviews"
+  },
+  {
+    "method": "patch",
+    "path": "/api/services/mock-interviews/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/{id}/cancel"
+  },
+  {
+    "method": "delete",
+    "path": "/api/services/mock-interviews/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/{id}/reset"
+  },
+  {
+    "method": "patch",
+    "path": "/api/services/mock-interviews/{id}/questions"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/{id}/retranscribe"
+  },
+  {
+    "method": "get",
+    "path": "/api/counselor/interviews/links"
+  },
+  {
+    "method": "get",
+    "path": "/api/counselor/interviews"
+  },
+  {
+    "method": "patch",
+    "path": "/api/counselor/interviews/links/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/interviews/links/{id}/reset"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/interviews/links/{id}/revoke"
+  },
+  {
+    "method": "get",
+    "path": "/api/counselor/interviews/links/{id}/attempts"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/interviews/materials"
+  },
+  {
+    "method": "post",
+    "path": "/api/counselor/interviews/student-bq"
+  },
+  {
+    "method": "get",
+    "path": "/api/admin/interview-types"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/generate"
+  },
+  {
+    "method": "patch",
+    "path": "/api/admin/interview-types/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/{id}/publish"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/{id}/archive"
+  },
+  {
+    "method": "get",
+    "path": "/api/admin/interview-types/{id}/prompt-files"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/{id}/prompt-files"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/{id}/prompt-files/{promptFileId}/replace"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/{id}/preview-questions"
+  },
+  {
+    "method": "post",
+    "path": "/api/admin/interview-types/{id}/preview-evaluation"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/mock-interviews/anomalies"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/mock-interviews/exit-surveys/analytics"
+  },
+  {
+    "method": "get",
+    "path": "/api/admin/interview-attempts"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/upload-intent"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/upload-file"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/mock-interviews/upload-complete"
+  },
+  {
+    "method": "get",
+    "path": "/api/admin/interview-types/preview-evaluation/{jobId}"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/resumes/student/{studentUserId}"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/resumes/{resumeId}/text"
+  },
+  {
+    "method": "post",
+    "path": "/api/intelligence/resume-job-optimizations/parse-resume"
+  },
+  {
+    "method": "post",
+    "path": "/api/placement/bd-jobs/parse-jd"
+  }
 ]

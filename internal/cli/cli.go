@@ -17,6 +17,7 @@ import (
 	"github.com/victorx98/sa2-cli/internal/config"
 	"github.com/victorx98/sa2-cli/internal/reports"
 	"github.com/victorx98/sa2-cli/internal/session"
+	"github.com/victorx98/sa2-cli/internal/writeflow"
 )
 
 var (
@@ -35,18 +36,22 @@ type App struct {
 }
 
 type options struct {
-	reports   reports.Command
-	sessions  booking.Command
-	students  studentListOptions
-	mentors   studentMentorOptions
-	command   string
-	apiURL    *string
-	dev       bool
-	email     string
-	fromStdin bool
-	feishu    bool
-	help      bool
-	version   bool
+	reports         reports.Command
+	sessions        booking.Command
+	students        studentListOptions
+	interviews      interviewOptions
+	mentors         studentMentorOptions
+	files           fileOptions
+	serviceTypesAll bool
+	reference       referenceOptions
+	command         string
+	apiURL          *string
+	dev             bool
+	email           string
+	fromStdin       bool
+	feishu          bool
+	help            bool
+	version         bool
 }
 
 const helpText = `sa2 [--dev | --api-url ORIGIN] <command>
@@ -59,6 +64,10 @@ const helpText = `sa2 [--dev | --api-url ORIGIN] <command>
   comm-sessions                         Manage counselor communication sessions
   reports                               Read monthly reports and extract milestones
   students                              List assigned students and manage their mentors
+  interviews                            Create a mock interview
+  files                                 Preview, upload and download files
+  service-types list [--all]           List service types using the signed-in session
+  reference RESOURCE ACTION            Query or manage reference data
 
   --dev                                 Use local sa2-api at ` + config.DevelopmentOrigin + `
   --api-url ORIGIN                      Overrides SA2_API_URL and config.json
@@ -93,8 +102,24 @@ func (a App) Run(ctx context.Context, args []string) int {
 		fmt.Fprint(a.Out, studentsHelp)
 		return 0
 	}
+	if opts.help && opts.command == "interviews" {
+		fmt.Fprint(a.Out, interviewsHelp)
+		return 0
+	}
 	if opts.help && opts.command == "students mentors" {
 		fmt.Fprint(a.Out, studentMentorsHelp)
+		return 0
+	}
+	if opts.help && opts.command == "files" {
+		fmt.Fprint(a.Out, filesHelp)
+		return 0
+	}
+	if opts.help && opts.command == "service-types" {
+		fmt.Fprint(a.Out, serviceTypesHelp)
+		return 0
+	}
+	if opts.help && opts.command == "reference" {
+		fmt.Fprint(a.Out, referenceHelp)
 		return 0
 	}
 	if opts.help {
@@ -135,6 +160,30 @@ func (a App) Run(ctx context.Context, args []string) int {
 	service := auth.Service{API: a.API, Vault: vault, Locks: locks}
 
 	switch opts.command {
+	case "reference":
+		result, err := service.Renew(ctx, origin)
+		if err != nil {
+			return a.failure(err)
+		}
+		defer clear(result.AccessToken)
+		data, err := a.runReference(ctx, origin, result.AccessToken, result.Identity.Roles, opts.reference)
+		return a.result(data, err)
+	case "service-types":
+		result, err := service.Renew(ctx, origin)
+		if err != nil {
+			return a.failure(err)
+		}
+		defer clear(result.AccessToken)
+		data, err := a.listServiceTypes(ctx, origin, result.AccessToken, opts.serviceTypesAll)
+		return a.result(data, err)
+	case "files":
+		result, err := service.Renew(ctx, origin)
+		if err != nil {
+			return a.failure(err)
+		}
+		defer clear(result.AccessToken)
+		data, err := a.runFiles(ctx, origin, result.Identity.ID, result.AccessToken, opts.files)
+		return a.result(data, err)
 	case "reports":
 		result, err := service.Renew(ctx, origin)
 		if err != nil {
@@ -168,6 +217,36 @@ func (a App) Run(ctx context.Context, args []string) int {
 			return a.result(data, err)
 		}
 		data, err := a.listStudents(ctx, origin, result.AccessToken, opts.students)
+		return a.result(data, err)
+	case "interviews":
+		result, err := service.Renew(ctx, origin)
+		if err != nil {
+			return a.failure(err)
+		}
+		defer clear(result.AccessToken)
+		var data any
+		switch opts.interviews.action {
+		case "resumes":
+			data, err = a.listInterviewResumes(ctx, origin, result.AccessToken, result.Identity.ID, result.Identity.Roles, opts.interviews)
+		case "types":
+			if !hasCounselorRole(result.Identity.Roles) && !hasRole(result.Identity.Roles, "admin") {
+				err = errInterviewRole
+			} else {
+				data, err = a.listAIInterviewTypes(ctx, origin, result.AccessToken)
+			}
+		case "ai-create":
+			if !hasCounselorRole(result.Identity.Roles) {
+				err = errInterviewRole
+			} else {
+				data, err = a.createAIInterview(ctx, origin, result.AccessToken, opts.interviews)
+			}
+		case "get", "questions", "wait", "regenerate-questions", "reevaluate":
+			data, err = a.runInterviewFollowup(ctx, origin, result.AccessToken, result.Identity.ID, result.Identity.Roles, opts.interviews)
+		case "op", "recording-evaluate":
+			data, err = a.runInterviewOperation(ctx, origin, result.AccessToken, result.Identity.ID, result.Identity.Roles, opts.interviews)
+		default:
+			data, err = a.createInterview(ctx, origin, result.AccessToken, result.Identity.ID, result.Identity.Roles, opts.interviews)
+		}
 		return a.result(data, err)
 	case "login":
 		if opts.feishu {
@@ -217,6 +296,39 @@ func parse(args []string) (options, error) {
 	}
 	opts.command = root.Arg(0)
 	switch opts.command {
+	case "reference":
+		cmd, err := parseReference(root.Args()[1:])
+		if errors.Is(err, flag.ErrHelp) {
+			opts.help = true
+			return opts, nil
+		}
+		if err != nil {
+			return opts, errArgument
+		}
+		opts.reference = cmd
+		return opts, nil
+	case "service-types":
+		all, err := parseServiceTypes(root.Args()[1:])
+		if errors.Is(err, flag.ErrHelp) {
+			opts.help = true
+			return opts, nil
+		}
+		if err != nil {
+			return opts, errArgument
+		}
+		opts.serviceTypesAll = all
+		return opts, nil
+	case "files":
+		cmd, err := parseFiles(root.Args()[1:])
+		if errors.Is(err, flag.ErrHelp) {
+			opts.help = true
+			return opts, nil
+		}
+		if err != nil {
+			return opts, errArgument
+		}
+		opts.files = cmd
+		return opts, nil
 	case "reports":
 		cmd, err := reports.Parse(root.Args()[1:])
 		if errors.Is(err, reports.ErrHelp) {
@@ -270,6 +382,20 @@ func parse(args []string) (options, error) {
 		}
 		opts.students = cmd
 		return opts, nil
+	case "interviews":
+		cmd, err := parseInterviews(root.Args()[1:])
+		if errors.Is(err, flag.ErrHelp) {
+			opts.help = true
+			return opts, nil
+		}
+		if err != nil {
+			if errors.Is(err, errInterview) {
+				return opts, err
+			}
+			return opts, errArgument
+		}
+		opts.interviews = cmd
+		return opts, nil
 	case "login", "whoami", "logout":
 	default:
 		return opts, errArgument
@@ -322,6 +448,29 @@ func (a App) result(data any, err error) int {
 }
 
 func (a App) failure(err error) int {
+	if errors.Is(err, errInterviewActionUnknown) {
+		return a.writeError(errorDetail{"INTERVIEW_ACTION_OUTCOME_UNKNOWN", err.Error()}, 1)
+	}
+	if errors.Is(err, errInterviewRole) {
+		return a.writeError(errorDetail{"INTERVIEW_ROLE_FORBIDDEN", err.Error()}, 1)
+	}
+	var ambiguous *ambiguousInterviewStudent
+	if errors.As(err, &ambiguous) {
+		_ = json.NewEncoder(a.Out).Encode(map[string]any{"error": map[string]any{"code": "STUDENT_NAME_AMBIGUOUS", "message": ambiguous.Error(), "candidates": ambiguous.Candidates}})
+		return 1
+	}
+	if errors.Is(err, errInterviewUnknown) {
+		return a.writeError(errorDetail{"INTERVIEW_CREATE_OUTCOME_UNKNOWN", err.Error()}, 1)
+	}
+	if errors.Is(err, errInterviewStudent) {
+		return a.writeError(errorDetail{"STUDENT_NOT_UNIQUE_OR_NOT_FOUND", err.Error()}, 1)
+	}
+	if errors.Is(err, errInterview) {
+		return a.writeError(errorDetail{"INVALID_INTERVIEW_INPUT", err.Error()}, 2)
+	}
+	if errors.Is(err, errReferenceOutcomeUnknown) {
+		return a.writeError(errorDetail{"REFERENCE_WRITE_OUTCOME_UNKNOWN", "Check the record before retrying; the write may have succeeded."}, 1)
+	}
 	var reportFailure *reports.Failure
 	if errors.As(err, &reportFailure) {
 		return a.writeError(errorDetail{reportFailure.Code, reportFailure.Message}, 1)
@@ -340,6 +489,15 @@ func (a App) failure(err error) int {
 	}
 	if errors.Is(err, session.ErrPlanFile) {
 		return a.writeError(errorDetail{"INVALID_PLAN_FILE", "Use a private plan for this account, origin and action."}, 2)
+	}
+	if errors.Is(err, writeflow.ErrStale) {
+		return a.writeError(errorDetail{"STALE_FILE_PLAN", "Preview the unchanged file again for this origin and account."}, 2)
+	}
+	if errors.Is(err, errFileExists) {
+		return a.writeError(errorDetail{"FILE_EXISTS", "Choose a new --out path; downloads never overwrite files."}, 2)
+	}
+	if errors.Is(err, api.ErrOutcomeUnknown) {
+		return a.writeError(errorDetail{"UPLOAD_OUTCOME_UNKNOWN", "Check the destination before submitting again."}, 1)
 	}
 
 	detail, exit := describeError(err)

@@ -95,6 +95,17 @@
         ],
         "type": "object"
       },
+      "BdJobParseFileResponseDto": {
+        "properties": {
+          "jdText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jdText"
+        ],
+        "type": "object"
+      },
       "BookingAvailabilityDto": {
         "properties": {
           "asOf": {
@@ -746,6 +757,155 @@
         ],
         "type": "object"
       },
+      "CollegeListResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CollegeResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "CollegeNameI18nDto": {
+        "properties": {
+          "en": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "zh",
+          "en"
+        ],
+        "type": "object"
+      },
+      "CollegeResponseDto": {
+        "properties": {
+          "city": {
+            "nullable": true,
+            "type": "string"
+          },
+          "collegeType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "country": {
+            "nullable": true,
+            "type": "string"
+          },
+          "foundedYear": {
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "introductionEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "introductionZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "ipedsUnitid": {
+            "description": "Read-only IPEDS unit id",
+            "nullable": true,
+            "type": "number"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameI18n": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CollegeNameI18nDto"
+              }
+            ],
+            "description": "Raw i18n rows; null means no translation exists for that locale"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "opeid": {
+            "description": "Read-only IPEDS OPE id",
+            "nullable": true,
+            "type": "string"
+          },
+          "shortNameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "shortNameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "state": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          },
+          "websiteUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameZh",
+          "nameEn",
+          "nameI18n",
+          "shortNameZh",
+          "shortNameEn",
+          "introductionZh",
+          "introductionEn",
+          "country",
+          "state",
+          "city",
+          "websiteUrl",
+          "foundedYear",
+          "collegeType",
+          "status",
+          "ipedsUnitid",
+          "opeid"
+        ],
+        "type": "object"
+      },
       "CommSessionCategoryResponseDto": {
         "properties": {
           "code": {
@@ -1056,6 +1216,312 @@
         ],
         "type": "object"
       },
+      "CompanyCreateResponseDto": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyResponseDto"
+              }
+            ],
+            "description": "Created company information - 创建的公司信息"
+          },
+          "message": {
+            "description": "Operation message - 操作消息",
+            "example": "Company created successfully",
+            "type": "string"
+          },
+          "success": {
+            "description": "Whether the operation was successful - 操作是否成功",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "message"
+        ],
+        "type": "object"
+      },
+      "CompanyDeleteResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Deleted company ID - 删除的公司ID",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "message": {
+            "description": "Operation message - 操作消息",
+            "example": "Company deleted successfully",
+            "type": "string"
+          },
+          "success": {
+            "description": "Whether the operation was successful - 操作是否成功",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "id",
+          "message"
+        ],
+        "type": "object"
+      },
+      "CompanyListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "List of companies - 公司列表",
+            "items": {
+              "$ref": "#/components/schemas/CompanyResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number - 当前页码",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Number of items per page - 每页条数",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of companies - 公司总数",
+            "example": 150,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages - 总页数",
+            "example": 8,
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "CompanyResponseDto": {
+        "properties": {
+          "address": {
+            "description": "Detailed address - 详细地址",
+            "example": "南山区科技中一路腾讯大厦",
+            "nullable": true,
+            "type": "string"
+          },
+          "city": {
+            "description": "City - 城市",
+            "example": "深圳",
+            "type": "string"
+          },
+          "country": {
+            "description": "Country - 国家",
+            "example": "中国",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created timestamp - 创建时间",
+            "example": "2024-01-15T10:30:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Created by user ID - 创建人ID",
+            "example": "550e8400-e29b-41d4-a716-446655440001",
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "description": "Company description - 公司简介",
+            "example": "中国领先的互联网科技公司",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Company ID - 公司ID",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "industry": {
+            "description": "Industry - 所属行业",
+            "example": "互联网",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameCn": {
+            "description": "Company name (Chinese) - 公司名称（中文）",
+            "example": "腾讯科技有限公司",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Company name (English) - 公司名称（英文）",
+            "example": "Tencent Technology Co., Ltd.",
+            "nullable": true,
+            "type": "string"
+          },
+          "normalName": {
+            "description": "Normalized company name (标准化公司名称)",
+            "example": "tencent",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Company status - 公司状态",
+            "enum": [
+              "active",
+              "inactive",
+              "deleted"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Last updated timestamp - 更新时间",
+            "example": "2024-01-20T14:45:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "Last updated by user ID - 更新人ID",
+            "example": "550e8400-e29b-41d4-a716-446655440001",
+            "nullable": true,
+            "type": "string"
+          },
+          "website": {
+            "description": "Company website URL - 公司官网地址",
+            "example": "https://www.tencent.com",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameCn",
+          "nameEn",
+          "normalName",
+          "country",
+          "city",
+          "address",
+          "industry",
+          "website",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "createdBy",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
+      "CompanyUpdateResponseDto": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompanyResponseDto"
+              }
+            ],
+            "description": "Updated company information - 更新的公司信息"
+          },
+          "message": {
+            "description": "Operation message - 操作消息",
+            "example": "Company updated successfully",
+            "type": "string"
+          },
+          "success": {
+            "description": "Whether the operation was successful - 操作是否成功",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success",
+          "data",
+          "message"
+        ],
+        "type": "object"
+      },
+      "CompleteMockInterviewUploadRequestDto": {
+        "properties": {
+          "companyName": {
+            "description": "Target company name",
+            "example": "Stripe",
+            "type": "string"
+          },
+          "fileSize": {
+            "description": "Uploaded file size in bytes",
+            "example": 10485760,
+            "type": "number"
+          },
+          "focusAreas": {
+            "description": "Interview focus requested by the uploader",
+            "type": "string"
+          },
+          "interviewId": {
+            "description": "Reserved interview ID from upload intent",
+            "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+            "type": "string"
+          },
+          "jobDescription": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Target position title",
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "language": {
+            "description": "Interview language",
+            "example": "en",
+            "type": "string"
+          },
+          "mimeType": {
+            "description": "Uploaded file MIME type",
+            "example": "video/mp4",
+            "type": "string"
+          },
+          "recordingFileKey": {
+            "description": "S3 object key returned by upload intent",
+            "example": "mock-interviews/9e50af7d-5f08-4516-939f-7f765ce131b8/2026-03-19-mock-interview-9e50af7d-5f08-4516-939f-7f765ce131b8-1742372123000.mp4",
+            "type": "string"
+          },
+          "resumeText": {
+            "type": "string"
+          },
+          "roomName": {
+            "description": "Reserved room name from upload intent",
+            "example": "mock-interview-9e50af7d-5f08-4516-939f-7f765ce131b8-1742372123000",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+            "type": "string"
+          },
+          "title": {
+            "description": "Interview title",
+            "example": "Stripe mock interview upload",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewId",
+          "roomName",
+          "studentId",
+          "title",
+          "recordingFileKey",
+          "mimeType",
+          "fileSize"
+        ],
+        "type": "object"
+      },
       "CounselorNoteCommentDto": {
         "properties": {
           "author": {
@@ -1139,6 +1605,84 @@
         ],
         "type": "object"
       },
+      "CreateCompanyDto": {
+        "properties": {
+          "address": {
+            "description": "Detailed address - 详细地址",
+            "example": "南山区科技中一路腾讯大厦",
+            "type": "string"
+          },
+          "city": {
+            "description": "City - 城市",
+            "example": "深圳",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "country": {
+            "description": "Country - 国家 (ISO code or name; stored as hq_country when mappable)",
+            "example": "CN",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "description": {
+            "description": "Company description - 公司简介",
+            "example": "中国领先的互联网科技公司",
+            "type": "string"
+          },
+          "employeeSizeBand": {
+            "description": "reference.employee_size_band_enum: 1_50 | 51_200 | 201_500 | 501_1000 | 1000_plus",
+            "type": "string"
+          },
+          "foundedYear": {
+            "description": "Founded year",
+            "type": "number"
+          },
+          "hqCity": {
+            "description": "Headquarters city",
+            "type": "string"
+          },
+          "hqCountry": {
+            "description": "Headquarters country code (alias for country when creating via LinkedIn)",
+            "type": "string"
+          },
+          "hqState": {
+            "description": "Headquarters state / region",
+            "type": "string"
+          },
+          "industry": {
+            "description": "Industry - 所属行业",
+            "example": "互联网",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "nameCn": {
+            "description": "Company name (Chinese) - 公司名称（中文）",
+            "example": "腾讯科技有限公司",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Company name (English) - 公司名称（英文）",
+            "example": "Tencent Technology Co., Ltd.",
+            "type": "string"
+          },
+          "normalName": {
+            "description": "Normalized company name (标准化公司名称)",
+            "example": "tencent",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "website": {
+            "description": "Company website URL - 公司官网地址",
+            "example": "https://www.tencent.com",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nameCn"
+        ],
+        "type": "object"
+      },
       "CreateCounselorCommSessionDto": {
         "properties": {
           "bookingTimeZone": {
@@ -1189,6 +1733,575 @@
         ],
         "type": "object"
       },
+      "CreateDictionaryItemDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          },
+          "parentCode": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "nameZh"
+        ],
+        "type": "object"
+      },
+      "CreateInterviewLinkDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "CreateJobCategoryDto": {
+        "properties": {
+          "name": {
+            "description": "Job category name (岗位类别名称)",
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job category English name (英文名称)",
+            "example": "Software Engineering",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Job category Chinese name (中文名称)",
+            "example": "软件工程",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "Parent category ID. Omit or null to create a top-level direction (求职方向); set to a top-level category to create a sub-field (细分领域).",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateJobTitleDto": {
+        "properties": {
+          "jobCategoryId": {
+            "description": "Job category ID",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job title name in English",
+            "example": "Senior Software Engineer",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Job title name in Chinese",
+            "example": "高级软件工程师",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "profileBenchmark": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobTitleProfileBenchmarkDto"
+              }
+            ],
+            "description": "Student profile benchmark payload"
+          }
+        },
+        "type": "object"
+      },
+      "CreateMajorCategoryDto": {
+        "properties": {
+          "cip2digit": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cip2digit",
+          "nameZh"
+        ],
+        "type": "object"
+      },
+      "CreateMockInterviewRequestDto": {
+        "properties": {
+          "bookingTimeZone": {
+            "description": "IANA time zone picked in the booking dialog; Mira group cards show the time in it and in Beijing time",
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Europe/London",
+              "Asia/Shanghai",
+              "Australia/Sydney"
+            ],
+            "example": "America/New_York",
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Target Company Name",
+            "example": "Google",
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "type": "string"
+          },
+          "durationMins": {
+            "description": "Interview Duration in minutes",
+            "example": 60,
+            "type": "number"
+          },
+          "interviewInstructions": {
+            "description": "Interview Instructions",
+            "example": "Focus on system design and algorithms",
+            "type": "string"
+          },
+          "interviewStage": {
+            "description": "Semantic interview stage",
+            "type": "string"
+          },
+          "interviewType": {
+            "description": "Interview Type (behavioral/technical/case)",
+            "example": "technical",
+            "type": "string"
+          },
+          "jobApplicationId": {
+            "description": "Originating job application UUID",
+            "type": "string"
+          },
+          "jobDescription": {
+            "description": "Job Description",
+            "example": "Full stack software engineer position...",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Target Job Title",
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "jobTitleId": {
+            "description": "Reference job_title UUID",
+            "type": "string"
+          },
+          "language": {
+            "description": "Interview Language",
+            "example": "en",
+            "type": "string"
+          },
+          "normalizedLevel": {
+            "description": "Normalized target seniority",
+            "enum": [
+              "intern",
+              "new_grad",
+              "entry_level",
+              "mid_level",
+              "senior",
+              "staff_plus"
+            ],
+            "type": "string"
+          },
+          "questionSourceMode": {
+            "default": "jd_resume",
+            "description": "Technical interview question source",
+            "enum": [
+              "jd_resume",
+              "recent_interviews",
+              "weakness_training"
+            ],
+            "type": "string"
+          },
+          "recentMonths": {
+            "default": 12,
+            "description": "Recent lookback window in months",
+            "type": "number"
+          },
+          "resumeText": {
+            "description": "Resume Text",
+            "example": "John Doe\nSoftware Engineer...",
+            "type": "string"
+          },
+          "roundPosition": {
+            "description": "Interview round position",
+            "enum": [
+              "first_interview",
+              "second_interview",
+              "third_interview",
+              "last_interview",
+              "other_interview"
+            ],
+            "type": "string"
+          },
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-25T10:00:00Z",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+            "type": "string"
+          },
+          "systemInstruction": {
+            "description": "AI System Instruction",
+            "example": "Act as a senior technical interviewer...",
+            "type": "string"
+          },
+          "title": {
+            "description": "Interview Title",
+            "example": "Google Software Engineer Mock Interview",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "title",
+          "scheduledAt"
+        ],
+        "type": "object"
+      },
+      "CreateMockInterviewResponseDto": {
+        "properties": {
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-25T10:00:00Z",
+            "type": "object"
+          },
+          "sessionId": {
+            "description": "Interview Session ID",
+            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "type": "string"
+          },
+          "status": {
+            "description": "Interview Status",
+            "example": "scheduled",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status",
+          "scheduledAt"
+        ],
+        "type": "object"
+      },
+      "CreateMockInterviewUploadIntentRequestDto": {
+        "properties": {
+          "fileSize": {
+            "description": "Uploaded file size in bytes",
+            "example": 10485760,
+            "type": "number"
+          },
+          "mimeType": {
+            "description": "Uploaded file MIME type",
+            "example": "video/mp4",
+            "type": "string"
+          },
+          "originalFileName": {
+            "description": "Original uploaded file name",
+            "example": "mock-interview-recording.mp4",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "originalFileName",
+          "mimeType",
+          "fileSize"
+        ],
+        "type": "object"
+      },
+      "CreateSchoolDto": {
+        "properties": {
+          "country": {
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nameZh",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "CreateServiceTypeDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "CreateStudentBqInterviewDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "DictionaryItemListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "List of dictionary items",
+            "items": {
+              "$ref": "#/components/schemas/DictionaryItemResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "DictionaryItemResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Item code",
+            "example": "01",
+            "type": "string"
+          },
+          "dictType": {
+            "description": "Dictionary type",
+            "example": "ethnicity",
+            "type": "string"
+          },
+          "id": {
+            "description": "Dictionary item ID",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "example": "汉族",
+            "type": "string"
+          },
+          "parentCode": {
+            "description": "Parent item code",
+            "nullable": true,
+            "type": "string"
+          },
+          "sortOrder": {
+            "description": "Sort order",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "dictType",
+          "code",
+          "parentCode",
+          "nameZh",
+          "nameEn",
+          "sortOrder"
+        ],
+        "type": "object"
+      },
+      "DirectUploadCompleteRequestDto": {
+        "properties": {
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/DirectUploadCompletedPartDto"
+            },
+            "type": "array"
+          },
+          "s3Key": {
+            "type": "string"
+          },
+          "uploadId": {
+            "type": "string"
+          },
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "s3Key",
+          "uploadId",
+          "uploadToken",
+          "parts"
+        ],
+        "type": "object"
+      },
+      "DirectUploadCompleteResponseDto": {
+        "properties": {
+          "completed": {
+            "type": "boolean"
+          },
+          "s3Key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "s3Key",
+          "completed"
+        ],
+        "type": "object"
+      },
+      "DirectUploadCompletedPartDto": {
+        "properties": {
+          "etag": {
+            "type": "string"
+          },
+          "partNumber": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "partNumber",
+          "etag"
+        ],
+        "type": "object"
+      },
+      "DirectUploadPartRequestDto": {
+        "properties": {
+          "partNumber": {
+            "type": "number"
+          },
+          "s3Key": {
+            "type": "string"
+          },
+          "uploadId": {
+            "type": "string"
+          },
+          "uploadToken": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "s3Key",
+          "uploadId",
+          "uploadToken",
+          "partNumber"
+        ],
+        "type": "object"
+      },
+      "DirectUploadPartResponseDto": {
+        "properties": {
+          "headers": {
+            "type": "object"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "headers"
+        ],
+        "type": "object"
+      },
+      "DirectUploadPlanRequestDto": {
+        "properties": {
+          "contentType": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "fileName",
+          "contentType",
+          "fileSize"
+        ],
+        "type": "object"
+      },
+      "DirectUploadPlanResponseDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object"
+          },
+          "mode": {
+            "enum": [
+              "single",
+              "multipart"
+            ],
+            "type": "string"
+          },
+          "partCount": {
+            "type": "number"
+          },
+          "partSize": {
+            "type": "number"
+          },
+          "s3Key": {
+            "type": "string"
+          },
+          "uploadId": {
+            "type": "string"
+          },
+          "uploadToken": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "s3Key",
+          "fileName"
+        ],
+        "type": "object"
+      },
       "FeishuLoginDto": {
         "properties": {
           "redirectUrl": {
@@ -1208,6 +2321,479 @@
         ],
         "type": "object"
       },
+      "GenerateInterviewTypeDraftDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "IndustryListResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IndustryResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "IndustryResponseDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameZh",
+          "nameEn",
+          "status"
+        ],
+        "type": "object"
+      },
+      "InviteInterviewLinkDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "JobCategoryListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "List of job categories",
+            "items": {
+              "$ref": "#/components/schemas/JobCategoryResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Number of items per page",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of records",
+            "example": 100,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "JobCategoryResponseDto": {
+        "properties": {
+          "childCount": {
+            "description": "Number of direct sub-fields (细分领域) under this category",
+            "example": 2,
+            "type": "number"
+          },
+          "createdBy": {
+            "description": "User ID who created this record",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdTime": {
+            "description": "Record creation time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Job category ID",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "jobTitleCount": {
+            "description": "Number of non-deleted job titles attached to this category",
+            "example": 38,
+            "type": "number"
+          },
+          "modifiedTime": {
+            "description": "Record last modification time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "description": "Job category name (岗位类别名称)",
+            "example": "Software Engineer",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job category name in English (英文名称)",
+            "example": "Computer Science",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameI18n": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceNameI18nDto"
+              }
+            ],
+            "description": "Raw per-locale names, null where no translation row exists"
+          },
+          "nameZh": {
+            "description": "Job category name in Chinese (中文名称)",
+            "example": "计算机科学",
+            "nullable": true,
+            "type": "string"
+          },
+          "parentId": {
+            "description": "Parent category ID. null = top-level direction (求职方向); set = sub-field (细分领域).",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Job category status",
+            "example": "active",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "User ID who last updated this record",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameEn",
+          "nameZh",
+          "nameI18n",
+          "parentId",
+          "status",
+          "childCount",
+          "jobTitleCount",
+          "createdTime",
+          "modifiedTime",
+          "createdBy",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
+      "JobTitleListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "List of job titles",
+            "items": {
+              "$ref": "#/components/schemas/JobTitleResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Number of items per page",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of records",
+            "example": 100,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "JobTitleProfileBenchmarkCategoryDto": {
+        "properties": {
+          "name": {
+            "description": "Category key",
+            "enum": [
+              "communication_skills",
+              "spoken_english",
+              "technical_skills",
+              "emotion_intelligence_eq",
+              "proactive_mindset_work_ethic",
+              "problem_solving_critical_thinking",
+              "confidence_professionalism",
+              "job_strategy_execution",
+              "coachability_learning_agility"
+            ],
+            "example": "communication_skills",
+            "type": "string"
+          },
+          "score": {
+            "description": "Benchmark score (0-100)",
+            "example": 80,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "score"
+        ],
+        "type": "object"
+      },
+      "JobTitleProfileBenchmarkCategoryResponseDto": {
+        "properties": {
+          "name": {
+            "description": "Category key",
+            "enum": [
+              "communication_skills",
+              "spoken_english",
+              "technical_skills",
+              "emotion_intelligence_eq",
+              "proactive_mindset_work_ethic",
+              "problem_solving_critical_thinking",
+              "confidence_professionalism",
+              "job_strategy_execution",
+              "coachability_learning_agility"
+            ],
+            "example": "communication_skills",
+            "type": "string"
+          },
+          "score": {
+            "description": "Benchmark score (0-100)",
+            "example": 80,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "score"
+        ],
+        "type": "object"
+      },
+      "JobTitleProfileBenchmarkDto": {
+        "properties": {
+          "categories": {
+            "description": "Nine benchmark categories in canonical order",
+            "items": {
+              "$ref": "#/components/schemas/JobTitleProfileBenchmarkCategoryDto"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "description": "Benchmark updated time (ISO string)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Benchmark schema version",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "categories"
+        ],
+        "type": "object"
+      },
+      "JobTitleProfileBenchmarkResponseDto": {
+        "properties": {
+          "categories": {
+            "description": "Nine benchmark categories in canonical order",
+            "items": {
+              "$ref": "#/components/schemas/JobTitleProfileBenchmarkCategoryResponseDto"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "description": "Benchmark updated time (ISO string)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Benchmark schema version",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "categories"
+        ],
+        "type": "object"
+      },
+      "JobTitleResponseDto": {
+        "properties": {
+          "createdBy": {
+            "description": "User ID who created this record",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdTime": {
+            "description": "Record creation time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Job title ID (UUID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "jobCategoryId": {
+            "description": "Job category ID",
+            "example": "software_engineer",
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedTime": {
+            "description": "Record last modification time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job title name in English",
+            "example": "Senior Software Engineer",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameI18n": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceNameI18nDto"
+              }
+            ],
+            "description": "Raw per-locale names, null where no translation row exists"
+          },
+          "nameZh": {
+            "description": "Job title name in Chinese",
+            "example": "高级软件工程师",
+            "nullable": true,
+            "type": "string"
+          },
+          "profileBenchmark": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobTitleProfileBenchmarkResponseDto"
+              }
+            ],
+            "description": "Student profile benchmark payload",
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "description": "Job title status",
+            "example": "active",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "User ID who last updated this record",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameZh",
+          "nameI18n",
+          "status",
+          "jobCategoryId",
+          "createdTime",
+          "modifiedTime",
+          "createdBy",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
+      "ListMockInterviewAnomaliesResponseDto": {
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MockInterviewAnomalyItemResponseDto"
+            },
+            "type": "array"
+          },
+          "to": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "truncated",
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
       "LoginDto": {
         "properties": {
           "email": {
@@ -1224,6 +2810,152 @@
         "required": [
           "email",
           "password"
+        ],
+        "type": "object"
+      },
+      "MajorCategoryResponseDto": {
+        "properties": {
+          "cip2digit": {
+            "description": "CIP 2-digit code",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cip2digit",
+          "name",
+          "nameZh",
+          "nameEn",
+          "status"
+        ],
+        "type": "object"
+      },
+      "MajorListResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MajorResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "MajorResponseDto": {
+        "properties": {
+          "cipCode": {
+            "description": "Full CIP code, e.g. 11.0701",
+            "nullable": true,
+            "type": "string"
+          },
+          "cipCode2digit": {
+            "description": "CIP 2-digit code, e.g. 11",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record creation time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "degreeLevel": {
+            "description": "Degree level (e.g., bachelor, master, phd)",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Major ID",
+            "type": "string"
+          },
+          "majorCategoryId": {
+            "description": "reference.major_categories id",
+            "nullable": true,
+            "type": "string"
+          },
+          "majorCategoryName": {
+            "description": "Localized major category name",
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedAt": {
+            "description": "Record last modification time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Major name in English",
+            "type": "string"
+          },
+          "nameI18n": {
+            "additionalProperties": false,
+            "description": "Raw i18n names; null means no translation row for that locale",
+            "properties": {
+              "en": {
+                "nullable": true,
+                "type": "string"
+              },
+              "zh": {
+                "nullable": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "nameZh": {
+            "description": "Major name in Chinese",
+            "type": "string"
+          },
+          "status": {
+            "description": "Major status",
+            "example": "active",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameZh",
+          "nameEn",
+          "createdAt",
+          "modifiedAt"
         ],
         "type": "object"
       },
@@ -1563,6 +3295,338 @@
         ],
         "type": "object"
       },
+      "MockInterviewAnomalyItemResponseDto": {
+        "properties": {
+          "anomalyTypes": {
+            "items": {
+              "enum": [
+                "stuck",
+                "recording",
+                "evaluation",
+                "transcript",
+                "questions",
+                "cleanup",
+                "too_short"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "durationSeconds": {
+            "nullable": true,
+            "type": "number"
+          },
+          "entry": {
+            "enum": [
+              "upload",
+              "student_bq",
+              "counselor_ai_link",
+              "student_self"
+            ],
+            "type": "string"
+          },
+          "hasRecording": {
+            "description": "True when recording_file_key or mp3_file is present",
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string"
+          },
+          "participantEmail": {
+            "description": "Participant email (system user email or guest participantInfo.email)",
+            "nullable": true,
+            "type": "string"
+          },
+          "participantName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recordingStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studentUserId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "entry",
+          "occurredAt",
+          "durationSeconds",
+          "anomalyTypes",
+          "participantName",
+          "participantEmail",
+          "studentUserId",
+          "hasRecording",
+          "recordingStatus"
+        ],
+        "type": "object"
+      },
+      "MockInterviewLocalizedNameDto": {
+        "additionalProperties": false,
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "zh"
+        ],
+        "type": "object"
+      },
+      "MockInterviewResponseDto": {
+        "additionalProperties": false,
+        "properties": {
+          "actualDurationMins": {
+            "nullable": true,
+            "type": "number"
+          },
+          "aiSummaries": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "cancelledAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "completedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "counselorName": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockInterviewLocalizedNameDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdByCounselorId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "deletedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "evaluationId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "evaluationReportUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "evaluationStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "interviewInstructions": {
+            "nullable": true,
+            "type": "string"
+          },
+          "interviewQuestions": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "interviewType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "language": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recordingEnabled": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "recordingFileKey": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recordingStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "resumeText": {
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduleDurationMins": {
+            "type": "number"
+          },
+          "scheduledAt": {
+            "type": "string"
+          },
+          "serviceType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionMode": {
+            "enum": [
+              "livekit",
+              "uploaded"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studentInfo": {
+            "additionalProperties": true,
+            "nullable": true,
+            "type": "object"
+          },
+          "studentName": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MockInterviewLocalizedNameDto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "studentUserId": {
+            "type": "string"
+          },
+          "systemInstruction": {
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentUserId",
+          "title",
+          "status",
+          "scheduledAt",
+          "scheduleDurationMins",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "MockInterviewUploadFileResponseDto": {
+        "properties": {
+          "recordingFileKey": {
+            "description": "S3 recording object key that was uploaded",
+            "example": "mock-interviews/f47ac10b-58cc-4372-a567-0e02b2c3d479/2026-03-19-mock-interview-f47ac10b-58cc-4372-a567-0e02b2c3d479-1742372123000.mp4",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordingFileKey"
+        ],
+        "type": "object"
+      },
+      "MockInterviewUploadIntentResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "Upload URL expiration timestamp (ISO 8601)",
+            "example": "2026-03-19T20:00:00.000Z",
+            "type": "string"
+          },
+          "expiresIn": {
+            "description": "URL expiration time in seconds",
+            "example": 900,
+            "type": "number"
+          },
+          "interviewId": {
+            "description": "Reserved interview ID for the upload flow",
+            "example": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+            "type": "string"
+          },
+          "recordingFileKey": {
+            "description": "S3 recording object key",
+            "example": "mock-interviews/f47ac10b-58cc-4372-a567-0e02b2c3d479/2026-03-19-mock-interview-f47ac10b-58cc-4372-a567-0e02b2c3d479-1742372123000.mp4",
+            "type": "string"
+          },
+          "roomName": {
+            "description": "Reserved room name generated from the interview ID",
+            "example": "mock-interview-f47ac10b-58cc-4372-a567-0e02b2c3d479-1742372123000",
+            "type": "string"
+          },
+          "uploadHeaders": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Required upload headers for the S3 PUT request",
+            "example": {
+              "Content-Type": "video/mp4"
+            },
+            "type": "object"
+          },
+          "uploadUrl": {
+            "description": "Presigned S3 upload URL",
+            "example": "https://bucket.s3.amazonaws.com/mock-interviews/...",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewId",
+          "roomName",
+          "recordingFileKey",
+          "uploadUrl",
+          "uploadHeaders",
+          "expiresIn",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
       "MonthlyServiceReportResponseDto": {
         "properties": {
           "applicationStatsSnapshot": {
@@ -1851,6 +3915,36 @@
         ],
         "type": "object"
       },
+      "PaginatedMockInterviewResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MockInterviewResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
       "PaginatedSessionResponseDto": {
         "properties": {
           "data": {
@@ -1916,6 +4010,38 @@
         ],
         "type": "object"
       },
+      "ParseResumeFileRequestDto": {
+        "properties": {
+          "resumeFile": {
+            "description": "Resume PDF/DOCX/TXT file",
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeFile"
+        ],
+        "type": "object"
+      },
+      "ParsedResumeFileResponseDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "fileName",
+          "mimeType"
+        ],
+        "type": "object"
+      },
       "PatchMonthlyServiceReportMilestoneDto": {
         "properties": {
           "expectedUpdatedAt": {
@@ -1953,6 +4079,10 @@
           "reportPeriod",
           "expectedUpdatedAt"
         ],
+        "type": "object"
+      },
+      "PreviewQuestionsDto": {
+        "properties": {},
         "type": "object"
       },
       "RecommendedStudentMentorListResponseDto": {
@@ -2025,6 +4155,25 @@
         ],
         "type": "object"
       },
+      "ReferenceNameI18nDto": {
+        "properties": {
+          "en": {
+            "description": "English name, null when untranslated",
+            "nullable": true,
+            "type": "string"
+          },
+          "zh": {
+            "description": "Chinese name, null when untranslated",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "zh",
+          "en"
+        ],
+        "type": "object"
+      },
       "RefreshSessionDto": {
         "properties": {
           "refreshToken": {
@@ -2034,6 +4183,146 @@
         },
         "required": [
           "refreshToken"
+        ],
+        "type": "object"
+      },
+      "ResumeListEnvelopeDto": {
+        "properties": {
+          "code": {
+            "enum": [
+              200
+            ],
+            "example": 200,
+            "type": "number"
+          },
+          "data": {
+            "additionalProperties": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "description": "Resume records grouped by job title. [按目标岗位分组的简历记录]",
+            "type": "object"
+          },
+          "jobTitleStatuses": {
+            "additionalProperties": {
+              "enum": [
+                "active",
+                "inactive",
+                "deleted"
+              ],
+              "nullable": true,
+              "type": "string"
+            },
+            "description": "Reference status for each resume job title; null means no reference match. [各简历目标岗位的标准库状态；null 表示未匹配]",
+            "type": "object"
+          },
+          "message": {
+            "example": "Success",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data",
+          "jobTitleStatuses"
+        ],
+        "type": "object"
+      },
+      "ResumeTextEnvelopeDto": {
+        "properties": {
+          "code": {
+            "enum": [
+              200
+            ],
+            "example": 200,
+            "type": "number"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ResumeTextResponseDto"
+          },
+          "message": {
+            "example": "Success",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ResumeTextResponseDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "text": {
+            "description": "Parsed resume plain text. [解析后的简历纯文本]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId",
+          "fileName",
+          "text"
+        ],
+        "type": "object"
+      },
+      "SchoolResponseDto": {
+        "properties": {
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "example": "US",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record creation time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "School ID",
+            "type": "string"
+          },
+          "modifiedAt": {
+            "description": "Record last modification time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "School name in English",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "School name in Chinese",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameZh",
+          "nameEn",
+          "createdAt",
+          "modifiedAt"
         ],
         "type": "object"
       },
@@ -2071,6 +4360,45 @@
           "consumedQuantity",
           "heldQuantity",
           "availableQuantity"
+        ],
+        "type": "object"
+      },
+      "ServiceTypeListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "List of service types",
+            "items": {
+              "$ref": "#/components/schemas/ServiceTypeResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ServiceTypeResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Service type code",
+            "example": "resume_revision",
+            "type": "string"
+          },
+          "description": {
+            "description": "Service type description",
+            "example": "简历辅导服务",
+            "type": "string"
+          },
+          "name": {
+            "description": "Service type name",
+            "example": "简历修改",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
         ],
         "type": "object"
       },
@@ -2876,6 +5204,430 @@
         },
         "type": "object"
       },
+      "UpdateCompanyDto": {
+        "properties": {
+          "address": {
+            "description": "Detailed address - 详细地址",
+            "example": "南山区科技中一路腾讯大厦",
+            "type": "string"
+          },
+          "city": {
+            "description": "City - 城市",
+            "example": "深圳",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "country": {
+            "description": "Country - 国家",
+            "example": "中国",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "description": {
+            "description": "Company description - 公司简介",
+            "example": "中国领先的互联网科技公司",
+            "type": "string"
+          },
+          "industry": {
+            "description": "Industry - 所属行业",
+            "example": "互联网",
+            "maxLength": 100,
+            "type": "string"
+          },
+          "nameCn": {
+            "description": "Company name (Chinese) - 公司名称（中文）",
+            "example": "腾讯科技有限公司",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Company name (English) - 公司名称（英文）",
+            "example": "Tencent Technology Co., Ltd.",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "normalName": {
+            "description": "Normalized company name (标准化公司名称)",
+            "example": "tencent",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "status": {
+            "description": "Company status - 公司状态",
+            "enum": [
+              "active",
+              "inactive",
+              "deleted"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "website": {
+            "description": "Company website URL - 公司官网地址",
+            "example": "https://www.tencent.com",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateDictionaryItemDto": {
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          },
+          "parentCode": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateInterviewLinkDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "UpdateInterviewTypeDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "UpdateJobCategoryDto": {
+        "properties": {
+          "name": {
+            "description": "Job category name (岗位类别名称)",
+            "example": "Senior Software Engineer",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job category English name (英文名称)",
+            "example": "Software Engineering",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Job category Chinese name (中文名称)",
+            "example": "软件工程",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "Parent category ID. Pass null to promote the category back to a top-level direction (求职方向).",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Job category status",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "example": "active",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateJobTitleDto": {
+        "properties": {
+          "jobCategoryId": {
+            "description": "Job category ID",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job title name in English",
+            "example": "Senior Software Engineer",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Job title name in Chinese",
+            "example": "高级软件工程师",
+            "maxLength": 255,
+            "type": "string"
+          },
+          "profileBenchmark": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobTitleProfileBenchmarkDto"
+              }
+            ],
+            "description": "Student profile benchmark payload"
+          },
+          "status": {
+            "description": "Job title status",
+            "enum": [
+              "active",
+              "inactive",
+              "deleted"
+            ],
+            "example": "active",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateMajorCategoryDto": {
+        "properties": {
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateMockInterviewRequestDto": {
+        "properties": {
+          "bookingTimeZone": {
+            "description": "IANA time zone picked in the booking dialog; Mira group cards show the time in it and in Beijing time",
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Europe/London",
+              "Asia/Shanghai",
+              "Australia/Sydney"
+            ],
+            "example": "America/New_York",
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Target Company Name",
+            "example": "Google",
+            "type": "string"
+          },
+          "durationMins": {
+            "description": "Interview Duration in minutes",
+            "example": 60,
+            "type": "number"
+          },
+          "interviewInstructions": {
+            "description": "Interview Instructions",
+            "example": "Focus on system design and algorithms",
+            "type": "string"
+          },
+          "interviewStartedAt": {
+            "description": "Interview Started At (ISO 8601)",
+            "example": "2025-12-25T10:05:00Z",
+            "type": "string"
+          },
+          "interviewType": {
+            "description": "Interview Type",
+            "example": "technical",
+            "type": "string"
+          },
+          "jobDescription": {
+            "description": "Job Description",
+            "example": "Full stack software engineer position...",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Target Job Title",
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "language": {
+            "description": "Interview Language",
+            "example": "en",
+            "type": "string"
+          },
+          "resumeText": {
+            "description": "Resume Text",
+            "example": "John Doe\nSoftware Engineer...",
+            "type": "string"
+          },
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-25T10:00:00Z",
+            "type": "string"
+          },
+          "status": {
+            "description": "Interview Status (manual update)",
+            "example": "in_progress",
+            "type": "string"
+          },
+          "title": {
+            "description": "Interview Title",
+            "example": "Google Software Engineer Mock Interview",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateSchoolDto": {
+        "properties": {
+          "country": {
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateServiceTypeDto": {
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "INACTIVE"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertCollegeDto": {
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "collegeType": {
+            "enum": [
+              "public",
+              "private"
+            ],
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO country code from reference.country_code_enum",
+            "type": "string"
+          },
+          "foundedYear": {
+            "maximum": 2100,
+            "minimum": 800,
+            "type": "number"
+          },
+          "introductionEn": {
+            "type": "string"
+          },
+          "introductionZh": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          },
+          "shortNameEn": {
+            "description": "English short name / abbreviation",
+            "type": "string"
+          },
+          "shortNameZh": {
+            "description": "Chinese short name / abbreviation",
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "websiteUrl": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertIndustryDto": {
+        "properties": {
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertMajorDto": {
+        "properties": {
+          "cipCode": {
+            "description": "Full CIP code, e.g. 11.0701",
+            "type": "string"
+          },
+          "cipCode2digit": {
+            "description": "CIP 2-digit code, e.g. 11",
+            "type": "string"
+          },
+          "degreeLevel": {
+            "enum": [
+              "high_school",
+              "bachelor",
+              "master",
+              "phd"
+            ],
+            "type": "string"
+          },
+          "majorCategoryId": {
+            "description": "reference.major_categories id",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English major name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese major name",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "UserEducationResponseDto": {
         "properties": {
           "createdAt": {
@@ -3014,6 +5766,418 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/api/admin/interview-attempts": {
+      "get": {
+        "operationId": "InterviewPlatformController_listAdminInterviewAttempts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "interviewTypeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types": {
+      "get": {
+        "operationId": "InterviewPlatformController_listAdminTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/generate": {
+      "post": {
+        "operationId": "InterviewPlatformController_generateTypeDraft",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateInterviewTypeDraftDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/preview-evaluation/{jobId}": {
+      "get": {
+        "operationId": "InterviewPlatformController_getPreviewEvaluation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}": {
+      "patch": {
+        "operationId": "InterviewPlatformController_updateType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInterviewTypeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}/archive": {
+      "post": {
+        "operationId": "InterviewPlatformController_archiveType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}/preview-evaluation": {
+      "post": {
+        "operationId": "InterviewPlatformController_startPreviewEvaluation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "attemptId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "audio": {
+                    "description": "Audio file (required when mode='audio').",
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "durationMins": {
+                    "type": "string"
+                  },
+                  "evaluationPrompt": {
+                    "type": "string"
+                  },
+                  "language": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "audio",
+                      "attempt"
+                    ],
+                    "type": "string"
+                  },
+                  "reportTemplate": {
+                    "description": "JSON-stringified report template object.",
+                    "type": "string"
+                  },
+                  "setupInput": {
+                    "description": "JSON-stringified setup input (required when mode='audio').",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "mode",
+                  "evaluationPrompt",
+                  "reportTemplate"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}/preview-questions": {
+      "post": {
+        "operationId": "InterviewPlatformController_previewQuestions",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewQuestionsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}/prompt-files": {
+      "get": {
+        "operationId": "InterviewPlatformController_listPromptFiles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      },
+      "post": {
+        "operationId": "InterviewPlatformController_uploadPromptFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}/prompt-files/{promptFileId}/replace": {
+      "post": {
+        "operationId": "InterviewPlatformController_replacePromptFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "promptFileId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/admin/interview-types/{id}/publish": {
+      "post": {
+        "operationId": "InterviewPlatformController_publishType",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
     "/api/auth/feishu/login": {
       "post": {
         "operationId": "AuthController_feishuLogin",
@@ -3443,6 +6607,900 @@
         ]
       }
     },
+    "/api/counselor/interviews": {
+      "get": {
+        "operationId": "InterviewPlatformController_listCounselorInterviews",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "createdByMe",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/links": {
+      "get": {
+        "operationId": "InterviewPlatformController_listLinks",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      },
+      "post": {
+        "operationId": "InterviewPlatformController_createLink",
+        "parameters": [
+          {
+            "description": "Optional idempotency key for safely retrying link creation.",
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInterviewLinkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/links/{id}": {
+      "patch": {
+        "operationId": "InterviewPlatformController_updateLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInterviewLinkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/links/{id}/attempts": {
+      "get": {
+        "operationId": "InterviewPlatformController_listAttempts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/links/{id}/invite": {
+      "post": {
+        "operationId": "InterviewPlatformController_inviteLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteInterviewLinkDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/links/{id}/reset": {
+      "post": {
+        "operationId": "InterviewPlatformController_resetLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/links/{id}/revoke": {
+      "post": {
+        "operationId": "InterviewPlatformController_revokeLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/materials": {
+      "post": {
+        "operationId": "InterviewPlatformController_uploadLinkMaterial",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/counselor/interviews/student-bq": {
+      "post": {
+        "operationId": "InterviewPlatformController_createStudentBqInterview",
+        "parameters": [
+          {
+            "description": "Optional idempotency key for safely retrying BQ interview creation.",
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentBqInterviewDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
+    "/api/dictionaries/service-types": {
+      "get": {
+        "description": "Get list of service types for dropdown selection. [获取服务类型字典列表，用于下拉选择]",
+        "operationId": "DictionariesController_getServiceTypes",
+        "parameters": [
+          {
+            "description": "Filter by status (default: ACTIVE)",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "example": "ACTIVE",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceTypeListResponseDto"
+                }
+              }
+            },
+            "description": "Service types retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get service types dictionary",
+        "tags": [
+          "Dictionaries"
+        ]
+      },
+      "post": {
+        "operationId": "ServiceTypesManagementController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceTypeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a service type",
+        "tags": [
+          "Dictionaries"
+        ]
+      }
+    },
+    "/api/dictionaries/service-types/all": {
+      "get": {
+        "operationId": "ServiceTypesManagementController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all service types including inactive",
+        "tags": [
+          "Dictionaries"
+        ]
+      }
+    },
+    "/api/dictionaries/service-types/{id}": {
+      "delete": {
+        "operationId": "ServiceTypesManagementController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deactivate a service type",
+        "tags": [
+          "Dictionaries"
+        ]
+      },
+      "get": {
+        "operationId": "ServiceTypesManagementController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a service type by ID",
+        "tags": [
+          "Dictionaries"
+        ]
+      },
+      "patch": {
+        "operationId": "ServiceTypesManagementController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateServiceTypeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a service type",
+        "tags": [
+          "Dictionaries"
+        ]
+      }
+    },
+    "/api/dictionaries/{dictType}": {
+      "get": {
+        "description": "List all active items of a dictionary type. [获取指定类型的全部启用字典项]",
+        "operationId": "DictionariesController_getDictionaryItems",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dictType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryItemListResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get dictionary items by type",
+        "tags": [
+          "Dictionaries"
+        ]
+      }
+    },
+    "/api/dictionaries/{dictType}/items": {
+      "get": {
+        "operationId": "DictionaryManagementController_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dictType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all dictionary items including inactive",
+        "tags": [
+          "Dictionaries"
+        ]
+      },
+      "post": {
+        "operationId": "DictionaryManagementController_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dictType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDictionaryItemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a dictionary item",
+        "tags": [
+          "Dictionaries"
+        ]
+      }
+    },
+    "/api/dictionaries/{dictType}/items/{id}": {
+      "delete": {
+        "operationId": "DictionaryManagementController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dictType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deactivate a dictionary item",
+        "tags": [
+          "Dictionaries"
+        ]
+      },
+      "patch": {
+        "operationId": "DictionaryManagementController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dictType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDictionaryItemDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a dictionary item",
+        "tags": [
+          "Dictionaries"
+        ]
+      }
+    },
+    "/api/files/direct-upload/complete": {
+      "post": {
+        "operationId": "S3FileController_completeDirectUpload",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadCompleteRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectUploadCompleteResponseDto"
+                }
+              }
+            },
+            "description": "Completed S3 object key"
+          }
+        },
+        "summary": "Complete S3 multipart upload without creating a database record",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
+    "/api/files/direct-upload/part-url": {
+      "post": {
+        "operationId": "S3FileController_signDirectUploadPart",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadPartRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectUploadPartResponseDto"
+                }
+              }
+            },
+            "description": "Signed S3 upload-part URL and headers"
+          }
+        },
+        "summary": "Sign one S3 multipart upload part for the current user",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
+    "/api/files/direct-upload/plan": {
+      "post": {
+        "operationId": "S3FileController_createDirectUploadPlan",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectUploadPlanRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectUploadPlanResponseDto"
+                }
+              }
+            },
+            "description": "S3 key and signed URL or multipart upload details"
+          }
+        },
+        "summary": "Create a signed direct S3 upload plan for a general file",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
+    "/api/files/download": {
+      "get": {
+        "operationId": "S3FileController_getDownloadUrl",
+        "parameters": [
+          {
+            "description": "S3 object key",
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "example": "uploads/xxx.pdf",
+              "type": "string"
+            }
+          },
+          {
+            "description": "URL expiration time in seconds (default: 604800)",
+            "in": "query",
+            "name": "expiresIn",
+            "required": false,
+            "schema": {
+              "example": 604800,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get presigned download URL for S3 file",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
+    "/api/files/upload": {
+      "post": {
+        "operationId": "S3FileController_uploadFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "folder": {
+                    "description": "S3 folder prefix (default: uploads)",
+                    "example": "resumes",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Upload file to S3",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
+    "/api/intelligence/resume-job-optimizations/parse-resume": {
+      "post": {
+        "operationId": "ResumeOptimizationController_parseResumeFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseResumeFileRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParsedResumeFileResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Parse resume file into plain text",
+        "tags": [
+          "Resume Job Optimization"
+        ]
+      }
+    },
+    "/api/interviews/types": {
+      "get": {
+        "operationId": "InterviewPlatformController_listPublishedTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Generic Interviews"
+        ]
+      }
+    },
     "/api/mentors/find": {
       "get": {
         "operationId": "MentorsController_findMentors",
@@ -3557,6 +7615,1885 @@
         "summary": "find mentor",
         "tags": [
           "Mentors"
+        ]
+      }
+    },
+    "/api/placement/bd-jobs/parse-jd": {
+      "post": {
+        "description": "Extracts JD text from uploaded PDF, DOC, DOCX, TXT, Markdown, or image files. [从上传的 PDF、DOC、DOCX、TXT、Markdown 或图片中提取 JD 文本]",
+        "operationId": "PlacementBdJobController_parseBdJobFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BdJobParseFileResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Parse JD file to text",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/reference/colleges": {
+      "get": {
+        "operationId": "CollegesController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "ISO country code, e.g. US / CN",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "collegeType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "public",
+                "private"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollegeListResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List colleges with pagination and filters",
+        "tags": [
+          "Reference/Colleges"
+        ]
+      },
+      "post": {
+        "operationId": "CollegesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertCollegeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollegeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a college",
+        "tags": [
+          "Reference/Colleges"
+        ]
+      }
+    },
+    "/api/reference/colleges/{id}": {
+      "delete": {
+        "operationId": "CollegesController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollegeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete a college (sets college_status to inactive)",
+        "tags": [
+          "Reference/Colleges"
+        ]
+      },
+      "get": {
+        "operationId": "CollegesController_getById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollegeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a college by id",
+        "tags": [
+          "Reference/Colleges"
+        ]
+      },
+      "patch": {
+        "operationId": "CollegesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertCollegeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollegeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a college",
+        "tags": [
+          "Reference/Colleges"
+        ]
+      }
+    },
+    "/api/reference/companies": {
+      "get": {
+        "operationId": "CompaniesController_getCompanies",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in nameZh and nameEn)",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "example": "腾讯",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by company name (Chinese)",
+            "in": "query",
+            "name": "nameZh",
+            "required": false,
+            "schema": {
+              "example": "腾讯",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by country",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "example": "中国",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by city",
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "example": "深圳",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by industry",
+            "in": "query",
+            "name": "industry",
+            "required": false,
+            "schema": {
+              "example": "互联网",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive",
+                "deleted"
+              ],
+              "example": "active",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (starts from 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort by field",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "created_at",
+              "enum": [
+                "id",
+                "nameZh",
+                "nameEn",
+                "country",
+                "city",
+                "industry",
+                "status",
+                "created_at",
+                "updated_at"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyListResponseDto"
+                }
+              }
+            },
+            "description": "Company list retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get company list with pagination, filtering, and sorting",
+        "tags": [
+          "Reference/Companies"
+        ]
+      },
+      "post": {
+        "operationId": "CompaniesController_createCompany",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompanyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyCreateResponseDto"
+                }
+              }
+            },
+            "description": "Company created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new company",
+        "tags": [
+          "Reference/Companies"
+        ]
+      }
+    },
+    "/api/reference/companies/{id}": {
+      "delete": {
+        "operationId": "CompaniesController_deleteCompany",
+        "parameters": [
+          {
+            "description": "Company ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyDeleteResponseDto"
+                }
+              }
+            },
+            "description": "Company deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a single company",
+        "tags": [
+          "Reference/Companies"
+        ]
+      },
+      "get": {
+        "operationId": "CompaniesController_getCompanyById",
+        "parameters": [
+          {
+            "description": "Company ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyResponseDto"
+                }
+              }
+            },
+            "description": "Company details retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get company details by ID",
+        "tags": [
+          "Reference/Companies"
+        ]
+      },
+      "put": {
+        "operationId": "CompaniesController_updateCompany",
+        "parameters": [
+          {
+            "description": "Company ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCompanyDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyUpdateResponseDto"
+                }
+              }
+            },
+            "description": "Company updated successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update company information",
+        "tags": [
+          "Reference/Companies"
+        ]
+      }
+    },
+    "/api/reference/industries": {
+      "get": {
+        "operationId": "IndustriesController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndustryListResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List industries with pagination and search",
+        "tags": [
+          "Reference/Industries"
+        ]
+      },
+      "post": {
+        "operationId": "IndustriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertIndustryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndustryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an industry",
+        "tags": [
+          "Reference/Industries"
+        ]
+      }
+    },
+    "/api/reference/industries/{id}": {
+      "delete": {
+        "operationId": "IndustriesController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndustryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete an industry",
+        "tags": [
+          "Reference/Industries"
+        ]
+      },
+      "patch": {
+        "operationId": "IndustriesController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertIndustryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndustryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an industry",
+        "tags": [
+          "Reference/Industries"
+        ]
+      }
+    },
+    "/api/reference/job-categories": {
+      "get": {
+        "operationId": "JobCategoriesController_list",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in nameEn and nameZh)",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "example": "engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive"
+              ],
+              "example": "active",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (starts from 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort by field",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "createdTime",
+              "enum": [
+                "id",
+                "name",
+                "nameEn",
+                "nameZh",
+                "status",
+                "createdTime",
+                "modifiedTime"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCategoryListResponseDto"
+                }
+              }
+            },
+            "description": "Job categories retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List job categories with pagination and search",
+        "tags": [
+          "Reference/JobCategories"
+        ]
+      },
+      "post": {
+        "operationId": "JobCategoriesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobCategoryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCategoryResponseDto"
+                }
+              }
+            },
+            "description": "Job category created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new job category",
+        "tags": [
+          "Reference/JobCategories"
+        ]
+      }
+    },
+    "/api/reference/job-categories/{id}": {
+      "delete": {
+        "operationId": "JobCategoriesController_delete",
+        "parameters": [
+          {
+            "description": "Job category ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCategoryResponseDto"
+                }
+              }
+            },
+            "description": "Job category deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a job category (soft delete)",
+        "tags": [
+          "Reference/JobCategories"
+        ]
+      },
+      "get": {
+        "operationId": "JobCategoriesController_getById",
+        "parameters": [
+          {
+            "description": "Job category ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCategoryResponseDto"
+                }
+              }
+            },
+            "description": "Job category retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a job category by ID",
+        "tags": [
+          "Reference/JobCategories"
+        ]
+      },
+      "patch": {
+        "operationId": "JobCategoriesController_update",
+        "parameters": [
+          {
+            "description": "Job category ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJobCategoryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobCategoryResponseDto"
+                }
+              }
+            },
+            "description": "Job category updated successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a job category",
+        "tags": [
+          "Reference/JobCategories"
+        ]
+      }
+    },
+    "/api/reference/job-titles": {
+      "get": {
+        "operationId": "JobTitlesController_list",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in nameEn and nameZh)",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "example": "engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Search keyword (searches in nameEn and nameZh)",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "example": "engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive",
+                "deleted"
+              ],
+              "example": "active",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by job category ID",
+            "in": "query",
+            "name": "jobCategoryId",
+            "required": false,
+            "schema": {
+              "example": "software_engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (starts from 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Number of items per page",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort by field",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "createdTime",
+              "enum": [
+                "id",
+                "nameEn",
+                "nameZh",
+                "status",
+                "jobCategoryId",
+                "createdTime",
+                "modifiedTime"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobTitleListResponseDto"
+                }
+              }
+            },
+            "description": "Job titles retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List job titles with pagination and search",
+        "tags": [
+          "Reference/JobTitles"
+        ]
+      },
+      "post": {
+        "operationId": "JobTitlesController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobTitleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobTitleResponseDto"
+                }
+              }
+            },
+            "description": "Job title created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new job title",
+        "tags": [
+          "Reference/JobTitles"
+        ]
+      }
+    },
+    "/api/reference/job-titles/{id}": {
+      "delete": {
+        "operationId": "JobTitlesController_delete",
+        "parameters": [
+          {
+            "description": "Job title ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "senior_software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobTitleResponseDto"
+                }
+              }
+            },
+            "description": "Job title deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a job title (soft delete)",
+        "tags": [
+          "Reference/JobTitles"
+        ]
+      },
+      "get": {
+        "operationId": "JobTitlesController_getById",
+        "parameters": [
+          {
+            "description": "Job title ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "senior_software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobTitleResponseDto"
+                }
+              }
+            },
+            "description": "Job title retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a job title by ID",
+        "tags": [
+          "Reference/JobTitles"
+        ]
+      },
+      "patch": {
+        "operationId": "JobTitlesController_update",
+        "parameters": [
+          {
+            "description": "Job title ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "senior_software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJobTitleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobTitleResponseDto"
+                }
+              }
+            },
+            "description": "Job title updated successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a job title",
+        "tags": [
+          "Reference/JobTitles"
+        ]
+      }
+    },
+    "/api/reference/major-categories": {
+      "get": {
+        "operationId": "MajorCategoriesController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MajorCategoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List major categories (CIP 2-digit)",
+        "tags": [
+          "Reference/MajorCategories"
+        ]
+      },
+      "post": {
+        "operationId": "MajorCategoriesManagementController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMajorCategoryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a major category",
+        "tags": [
+          "Reference/MajorCategories"
+        ]
+      }
+    },
+    "/api/reference/major-categories/{id}": {
+      "delete": {
+        "operationId": "MajorCategoriesManagementController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deactivate a major category",
+        "tags": [
+          "Reference/MajorCategories"
+        ]
+      },
+      "get": {
+        "operationId": "MajorCategoriesManagementController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a major category by ID",
+        "tags": [
+          "Reference/MajorCategories"
+        ]
+      },
+      "patch": {
+        "operationId": "MajorCategoriesManagementController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMajorCategoryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a major category",
+        "tags": [
+          "Reference/MajorCategories"
+        ]
+      }
+    },
+    "/api/reference/majors": {
+      "get": {
+        "operationId": "MajorsController_getMajors",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in both Chinese and English names)",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact major id (bypasses status filter for selected-value hydration)",
+            "in": "query",
+            "name": "id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by status. Use all to include inactive. Default active for selectors.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by reference.major_categories id",
+            "in": "query",
+            "name": "majorCategoryId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorListResponseDto"
+                }
+              }
+            },
+            "description": "Major list retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search majors by Chinese or English name",
+        "tags": [
+          "Reference/Majors"
+        ]
+      },
+      "post": {
+        "operationId": "MajorsController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertMajorDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorResponseDto"
+                }
+              }
+            },
+            "description": "Major created"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a major",
+        "tags": [
+          "Reference/Majors"
+        ]
+      }
+    },
+    "/api/reference/majors/{id}": {
+      "delete": {
+        "operationId": "MajorsController_delete",
+        "parameters": [
+          {
+            "description": "Major ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorResponseDto"
+                }
+              }
+            },
+            "description": "Major deactivated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete a major",
+        "tags": [
+          "Reference/Majors"
+        ]
+      },
+      "get": {
+        "operationId": "MajorsController_getById",
+        "parameters": [
+          {
+            "description": "Major ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorResponseDto"
+                }
+              }
+            },
+            "description": "Major retrieved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a major by id",
+        "tags": [
+          "Reference/Majors"
+        ]
+      },
+      "patch": {
+        "operationId": "MajorsController_update",
+        "parameters": [
+          {
+            "description": "Major ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertMajorDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorResponseDto"
+                }
+              }
+            },
+            "description": "Major updated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a major",
+        "tags": [
+          "Reference/Majors"
+        ]
+      }
+    },
+    "/api/reference/schools": {
+      "get": {
+        "operationId": "SchoolsController_getSchools",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in both Chinese and English names)",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SchoolResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "School list retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search schools by Chinese or English name",
+        "tags": [
+          "Reference/Schools"
+        ]
+      },
+      "post": {
+        "operationId": "SchoolsManagementController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchoolDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a school",
+        "tags": [
+          "Reference/Schools"
+        ]
+      }
+    },
+    "/api/reference/schools/{id}": {
+      "delete": {
+        "operationId": "SchoolsManagementController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an unreferenced school",
+        "tags": [
+          "Reference/Schools"
+        ]
+      },
+      "get": {
+        "operationId": "SchoolsManagementController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a school by ID",
+        "tags": [
+          "Reference/Schools"
+        ]
+      },
+      "patch": {
+        "operationId": "SchoolsManagementController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSchoolDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a school",
+        "tags": [
+          "Reference/Schools"
         ]
       }
     },
@@ -3690,6 +9627,857 @@
         "summary": "Patch one existing monthly report milestone",
         "tags": [
           "Monthly Service Report"
+        ]
+      }
+    },
+    "/api/services/mock-interviews": {
+      "get": {
+        "description": "\n      Retrieve mock interviews with filtering support.\n      \n      Query Parameters:\n      - studentId (optional): Filter by specific student ID\n      - status (optional): Filter by interview status\n      - page (optional): Pagination page number\n      - limit (optional): Results per page\n    ",
+        "operationId": "MockInterviewController_getInterviewsList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasEvaluationReport",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedMockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interviews retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get list of mock interviews",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      },
+      "post": {
+        "description": "\n      Creates a new AI-powered mock interview session.\n      \n      Flow:\n      1. Create calendar slot for student (no mentor/counselor)\n      2. Create interview record with SCHEDULED status\n      3. Return response with sessionId and status\n      \n      Note: No third-party meeting creation (WebRTC-based)\n    ",
+        "operationId": "MockInterviewController_createInterview",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMockInterviewRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interview created successfully"
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          },
+          "409": {
+            "description": "Time conflict (student already scheduled)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new mock interview",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/anomalies": {
+      "get": {
+        "description": "Admin-only. By default (`scope=anomalies`) returns interviews that match stuck, recording, evaluation, transcript, questions, cleanup, or too-short rules. Use `scope=all` for every interview in the window (healthy + anomalous). Filter with `type` to keep rows that include that anomaly.",
+        "operationId": "MockInterviewController_listAnomalies",
+        "parameters": [
+          {
+            "description": "Range start (ISO 8601). Defaults to 7 days before `to`.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Range end (ISO 8601). Defaults to now.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "`anomalies` (default) returns only suspected anomalies; `all` returns every interview in the window including healthy ones.",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "anomalies",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keep rows that include this anomaly type. When set, only anomalous rows with that type are returned (overrides `scope=all`).",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "stuck",
+                "recording",
+                "evaluation",
+                "transcript",
+                "questions",
+                "cleanup",
+                "too_short"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListMockInterviewAnomaliesResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List suspected mock interview anomalies",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/exit-surveys/analytics": {
+      "get": {
+        "description": "Admin-only summary, option ratios, end-reason ratios, and response history. Optionally filter by submitted/updated time with `from` and `to`.",
+        "operationId": "MockInterviewController_getExitSurveyAnalytics",
+        "parameters": [
+          {
+            "description": "Range start (ISO 8601). Filters by survey submitted/updated time.",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Range end (ISO 8601). Filters by survey submitted/updated time.",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (1-based)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exit-survey analytics and paginated response details"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get mock interview exit-survey analytics",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/upload-complete": {
+      "post": {
+        "description": "\n      Verifies the uploaded media, creates an uploaded mock interview record,\n      and persists independent evaluation and transcription dispatch jobs.\n      Returns after the transaction commits, without waiting for AI results.\n    ",
+        "operationId": "MockInterviewController_completeUpload",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteMockInterviewUploadRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Uploaded mock interview created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Complete uploaded mock interview evaluation setup",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/upload-file": {
+      "post": {
+        "description": "\n      Uploads the selected media file to the previously reserved S3 recording key.\n      This server-side upload path avoids browser-to-S3 CORS issues while preserving\n      the reserved interviewId / roomName / recordingFileKey schema.\n    ",
+        "operationId": "MockInterviewController_uploadReservedFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "interviewId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "recordingFileKey": {
+                    "type": "string"
+                  },
+                  "roomName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "interviewId",
+                  "roomName",
+                  "recordingFileKey",
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewUploadFileResponseDto"
+                }
+              }
+            },
+            "description": "Mock interview recording uploaded successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a reserved mock interview recording file",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/upload-intent": {
+      "post": {
+        "description": "\n      Reserves the mock interview identifiers and returns a presigned S3 upload URL.\n\n      Flow:\n      1. Validate file type and size\n      2. Reserve interviewId and roomName\n      3. Generate recording S3 key using the same schema as LiveKit\n      4. Return presigned PUT URL and required headers\n    ",
+        "operationId": "MockInterviewController_createUploadIntent",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMockInterviewUploadIntentRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewUploadIntentResponseDto"
+                }
+              }
+            },
+            "description": "Upload intent created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an upload intent for mock interview evaluation",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}": {
+      "delete": {
+        "description": "Soft delete a mock interview (marks as deleted)",
+        "operationId": "MockInterviewController_deleteInterview",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Interview deleted successfully"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a mock interview",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      },
+      "get": {
+        "description": "Retrieve detailed information about a specific mock interview",
+        "operationId": "MockInterviewController_getInterviewDetail",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interview retrieved successfully"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get mock interview details",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      },
+      "patch": {
+        "description": "Update interview details like title, description, or scheduled time",
+        "operationId": "MockInterviewController_updateInterview",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMockInterviewRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interview updated successfully"
+          },
+          "404": {
+            "description": "Interview not found"
+          },
+          "409": {
+            "description": "Time conflict detected"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a mock interview",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}/cancel": {
+      "post": {
+        "description": "\n      Cancel an existing mock interview with optional reason.\n      \n      Flow (immediate response):\n      - Update interview status to CANCELLED\n      - Release calendar slot\n      - Return cancelled interview details\n      \n      Note: Only 'scheduled' interviews can be cancelled\n    ",
+        "operationId": "MockInterviewController_cancelInterview",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interview cancelled successfully"
+          },
+          "400": {
+            "description": "Invalid interview status"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel a mock interview",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}/questions": {
+      "patch": {
+        "description": "Update the interview_questions field. Send array of question objects directly in request body.",
+        "operationId": "MockInterviewController_updateInterviewQuestions",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interview questions updated successfully"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update interview questions",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}/reevaluate": {
+      "post": {
+        "description": "\n      Re-run AI analysis against the latest completed mock interview recording.\n\n      Flow:\n      - Validate that a completed recording exists\n      - Persist an evaluation dispatch job and return acceptance\n      - The background worker generates a fresh signed URL and invokes AI-center\n      - Override the previous report when the new result is confirmed\n    ",
+        "operationId": "MockInterviewController_reevaluateInterview",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Re-evaluation request accepted"
+          },
+          "400": {
+            "description": "Recording is not ready for re-evaluation"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-evaluate the latest mock interview recording",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}/regenerate-questions": {
+      "post": {
+        "description": "\n      Re-queue AI question generation for a mock interview without generated questions.\n\n      Flow:\n      - Validate questions_generated is false and no questions exist\n      - Clear any previous error marker\n      - Generate questions asynchronously (same path as create)\n    ",
+        "operationId": "MockInterviewController_regenerateInterviewQuestions",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Question regeneration queued"
+          },
+          "400": {
+            "description": "Interview is not eligible for question regeneration"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Regenerate interview questions when questions have not been generated",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}/reset": {
+      "post": {
+        "description": "\n      Start a replacement attempt for an existing mock interview.\n      \n      Flow:\n      - Reset interview status to SCHEDULED\n      - Clear in-flight recording and evaluation pipeline state\n      - Keep the current active report visible until the replacement report is ready\n      - Return updated interview details\n      \n      Note: The next completed attempt will override the previous report version\n    ",
+        "operationId": "MockInterviewController_resetInterview",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockInterviewResponseDto"
+                }
+              }
+            },
+            "description": "Interview reset successfully"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retest a mock interview",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/mock-interviews/{id}/retranscribe": {
+      "post": {
+        "description": "Queue post-recording ASR for the latest completed recording and overwrite transcript fields when done.",
+        "operationId": "MockInterviewController_retranscribeInterview",
+        "parameters": [
+          {
+            "description": "Interview ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Re-transcription request accepted"
+          },
+          "400": {
+            "description": "Recording is not ready for transcription"
+          },
+          "404": {
+            "description": "Interview not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-transcribe the latest mock interview recording",
+        "tags": [
+          "Counselor Portal - Mock Interview"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentUserId}": {
+      "get": {
+        "operationId": "ResumeController_listResumesByStudent",
+        "parameters": [
+          {
+            "description": "Student user ID",
+            "in": "path",
+            "name": "studentUserId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeListEnvelopeDto"
+                }
+              }
+            },
+            "description": "Resumes retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student resumes grouped by job title",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/text": {
+      "get": {
+        "description": "Returns stored resume text, or extracts it from the uploaded file when missing. [返回已解析的简历文本；若缺失则从上传文件提取]",
+        "operationId": "ResumeController_getResumeText",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeTextEnvelopeDto"
+                }
+              }
+            },
+            "description": "Resume text retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get parsed resume text",
+        "tags": [
+          "Resume Management"
         ]
       }
     },
