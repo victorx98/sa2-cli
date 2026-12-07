@@ -1,9 +1,11 @@
 ---
 name: sa2-book-session
-description: 使用 SuperAcademy sa2 CLI 为学生准备或创建一对一导师课次，核对合同权益、双方时段和异步会议结果。适用于常规辅导、GAP 分析和 AI 职业辅导的新预约。
+description: 使用 SuperAcademy sa2 CLI 为学生准备或创建一对一导师课次，核对合同权益、双方时段和异步会议结果。适用于常规辅导、GAP 分析和 AI 职业辅导的新预约。 沟通课使用 sa2-manage-comm-session。
 ---
 
 # 新预约一对一课次
+
+导师或顾问沟通课使用 `sa2-manage-comm-session`。仅提到“导师的课”且课种不明确时，先核对具体课次或请用户确认。
 
 先看本机 `sa2 sessions --help` 及所需子命令的帮助。若版本只有 login、whoami、logout，交付已知的预约摘要并列出缺项。业务操作仅走宿主提供的对应命令。登录沿用同一 origin 的 `agent-cli-usage` 流程；`whoami` 会续期，不作为无副作用探针。
 

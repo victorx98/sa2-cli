@@ -59,7 +59,9 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 	commit := path == "/api/services/session-bookings/commit"
 	milestonePatch := method == "PATCH" && strings.HasPrefix(path, "/api/reports/students/") && strings.Contains(path, "/monthly-service-reports/") && strings.Contains(path, "/milestones/")
 	mentorAssignment := method == http.MethodPost && strings.HasPrefix(path, "/api/students/") && strings.HasSuffix(path, "/mentors")
-	uncertainWrite := commit || milestonePatch || mentorAssignment
+	commRoute := path == "/api/counselor/comm-sessions" || strings.HasPrefix(path, "/api/counselor/comm-sessions/")
+	commWrite := commRoute && (method == http.MethodPatch || method == http.MethodPost)
+	uncertainWrite := commWrite || commit || milestonePatch || mentorAssignment
 	// Go may transparently replay requests carrying an idempotency key on a stale connection.
 	if uncertainWrite {
 		req.GetBody = nil
@@ -103,6 +105,9 @@ func (c Client) Business(ctx context.Context, origin string, access []byte, meth
 		if res.StatusCode == http.StatusNotFound && strings.HasPrefix(path, "/api/services/session-bookings/") &&
 			(detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
 			return ErrBookingAPINotDeployed
+		}
+		if commRoute && res.StatusCode == http.StatusNotFound && (detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
+			return &BusinessError{res.StatusCode, "COMM_SESSIONS_API_NOT_DEPLOYED"}
 		}
 		if milestonePatch && res.StatusCode == http.StatusNotFound && (detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
 			return &BusinessError{res.StatusCode, "MILESTONE_API_NOT_DEPLOYED"}

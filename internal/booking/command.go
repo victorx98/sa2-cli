@@ -120,6 +120,10 @@ func Parse(args []string) (Command, error) {
 			return cmd, ErrArgument
 		}
 	}
+	return validateValues(cmd, false)
+}
+
+func validateValues(cmd Command, requireMatchingOffset bool) (Command, error) {
 	for k, v := range cmd.Values {
 		if v == "" {
 			continue
@@ -193,7 +197,7 @@ func Parse(args []string) (Command, error) {
 		}
 		_, off := t.Zone()
 		_, actual := t.In(loc).Zone()
-		if !strings.HasSuffix(v["start"], "Z") && off != actual {
+		if (requireMatchingOffset || !strings.HasSuffix(v["start"], "Z")) && off != actual {
 			return cmd, ErrArgument
 		}
 	}

@@ -1,9 +1,11 @@
 ---
 name: sa2-manage-session
-description: 使用 SuperAcademy sa2 CLI 查询已存在的一对一课次、核对会议进度、为获授权课次改期或课前取消。适用于已有预约的跟进和变更。
+description: 使用 SuperAcademy sa2 CLI 查询已存在的一对一课次、核对会议进度、为获授权课次改期或课前取消。适用于已有预约的跟进和变更。 沟通课使用 sa2-manage-comm-session。
 ---
 
 # 跟进和变更已有课次
+
+导师或顾问沟通课使用 `sa2-manage-comm-session`。仅提到“导师的课”且课种不明确时，先核对具体课次或请用户确认。
 
 先用本机 `sa2 sessions --help` 核对版本能力；缺少所需命令时报告缺口。已知 requestId 而未知 sessionId 时，优先查询 `sa2 sessions operation --request-id …`。按用户授权的 origin 操作，认证沿用 `agent-cli-usage`。不要因查不到记录就换账号、换环境或重新约一节。
 

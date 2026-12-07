@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -515,5 +516,50 @@ func TestOptionsReportsObjectFailures(t *testing.T) {
 				t.Fatalf("exit %d, error %+v; want exit 1 and %s", exit, err, tc.want)
 			}
 		})
+	}
+}
+
+func TestCommSessionSubmissionAndRecovery(t *testing.T) {
+	f := &fixture{}
+	h := startHarness(t, f.serve)
+	h.login()
+	const detail = "/api/counselor/comm-sessions/" + boundaryID
+	var writes atomic.Int32
+	f.set(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == "GET" && r.URL.Path == detail:
+			writeJSON(w, 200, map[string]any{"id": boundaryID, "status": "pending_meeting"})
+		case r.Method == "GET" && strings.HasSuffix(r.URL.Path, "/categories"):
+			writeJSON(w, 200, []map[string]string{{"code": "regular"}})
+		case r.Method == "GET" && r.URL.Query().Get("studentId") == boundaryID:
+			writeJSON(w, 200, map[string]any{"data": []any{}, "total": 0, "page": 1, "pageSize": 1, "totalPages": 1})
+		case r.Method == "POST" && r.URL.Path == "/api/counselor/comm-sessions":
+			writes.Add(1)
+			body := decodeBody(t, r)
+			if body["studentId"] != boundaryID || body["durationMins"] != float64(15) || body["category"] != "regular" {
+				t.Errorf("unexpected booking %v", body)
+			}
+			w.WriteHeader(http.StatusGatewayTimeout)
+		default:
+			w.WriteHeader(http.StatusForbidden)
+		}
+	})
+	args := []string{"comm-sessions", "create", "--student-id", boundaryID, "--title", "Advisor meeting", "--start", "2027-03-10T09:00:00+08:00", "--timezone", "Asia/Shanghai"}
+	exit, problem := observeBoundary(t, h.command("", "", args...))
+	if exit != 0 || problem != nil || writes.Load() != 0 {
+		t.Fatalf("preview: exit %d, writes %d, problem %+v", exit, writes.Load(), problem)
+	}
+	exit, problem = observeBoundary(t, h.command("", "", append(args, "--confirm")...))
+	if exit != 1 || problem == nil || problem.Code != "COMM_SESSION_OUTCOME_UNKNOWN" || writes.Load() != 1 {
+		t.Fatalf("submit: exit %d, writes %d, problem %+v", exit, writes.Load(), problem)
+	}
+	exit, problem = observeBoundary(t, h.command("", "", "comm-sessions", "wait", "--id", boundaryID, "--timeout", "150ms"))
+	if exit != 1 || problem == nil || problem.Code != "COMM_WAIT_TIMEOUT" || problem.SessionID != boundaryID || problem.LastStatus != "pending_meeting" {
+		t.Fatalf("wait: exit %d, problem %+v", exit, problem)
+	}
+	f.set(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(http.StatusForbidden) })
+	exit, problem = observeBoundary(t, h.command("", "", "comm-sessions", "cancel", "--id", boundaryID, "--reason", "Moved", "--confirm"))
+	if exit != 1 || problem == nil || problem.Code != "FORBIDDEN" {
+		t.Fatalf("scope: exit %d, problem %+v", exit, problem)
 	}
 }
