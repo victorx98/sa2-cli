@@ -59,6 +59,27 @@ func TestMockCancelSendsProvidedReason(t *testing.T) {
 	}
 }
 
+func TestInterviewGetHasNoBody(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/api/services/mock-interviews/exit-surveys/analytics" {
+			t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+		}
+		if r.ContentLength != 0 || r.Header.Get("Content-Type") != "" {
+			t.Fatalf("GET carried a body: length=%d content-type=%q", r.ContentLength, r.Header.Get("Content-Type"))
+		}
+		_, _ = w.Write([]byte(`{"summary":{"totalResponses":0}}`))
+	}))
+	defer server.Close()
+	o, err := parseInterviewOperation([]string{"op", "admin-exit-surveys", "--query", "page=1"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := App{API: api.Client{HTTP: api.NewHTTPClient()}}
+	if _, err := a.runInterviewOperation(context.Background(), server.URL, []byte("token"), "", nil, o); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestRecordingEvaluationFollowsThreeStages(t *testing.T) {
 	id := "11111111-1111-4111-8111-111111111111"
 	student := "22222222-2222-4222-8222-222222222222"

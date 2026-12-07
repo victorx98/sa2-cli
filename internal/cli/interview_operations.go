@@ -213,7 +213,11 @@ func (a App) runInterviewOperation(ctx context.Context, origin string, token []b
 	if o.op.name == "mock-cancel" {
 		body, _ = json.Marshal(map[string]string{"reason": strings.TrimSpace(o.op.reason)})
 	}
-	err = a.API.Business(ctx, origin, token, route.method, path, query, body, nil, out)
+	var input any
+	if body != nil {
+		input = body
+	}
+	err = a.API.Business(ctx, origin, token, route.method, path, query, input, nil, out)
 	if errors.Is(err, api.ErrOutcomeUnknown) {
 		return nil, errInterviewActionUnknown
 	}
