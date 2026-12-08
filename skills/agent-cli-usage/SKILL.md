@@ -5,6 +5,8 @@ description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign 
 
 # 使用 sa2 CLI
 
+获取 SA2 系统业务数据只通过当前身份获授权的 sa2-api 接口（可由 sa2 CLI 调用）；不要直连数据库或读取本地 API 的数据库连接信息。若接口未提供所需数据，补齐接口或报告缺口，不用 SQL 只读查询绕过。
+
 ## 选择入口和环境
 
 - 使用已安装的 `sa2`。使用源码时先按仓库 README 构建并使用生成的二进制。

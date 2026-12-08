@@ -48,6 +48,7 @@ type studentListItem struct {
 	ID     string  `json:"id"`
 	NameZh *string `json:"nameZh"`
 	NameEn *string `json:"nameEn"`
+	Email  *string `json:"email,omitempty"`
 }
 
 func (a App) listStudents(ctx context.Context, origin string, token []byte, opts studentListOptions) (map[string]any, error) {
@@ -75,8 +76,20 @@ func (a App) listStudents(ctx context.Context, origin string, token []byte, opts
 			return nil, api.ErrInvalidResponse
 		}
 	}
+	publicStudents := make([]struct {
+		ID     string  `json:"id"`
+		NameZh *string `json:"nameZh"`
+		NameEn *string `json:"nameEn"`
+	}, 0, len(result.Data))
+	for _, student := range result.Data {
+		publicStudents = append(publicStudents, struct {
+			ID     string  `json:"id"`
+			NameZh *string `json:"nameZh"`
+			NameEn *string `json:"nameEn"`
+		}{student.ID, student.NameZh, student.NameEn})
+	}
 	return map[string]any{
-		"students":   result.Data,
+		"students":   publicStudents,
 		"total":      result.Total,
 		"page":       result.Page,
 		"pageSize":   result.PageSize,
