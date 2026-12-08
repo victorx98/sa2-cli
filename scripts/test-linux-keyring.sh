@@ -24,5 +24,5 @@ sa2_bus_pid=$(dbus-daemon --session --address="unix:path=$sa2_test_root/bus" --f
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$sa2_test_root/bus"
 printf '%s' 'disposable-sa2-test-collection' | "${SA2_TEST_KEYRING_DAEMON:-gnome-keyring-daemon}" --unlock --components=secrets >/dev/null
 
-SA2_TEST_NATIVE_VAULT=1 go test ./internal/session -count=1 -run '^TestNativeVault$'
-SA2_TEST_LOCK_LINUX_VAULT=1 go test ./internal/session -count=1 -run '^TestNativeVaultLocked$'
+SA2_TEST_NATIVE_VAULT=1 go test ./internal/platform/session -count=1 -run '^TestNativeVault$'
+SA2_TEST_LOCK_LINUX_VAULT=1 go test ./internal/platform/session -count=1 -run '^TestNativeVaultLocked$'

@@ -2,6 +2,8 @@
 
 `operations.json` 声明 CLI 消费的操作。`source.json` 记录来源仓库、完整提交 SHA、文档路径和 Git blob SHA。`openapi.cli.json` 是从该来源提取的操作及递归引用组件。
 
+`internal/platform/catalog` 从内嵌快照读取请求结构。`sa2 reports monthly milestone schema` 据此输出当前版本的里程碑更新契约，离线即可使用。
+
 从 `sa2-cli` 运行本地检查。
 
 ```sh

@@ -3,6 +3,8 @@ name: sa2-manage-comm-session
 description: 使用 sa2 CLI 为顾问查询、准备、预约和管理名下学生的沟通课，包括导师沟通、顾问沟通、战略沟通课、查沟通课会议、改期或取消。
 ---
 
+<!-- Generated from sa2-comm-sessions. Update the business guide and run go run ./tools/skillcheck -sync-legacy. -->
+
 # 管理学生沟通课
 
 先用 `sa2 comm-sessions --help` 核对版本能力。缺少命令时说明需要升级。若命令返回 `COMM_SESSIONS_API_NOT_DEPLOYED`，说明当前环境尚未部署顾问沟通课 API。沿用任务的 API origin 和登录身份，登录恢复见 `agent-cli-usage`。

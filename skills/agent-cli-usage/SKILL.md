@@ -3,6 +3,8 @@ name: agent-cli-usage
 description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign in by email or Feishu, or clear the local session for a chosen SA2 environment. Use for SA2 account and session tasks that call for login, whoami, or logout.
 ---
 
+<!-- Generated from sa2-shared. Update the business guide and run go run ./tools/skillcheck -sync-legacy. -->
+
 # 使用 sa2 CLI
 
 获取 SA2 系统业务数据只通过当前身份获授权的 sa2-api 接口（可由 sa2 CLI 调用）；不要直连数据库或读取本地 API 的数据库连接信息。若接口未提供所需数据，补齐接口或报告缺口，不用 SQL 只读查询绕过。

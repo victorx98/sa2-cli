@@ -3,6 +3,8 @@ name: sa2-manage-files
 description: Upload or download SuperAcademy S3 files through sa2-cli using ordinary API upload or automatic direct S3 upload, which switches to multipart above 200 MiB. Use when a user asks to transfer a file to or from SA2 storage.
 ---
 
+<!-- Generated from sa2-files. Update the business guide and run go run ./tools/skillcheck -sync-legacy. -->
+
 # SA2 file transfer
 
 Use the installed `sa2` binary. Run `sa2 files --help` for current syntax. Do not read or copy `sa2-api` AWS credentials: the API signs or performs S3 requests.

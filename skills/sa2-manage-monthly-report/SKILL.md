@@ -3,6 +3,8 @@ name: sa2-manage-monthly-report
 description: 使用 SuperAcademy sa2 CLI 按学生姓名或 ID 查找指定月份或最近的已有月报，并提取或精准更新已有里程碑的状态和备注。适用于查询月报、展示里程碑、修改指定月份某项里程碑；不创建或删除里程碑。
 ---
 
+<!-- Generated from sa2-monthly-reports. Update the business guide and run go run ./tools/skillcheck -sync-legacy. -->
+
 # 查询和更新学生月报里程碑
 
 先用 `sa2 reports --help` 核对安装版本是否支持任务所需命令；不支持时报告需升级。使用任务指定的环境，未指定时沿用 CLI 配置。登录与凭据处理沿用 `agent-cli-usage`，不同环境的会话不能混用。
@@ -50,10 +52,10 @@ sa2 reports monthly latest --student-id STUDENT_ID
 5. 运行默认只读预览，例如（占位符必须替换）：
 
 ```sh
-sa2 reports monthly milestone update --student-id STUDENT_ID --period 2026-06 --report-id REPORT_ID --key first_counselor_strategy_meeting --expected-updated-at UPDATED_AT --notes-file notes.html
+sa2 reports monthly milestone update --student-id STUDENT_ID --period 2026-06 --report-id REPORT_ID --key first_counselor_strategy_meeting --expected-updated-at UPDATED_AT --notes-file NOTES_FILE
 ```
 
-核对 JSON 中的 studentId、reportId、reportPeriod、milestoneKey、before、after。仅修改状态用 `--status done` 等枚举；不传 notes 选项保留备注。不要传整个里程碑数组，不用旧 PUT 或 generate/refresh 代替。
+将 NOTES_FILE 替换为本次备注文件的路径。核对 JSON 中的 studentId、reportId、reportPeriod、milestoneKey、before、after。仅修改状态用 `--status done` 等枚举；不传 notes 选项保留备注。不要传整个里程碑数组，不用旧 PUT 或 generate/refresh 代替。
 
 6. 用户的具体目标和变更已明确授权后，在相同命令加 `--confirm` 提交。CLI 会再次读取校验月份、报告 ID、版本和 key，再提交单次 PATCH，并回读核验。`submitted=true`、`verified=true` 才报告已核验成功；汇报实际 before/after。不更改学生归属，不自动补其他字段。
 

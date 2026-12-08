@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/victorx98/sa2-cli/internal/api"
+	"github.com/victorx98/sa2-cli/internal/platform/api"
 )
 
 // Check the advertised wire contract independently of release metadata and other clients' routes.

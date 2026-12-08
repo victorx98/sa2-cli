@@ -3,6 +3,8 @@ name: sa2-manage-interviews
 description: 管理 SuperAcademy 模拟面试、已有录音评估、AI 面试链接与作答、面试类型，以及管理员面试记录。适用于这些面试业务操作，不用于普通课次预约或通用文件上传。
 ---
 
+<!-- Generated from sa2-mock-interviews. Update the business guide and run go run ./tools/skillcheck -sync-legacy. -->
+
 # 模拟面试与 AI 面试
 
 先确认使用的 SA2 环境和当前身份，沿用 `agent-cli-usage` 的登录方式。核对本机 `sa2 interviews --help`。面试的固定操作名、所需参数和角色边界见 [CLI 操作表](references/cli-operations.md)。不要读取会话密钥，或把普通 `sa2 files upload` 当成面试录音的专用上传流程。若所选环境尚未部署某接口，报告具体缺口；不能声称已执行。
@@ -21,9 +23,9 @@ AI 面试类型若要求简历，先看 `questionInputSchema.fields` 的具体 `
 
 - 模拟面试先从列表按学生、状态等可用条件缩小范围，再读取详情。重名、同一学生有多场或记录状态不明确时，使用唯一 ID 核对。新建、修改、取消、删除、重测、改题、重新出题、重新转写、重新评估是不同动作；只执行用户明确请求的动作。重测或重新处理可能改变既有结果，提交前核对面试 ID、当前状态和影响。
 - 新建模拟面试时，先在当前身份可见的学生名单中按姓名核对唯一学生。重名或只有近似匹配时，展示候选姓名与邮箱，让用户选定邮箱后以 `--student-email` 重试；候选结果不展示内部 ID，不猜测目标。找不到时停止。把“今天晚上九点”等自然语言按当前日期和明确时区转为 ISO 8601 `scheduledAt`，同时传 `bookingTimeZone` 和分钟数 `durationMins`；若时间已过，先核实用户意图。简历可从用户粘贴文本（优先保存为私有文本文件并用 `--resume-text-file`）、本地 PDF/DOC/DOCX/TXT（`--resume`）、或系统已有简历（先 `sa2 interviews resumes`，再 `--resume-id`）取得，三者只选一种。CLI 会提取文本后填入 `resumeText`，不把路径或二进制内容填进请求。学生身份上传旧版 `.doc` 会被服务端拒绝，应说明转换为 DOCX 或 PDF；文件不可读或提取为空时说明缺口。
-- 使用 `sa2 interviews create --student-name 'dawei wang' --start '2026-12-07T21:00:00+08:00' --timezone Asia/Shanghai --duration 30 --language en --resume '/path/resume.docx'` 预览；日期和语言只是示例，执行前按用户要求选择。姓名不唯一或仅近似匹配时，展示候选邮箱，等用户选择后改用 `--student-email`。预览只展示简历字符数，不展示简历正文。核对预览后，用户已明确授权该笔创建时用相同参数加 `--confirm` 提交；成功时返回 `sessionId` 与回读状态。若结果未知，按学生及时间在网页核查，不重复提交。
+- 使用 `sa2 interviews create --student-name 'dawei wang' --start FUTURE_START --timezone Asia/Shanghai --duration 30 --language en --resume '/path/resume.docx'` 预览；将 FUTURE_START 替换为用户选定的未来时间，使用与时区一致的 RFC3339 偏移，并核对面试语言。姓名不唯一或仅近似匹配时，展示候选邮箱，等用户选择后改用 `--student-email`。预览只展示简历字符数，不展示简历正文。核对预览后，用户已明确授权该笔创建时用相同参数加 `--confirm` 提交；成功时返回 `sessionId` 与回读状态。若结果未知，按学生及时间在网页核查，不重复提交。
 - 按 `whoami` 角色选择路径：学生创建模拟面试只针对本人，省略学生参数，提交后把返回的 `interviewUrl`（默认生产站点）或 `interviewPath`（自定义 API 地址）交给本人；顾问等角色须指定学生。自定义 API 地址未必是网页站点，不能把它拼作面试网页地址。学生不能创建顾问 AI 面试链接，也不能调用重新出题或重新评估。用户没给模拟面试的开始时间、时区、时长、语言或简历来源时，逐项指出缺项；顾问未给学生时也须提示。技术模拟面试类型固定为 `tech_interview`，出题来源固定为 `jd_resume`，与 sa2-ui 一致；时长仅支持 5–30 分钟，语言用 `--language en|zh` 明确指定。标题可使用默认“模拟面试”。此出题来源必须提供简历文本，否则后端不会生成题目，重新出题也无法进行。不要猜测时间或语言。AI 面试先运行 `sa2 interviews types`，让用户选定已发布类型；缺学生、类型或标题时逐项提示。选定类型后按 `questionInputSchema.fields` 检查必填信息，缺项时用字段标签提示；用 `--setup-json` 提供所需 JSON 对象。`sa2 interviews ai-create` 默认预览，加 `--confirm` 后创建通用 AI 面试链接并邀请学生。若返回 `linkId` 但 `invited=false`，说明链接已经创建、邀请未确认，先核查该链接，不重新创建。学生 BQ 使用独立接口，不用通用 AI 链接流程替代。
-- 对顾问创建的模拟面试，如需给出入口链接，先确认当前 `sa2` 使用的 API origin 和对应网页 origin，再将已核对的网页 origin 与 `/interviewSession/entry/{sessionId}` 组合。不能因为 CLI 未返回完整链接就默认使用生产站点。用户本地环境的 API 是 `http://localhost:8080`、网页是 `http://localhost:3000` 时，使用后者；每次仍要核对配置及网页是否可访问。
+- 对顾问创建的模拟面试，如需给出入口链接，先确认当前 `sa2` 使用的 API origin 和对应网页 origin，再将已核对的网页 origin 与 `/interviewSession/entry/{sessionId}` 组合。不能因为 CLI 未返回完整链接就默认使用生产站点。本工作区的 `--dev` 指向 `http://localhost:8094`，网页默认使用 `http://localhost:3000`。给出链接前核对实际网页入口。
 - 对用户指定的模拟面试，先运行 `sa2 interviews get --id …` 查看 `status`、`questionsGenerated`、`recordingStatus`、`evaluationStatus`、`reportReady`。题目确实未生成时，获授权顾问可预览并确认 `regenerate-questions`；评估需要重做且录音已准备好时可预览并确认 `reevaluate`。两者返回受理后继续查询，不能把已受理说成完成。面试结束后可用 `sa2 interviews wait --id … --until end --timeout 60` 限时轮询；若要等报告，改用 `--until report`。仅在命令运行期间能获知状态变化，没有后台推送。评估报告由服务端异步生成，`reportReady=true` 后返回 `reportUrl`；不要自行编写或补填 AI 评估结论。若用户所说“填写报告”指退出问卷或学生月报，须按相应独立流程处理。
 - 已有录音评估严格按 `upload-intent → upload-file → upload-complete`。使用申请返回的上传标识及目标，传输完成后才调用完成接口。完成请求结果不明时先查询面试详情，不重新申请并重复上传。录音可能含个人敏感信息，只展示完成状态和必要标识。
 - AI 面试链接区分链接本身与作答记录。生成或修改链接时核对面试类型、标题及实际提供的设置字段；邀请、重置、撤销分别处理。重置会重新开放已完成链接以供新一次作答；撤销会关闭入口。面试材料接口接收文件并提取文本，不能描述为自动生成材料；学生 BQ 面试使用专用创建接口。已有作答通过链接的 attempts 查询。
