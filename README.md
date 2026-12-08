@@ -131,45 +131,40 @@ sa2 --version
 
 Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 origin 执行 `logout`，再在 Go 版重新登录。回滚时用对应版本重新登录。
 
-## Agent Skill
+## Agent Skills
 
-将 [agent-cli-usage](./skills/agent-cli-usage/SKILL.md) 所在目录按 Agent 宿主支持的方式注册，再为宿主提供已安装的 `sa2` 和对应的 OS 凭据库。Skill 说明输入模式、结果解析和失败恢复。
-查询名下学生、推荐及关联长期导师使用 [sa2-manage-student-mentors](./skills/sa2-manage-student-mentors/SKILL.md)。
+按业务安装下表中的目录，每个目录可以单独复制或链接到 Agent 宿主。使用与可执行文件相同版本的技能包。
 
-沟通课查询、预约、建会跟进及变更使用 [sa2-manage-comm-session](./skills/sa2-manage-comm-session/SKILL.md)。
+| 业务 | 命令入口 | 技能 |
+| --- | --- | --- |
+| 登录与身份 | `login`、`whoami`、`logout` | [sa2-shared](skills/sa2-shared/SKILL.md) |
+| 名下学生与长期导师 | `students`、`students mentors` | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
+| 一对一预约与跟进 | `sessions` | [sa2-sessions](skills/sa2-sessions/SKILL.md) |
+| 顾问沟通课 | `comm-sessions` | [sa2-comm-sessions](skills/sa2-comm-sessions/SKILL.md) |
+| 月报与里程碑 | `reports monthly` | [sa2-monthly-reports](skills/sa2-monthly-reports/SKILL.md) |
+| 模拟面试与 AI 面试 | `interviews` | [sa2-mock-interviews](skills/sa2-mock-interviews/SKILL.md) |
+| 文件上传与下载 | `files` | [sa2-files](skills/sa2-files/SKILL.md) |
+| 基础数据与服务类型 | `reference`、`service-types` | [sa2-settings](skills/sa2-settings/SKILL.md) |
 
-### 在本地 Codex 中使用
-
-Codex 可以通过终端直接运行 `sa2`。先在 Codex 中输入“运行 `sa2 --version` 并告诉我版本号”，确认它能从 PATH 找到已安装的 CLI。
-
-要让 Codex 根据自然语言任务自动选择这个 Skill，在 macOS 或 Linux 上从本仓库根目录执行一次：
+在 macOS 或 Linux 上，可从仓库根目录把所需目录链接到本地 Codex。例如，安装一对一课与身份工作流可以执行以下命令。
 
 ```sh
 mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/agent-cli-usage" "$HOME/.agents/skills/agent-cli-usage"
-ln -s "$PWD/skills/sa2-manage-comm-session" "$HOME/.agents/skills/sa2-manage-comm-session"
-ln -s "$PWD/skills/sa2-book-session" "$HOME/.agents/skills/sa2-book-session"
-ln -s "$PWD/skills/sa2-manage-session" "$HOME/.agents/skills/sa2-manage-session"
-ln -s "$PWD/skills/sa2-manage-monthly-report" "$HOME/.agents/skills/sa2-manage-monthly-report"
-ln -s "$PWD/skills/sa2-manage-student-mentors" "$HOME/.agents/skills/sa2-manage-student-mentors"
+ln -s "$PWD/skills/sa2-shared" "$HOME/.agents/skills/sa2-shared"
+ln -s "$PWD/skills/sa2-sessions" "$HOME/.agents/skills/sa2-sessions"
 ```
 
-在 Codex 中输入 `/skills` 查看列表，也可以显式调用：
-
-> $sa2-manage-comm-session 帮我准备一节导师沟通课，先给我看预览。
-
-> $agent-cli-usage 请运行 `sa2 --help`，告诉我支持哪些登录方式。
-
-登录后，可以直接说“查看我在本地 SA2 环境 `http://localhost:8094` 的身份和角色”。对应命令为 `sa2 --dev whoami`。登录时使用同一个 API 地址，并确保 Codex 能访问登录用户的系统凭据库。`whoami` 会轮换令牌，验证安装时使用 `--version` 或 `--help` 即可。
+既有安装可以继续使用原来的技能名称和目录。用 `sa2 --version` 或 `sa2 --help` 核对安装，用 `sa2 --dev whoami` 查看本地 API 身份并轮换会话令牌。
 
 ## 开发
 
-从本仓库执行以下检查。集成测试启动本地 HTTPS 模拟 API。
+命令注册、模块边界和迁移验收见[命令开发约定](docs/cli-conventions.md)。技能正文与兼容入口的维护方法见[技能维护说明](docs/skill-guide/README.md)。集成测试通过本地模拟 API 验证请求和输出。
 
 ```sh
 go test ./...
 go vet ./...
 go run ./tools/contract -check
+go run ./tools/skillcheck
 ```
 
 Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两个测试依赖后，运行 `bash scripts/test-linux-keyring.sh`。CI 在 macOS 和 Windows 上也运行各自的原生凭据测试。
@@ -208,8 +203,9 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    ```bash
    set -e
    sa2_version=$(git describe --tags --exact-match)
-   git archive --format=zip --output=dist/agent-cli-usage.zip HEAD:skills
-   for skill in sa2-manage-comm-session sa2-book-session sa2-manage-session sa2-manage-student-mentors; do
+   go run ./tools/skillcheck
+   git archive --format=zip --output=dist/agent-cli-usage.zip HEAD:skills -- '*/SKILL.md' '*/references/*' '*/agents/*'
+   for skill in sa2-shared sa2-sessions sa2-monthly-reports sa2-files sa2-mock-interviews sa2-settings sa2-book-session sa2-manage-session; do
      unzip -p dist/agent-cli-usage.zip "$skill/SKILL.md" | cmp - <(git show "HEAD:skills/$skill/SKILL.md")
    done
    cd dist
@@ -217,9 +213,6 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    ```
 
    macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传三个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。
-
-实施与验收条件见 [Go 安全重构方案](./docs/plans/active/2026-11-19-go-migration.md)。
-
 
 ## 一对一约课
 
@@ -239,7 +232,7 @@ sa2 sessions wait --request-id K --timeout 60s
 
 每次预览须为 `--out` 指定新文件名。预览被阻止时命令以非零状态退出，并报告阻止原因。成功的预览返回权益来源、日历及会议影响。确认前核对时区、备注可见性和权益。改期和取消同样需要生成计划。计划文件仅当前系统用户可读，绑定账号、origin、请求标识及有效期。业务提交超时后用原 requestId 执行 `sa2 sessions operation`，外部结果需要人工核对时保留原标识。
 
-Agent 指引见 [新预约](skills/sa2-book-session/SKILL.md) 和 [查看、改期与取消](skills/sa2-manage-session/SKILL.md)。
+Agent 指引见[一对一预约与跟进](skills/sa2-sessions/SKILL.md)。
 
 ## 月报查询与里程碑提取
 
@@ -256,7 +249,7 @@ sa2 reports monthly latest --student-id S --through 2026-11 --lookback 24 --sect
 
 未生成月份的默认模板不作为已有月报返回；指定月份或搜索范围内没有记录时返回 `REPORT_NOT_FOUND`。认证、权限或连接失败会立即停止，不作为无月报处理。读取命令不生成或刷新月报。单项更新见下文。
 
-Agent 指引见 [月报查询](skills/sa2-manage-monthly-report/SKILL.md)。例如：“找到 francetest 学生本月及之前最近的已有月报，提取里程碑内容。”匹配多名学生时先确定目标。
+Agent 指引见 [月报查询](skills/sa2-monthly-reports/SKILL.md)。例如：“找到 francetest 学生本月及之前最近的已有月报，提取里程碑内容。”匹配多名学生时先确定目标。
 
 ### 精准更新单个里程碑
 

@@ -1,0 +1,27 @@
+// Package commands assembles the command modules used by the executable and its process tests.
+package commands
+
+import (
+	"github.com/victorx98/sa2-cli/internal/app"
+	"github.com/victorx98/sa2-cli/internal/modules/auth"
+	"github.com/victorx98/sa2-cli/internal/modules/commsessions"
+	"github.com/victorx98/sa2-cli/internal/modules/files"
+	"github.com/victorx98/sa2-cli/internal/modules/mockinterviews"
+	"github.com/victorx98/sa2-cli/internal/modules/reports"
+	"github.com/victorx98/sa2-cli/internal/modules/sessions"
+	"github.com/victorx98/sa2-cli/internal/modules/settings"
+	"github.com/victorx98/sa2-cli/internal/modules/students"
+)
+
+func Registry() app.Registry {
+	return app.NewRegistry(
+		auth.Module,
+		sessions.Module,
+		commsessions.Module,
+		reports.Module,
+		students.Module,
+		mockinterviews.Module,
+		files.Module,
+		settings.Module,
+	)
+}

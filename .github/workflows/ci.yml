@@ -27,16 +27,17 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
-      - name: Check formatting and contracts
+      - name: Check formatting, contracts and skills
         shell: bash
         run: |
-          unformatted=$(gofmt -l cmd internal tools)
+          unformatted=$(gofmt -l cmd contracts internal skills/embed.go test tools)
           if [[ -n "$unformatted" ]]; then
             printf '%s\n' "$unformatted"
             exit 1
           fi
           go mod tidy -diff
           go run ./tools/contract -check
+          go run ./tools/skillcheck
       - run: go vet ./...
       - run: go test -count=1 ./...
       - if: runner.os != 'Windows'
@@ -68,12 +69,12 @@ jobs:
           security create-keychain -p "$sa2_test_password" "$sa2_keychain"
           security unlock-keychain -p "$sa2_test_password" "$sa2_keychain"
           security default-keychain -d user -s "$sa2_keychain"
-          SA2_TEST_NATIVE_VAULT=1 go test -count=1 ./internal/session -run '^TestNativeVault$'
+          SA2_TEST_NATIVE_VAULT=1 go test -count=1 ./internal/platform/session -run '^TestNativeVault$'
       - name: Test Windows Credential Manager
         if: runner.os == 'Windows'
         env:
           SA2_TEST_NATIVE_VAULT: '1'
-        run: go test -count=1 ./internal/session -run "^TestNativeVault$"
+        run: go test -count=1 ./internal/platform/session -run "^TestNativeVault$"
       - name: Build and run the executable
         shell: bash
         env:

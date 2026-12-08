@@ -1,0 +1,62 @@
+package skillevals
+
+import (
+	"io/fs"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/victorx98/sa2-cli/cmd/sa2/commands"
+	"github.com/victorx98/sa2-cli/internal/app"
+	"github.com/victorx98/sa2-cli/skills"
+)
+
+// Parse representative tasks through the same registry used by the released CLI.
+// Checking access here catches accidental sign-in requirements on offline commands.
+func TestBusinessGuideCommands(t *testing.T) {
+	const id = "11111111-1111-4111-8111-111111111111"
+	cases := []struct {
+		guide, args string
+		access      app.Access
+	}{
+		{"sa2-shared", "whoami", app.CredentialStore},
+		{"sa2-shared", "login --feishu", app.CredentialStore},
+		{"sa2-student-records", "students mentors recommend --student-id " + id, app.Authenticated},
+		{"sa2-sessions", "sessions plan cancel --id " + id + " --reason rescheduling --out preview.plan", app.Authenticated},
+		{"sa2-sessions", "sessions operation --request-id " + id, app.Authenticated},
+		{"sa2-comm-sessions", "comm-sessions update --id " + id + " --duration 30", app.Authenticated},
+		{"sa2-monthly-reports", "reports monthly milestone schema", app.Local},
+		{"sa2-monthly-reports", "reports monthly latest --student-id " + id + " --lookback 3", app.Authenticated},
+		{"sa2-mock-interviews", "interviews op mock-cancel --id " + id + " --reason rescheduling", app.Authenticated},
+		{"sa2-files", "files direct-upload --file resume.pdf --out preview.plan", app.Authenticated},
+		{"sa2-settings", "reference companies list --search Example", app.Authenticated},
+		{"sa2-settings", "service-types list --all", app.Authenticated},
+	}
+	registry := commands.Registry()
+	covered := map[string]bool{}
+	for _, tc := range cases {
+		t.Run(tc.guide+"/"+tc.args, func(t *testing.T) {
+			if _, err := fs.Stat(skills.Guides, tc.guide+"/SKILL.md"); err != nil {
+				t.Fatal(err)
+			}
+			cmd, argv, ok := registry.Lookup(strings.Fields(tc.args))
+			if !ok {
+				t.Fatal("command missing")
+			}
+			invocation, err := cmd.Parse(argv)
+			if err != nil || invocation.Run == nil || invocation.Access != tc.access {
+				t.Fatalf("access=%v err=%v", invocation.Access, err)
+			}
+			covered[tc.guide] = true
+		})
+	}
+	dirs, err := skills.BusinessDirectories(os.DirFS("../../skills"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range dirs {
+		if !covered[dir] {
+			t.Errorf("%s has no command scenario", dir)
+		}
+	}
+}
