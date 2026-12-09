@@ -9,6 +9,8 @@ description: 使用 SuperAcademy sa2 CLI 管理导师资料、学生长期导师
 
 沿用当前登录账号和 API 环境；需要登录时使用 `agent-cli-usage`。先运行 `sa2 mentors --help` 确认命令可用。权限由服务端按当前身份控制，遇到 `FORBIDDEN` 时报告权限限制。
 
+JSON 写入命令先用 `--data FILE --out PLAN` 生成预览，再用相同操作及 ID 加 `--plan PLAN --confirm` 提交；确认时不传 `--data`。计划文件包含完整请求内容，应妥善保管。
+
 ## 导师及长期关系
 
 - 搜索：`sa2 mentors search --text 关键词`；无条件查看最多 100 名：`sa2 mentors list`。排行榜：`sa2 mentors leaderboard --months 1`，支持 1、3、6 个月。

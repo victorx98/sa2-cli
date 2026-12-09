@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/victorx98/sa2-cli/internal/app"
 	"github.com/victorx98/sa2-cli/internal/platform/api"
@@ -20,32 +21,33 @@ const mentorAdminHelp = `sa2 mentors search [--text TEXT] [--limit N] [--status 
 sa2 mentors list
 sa2 mentors leaderboard [--months 1|3|6]
 sa2 mentors profile --mentor-id ID
-sa2 mentors profile-update --mentor-id ID --data FILE [--confirm]
-sa2 mentors note-update --mentor-id ID --data FILE [--confirm]
-sa2 mentors create --data FILE [--confirm]
+sa2 mentors profile-update --mentor-id ID (--data FILE --out PLAN | --plan PLAN --confirm)
+sa2 mentors note-update --mentor-id ID (--data FILE --out PLAN | --plan PLAN --confirm)
+sa2 mentors create (--data FILE --out PLAN | --plan PLAN --confirm)
 sa2 mentors unassign --student-id ID --mentor-id ID [--confirm]
 sa2 mentors invites [--status STATUS] [--search TEXT] [--page N] [--page-size N]
 sa2 mentors invite --invite-id ID
 sa2 mentors invite-file --invite-id ID --file-id ID --out PATH
-sa2 mentors invite-create --data FILE [--confirm]
-sa2 mentors invite-draft --invite-id ID --data FILE [--confirm]
-sa2 mentors invite-review --invite-id ID --data FILE [--confirm]
+sa2 mentors invite-create (--data FILE --out PLAN | --plan PLAN --confirm)
+sa2 mentors invite-draft --invite-id ID (--data FILE --out PLAN | --plan PLAN --confirm)
+sa2 mentors invite-review --invite-id ID (--data FILE --out PLAN | --plan PLAN --confirm)
 sa2 mentors rewards [--status STATUS] [--page N] [--page-size N]
-sa2 mentors reward-update --id ID --data FILE [--confirm]
+sa2 mentors reward-update --id ID (--data FILE --out PLAN | --plan PLAN --confirm)
 sa2 mentors guides
 sa2 mentors guide-file --file-id ID --out PATH
 sa2 mentors guide-upload --file PATH [--confirm]
-sa2 mentors guide-update --file-id ID --data FILE [--confirm]
+sa2 mentors guide-update --file-id ID (--data FILE --out PLAN | --plan PLAN --confirm)
 sa2 mentors guide-delete --file-id ID [--confirm]
 sa2 mentors resources
 
-Write commands take a JSON body file. Without --confirm they return a preview and do not send the request.
+JSON write commands use --data FILE --out PLAN for preview, then --plan PLAN --confirm to submit the reviewed body.
+Other write commands use --confirm after preview.
 `
 
 type mentorAdminOptions struct {
-	action, mentorID, studentID, inviteID, fileID, id, data, text, search, status, file, out string
-	limit, months, page, pageSize                                                            int
-	confirm                                                                                  bool
+	action, mentorID, studentID, inviteID, fileID, id, data, text, search, status, file, out, plan string
+	limit, months, page, pageSize                                                                  int
+	confirm                                                                                        bool
 }
 
 func parseMentorAdmin(argv []string) (mentorAdminOptions, error) {
@@ -64,6 +66,7 @@ func parseMentorAdmin(argv []string) (mentorAdminOptions, error) {
 	f.StringVar(&o.data, "data", "", "")
 	f.StringVar(&o.file, "file", "", "")
 	f.StringVar(&o.out, "out", "", "")
+	f.StringVar(&o.plan, "plan", "", "")
 	f.StringVar(&o.text, "text", "", "")
 	f.StringVar(&o.search, "search", "", "")
 	f.StringVar(&o.status, "status", "", "")
@@ -95,10 +98,17 @@ func parseMentorAdmin(argv []string) (mentorAdminOptions, error) {
 		return o, clierr.Argument
 	}
 	writes := map[string]bool{"profile-update": true, "note-update": true, "create": true, "invite-create": true, "invite-draft": true, "invite-review": true, "reward-update": true, "guide-upload": true, "guide-update": true, "guide-delete": true, "unassign": true}
+	jsonWrite := writes[o.action] && o.action != "guide-delete" && o.action != "unassign" && o.action != "guide-upload"
+	if jsonWrite && (o.confirm != (o.plan != "") || (!o.confirm && (o.out == "" || o.data == "")) || (o.confirm && (o.out != "" || o.data != ""))) {
+		return o, clierr.Argument
+	}
+	if !jsonWrite && o.plan != "" {
+		return o, clierr.Argument
+	}
 	if !writes[o.action] && o.confirm {
 		return o, clierr.Argument
 	}
-	if writes[o.action] && o.action != "guide-delete" && o.action != "unassign" && o.action != "guide-upload" {
+	if jsonWrite && !o.confirm {
 		if o.data == "" {
 			return o, clierr.Argument
 		}
@@ -208,7 +218,19 @@ func mentorAdmin(ctx context.Context, e app.Env, o mentorAdminOptions, d app.Dec
 	case "resources":
 		path = "/api/reports/mentor-resource-overview"
 	}
-	if o.data != "" {
+	if o.plan != "" {
+		var planned struct {
+			Action, Path, Method string
+			Body                 any
+		}
+		if err := app.ConfirmPlan(o.plan, "mentors:"+o.action, e.Origin, e.Identity.ID, &planned); err != nil {
+			return nil, err
+		}
+		if planned.Action != o.action || planned.Path != path || planned.Method != method {
+			return nil, app.ErrStalePlan
+		}
+		body = planned.Body
+	} else if o.data != "" {
 		b, err := os.ReadFile(o.data)
 		if err != nil {
 			return nil, err
@@ -239,6 +261,16 @@ func mentorAdmin(ctx context.Context, e app.Env, o mentorAdminOptions, d app.Dec
 		preview["query"] = q
 	}
 	if method != http.MethodGet && !d {
+		if o.data != "" {
+			if _, err := app.PreviewPlan(o.out, "mentors:"+o.action, e.Origin, e.Identity.ID, 10*time.Minute, struct {
+				Action, Path, Method string
+				Body                 any
+			}{o.action, path, method, body}); err != nil {
+				return nil, err
+			}
+			preview["plan"] = o.out
+			preview["expiresInMinutes"] = 10
+		}
 		preview["submitted"] = false
 		return preview, nil
 	}
@@ -260,4 +292,4 @@ func mentorAdmin(ctx context.Context, e app.Env, o mentorAdminOptions, d app.Dec
 	return result, nil
 }
 
-var mentorAdminCommand = app.Command{Path: "mentors", Overview: "  mentors                               Manage mentors and onboarding", Help: mentorAdminHelp, Operations: map[string]app.Confirmation{"search": app.Direct, "list": app.Direct, "leaderboard": app.Direct, "profile": app.Direct, "profile-update": app.FlagConfirmation, "note-update": app.FlagConfirmation, "create": app.FlagConfirmation, "unassign": app.FlagConfirmation, "invites": app.Direct, "invite": app.Direct, "invite-file": app.Direct, "invite-create": app.FlagConfirmation, "invite-draft": app.FlagConfirmation, "invite-review": app.FlagConfirmation, "rewards": app.Direct, "reward-update": app.FlagConfirmation, "guides": app.Direct, "guide-file": app.Direct, "guide-upload": app.FlagConfirmation, "guide-update": app.FlagConfirmation, "guide-delete": app.FlagConfirmation, "resources": app.Direct}, Parser: app.WithConfirmation(parseMentorAdmin, func(o mentorAdminOptions) (bool, string) { return o.confirm, "" }, mentorAdmin)}
+var mentorAdminCommand = app.Command{Path: "mentors", Overview: "  mentors                               Manage mentors and onboarding", Help: mentorAdminHelp, Operations: map[string]app.Confirmation{"search": app.Direct, "list": app.Direct, "leaderboard": app.Direct, "profile": app.Direct, "profile-update": app.PlanConfirmation, "note-update": app.PlanConfirmation, "create": app.PlanConfirmation, "unassign": app.FlagConfirmation, "invites": app.Direct, "invite": app.Direct, "invite-file": app.Direct, "invite-create": app.PlanConfirmation, "invite-draft": app.PlanConfirmation, "invite-review": app.PlanConfirmation, "rewards": app.Direct, "reward-update": app.PlanConfirmation, "guides": app.Direct, "guide-file": app.Direct, "guide-upload": app.FlagConfirmation, "guide-update": app.PlanConfirmation, "guide-delete": app.FlagConfirmation, "resources": app.Direct}, Parser: app.WithConfirmation(parseMentorAdmin, func(o mentorAdminOptions) (bool, string) { return o.confirm, o.plan }, mentorAdmin)}
