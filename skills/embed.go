@@ -7,7 +7,7 @@ import (
 	"io/fs"
 )
 
-//go:embed sa2-shared sa2-student-records sa2-sessions sa2-comm-sessions sa2-monthly-reports sa2-mock-interviews sa2-files sa2-settings
+//go:embed sa2-shared sa2-student-records sa2-sessions sa2-comm-sessions sa2-monthly-reports sa2-mock-interviews sa2-files sa2-settings sa2-mentor-management sa2-talent-pool
 var Guides embed.FS
 
 type Alias struct {
@@ -16,6 +16,8 @@ type Alias struct {
 
 // The first installation name for each guide is the default for cross-skill references.
 var Aliases = []Alias{
+	{"sa2-manage-talents", "sa2-talent-pool", ""},
+	{"sa2-manage-mentors", "sa2-mentor-management", ""},
 	{"agent-cli-usage", "sa2-shared", ""},
 	{"sa2-manage-student-mentors", "sa2-student-records", ""},
 	{"sa2-book-session", "sa2-sessions", "使用 SuperAcademy sa2 CLI 准备或创建一对一导师课次，核对合同权益、时段和会议结果。"},

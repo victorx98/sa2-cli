@@ -13,8 +13,9 @@ import (
 )
 
 type BusinessError struct {
-	Status int
-	Code   string
+	Status  int
+	Code    string
+	Message string
 }
 
 func (e *BusinessError) Error() string { return e.Code }
@@ -109,16 +110,24 @@ func (c Client) Call(ctx context.Context, origin string, access []byte, call Cal
 		var detail struct {
 			Code      string          `json:"code"`
 			ErrorCode string          `json:"errorCode"`
-			Message   string          `json:"message"`
+			Message   json.RawMessage `json:"message"`
 			Error     json.RawMessage `json:"error"`
 		}
 		_ = json.Unmarshal(raw, &detail)
+		message := serverMessage(detail.Message)
+		if message == "" {
+			var nested struct {
+				Message json.RawMessage `json:"message"`
+			}
+			_ = json.Unmarshal(detail.Error, &nested)
+			message = serverMessage(nested.Message)
+		}
 		if call.Classify != nil {
-			if err := call.Classify(res.StatusCode, detail.Message); err != nil {
+			if err := call.Classify(res.StatusCode, message); err != nil {
 				return err
 			}
 		}
-		if call.MissingRoute != nil && res.StatusCode == http.StatusNotFound && (detail.Message == "Cannot "+method+" "+path || detail.Message == "Cannot "+method+" "+req.URL.RequestURI()) {
+		if call.MissingRoute != nil && res.StatusCode == http.StatusNotFound && (message == "Cannot "+method+" "+path || message == "Cannot "+method+" "+req.URL.RequestURI()) {
 			return call.MissingRoute
 		}
 		code := detail.Code
@@ -126,7 +135,7 @@ func (c Client) Call(ctx context.Context, origin string, access []byte, call Cal
 			code = detail.ErrorCode
 		}
 		if !safeCode.MatchString(code) {
-			code = detail.Message
+			code = message
 		}
 		if !safeCode.MatchString(code) {
 			var nested struct {
@@ -151,7 +160,7 @@ func (c Client) Call(ctx context.Context, origin string, access []byte, call Cal
 				code = "API_ERROR"
 			}
 		}
-		return &BusinessError{res.StatusCode, code}
+		return &BusinessError{Status: res.StatusCode, Code: code, Message: message}
 	}
 	if output == nil {
 		return nil
@@ -163,4 +172,26 @@ func (c Client) Call(ctx context.Context, origin string, access []byte, call Cal
 		return ErrInvalidResponse
 	}
 	return nil
+}
+
+func serverMessage(raw json.RawMessage) string {
+	var value string
+	if json.Unmarshal(raw, &value) != nil {
+		var values []string
+		if json.Unmarshal(raw, &values) != nil {
+			return ""
+		}
+		value = strings.Join(values, "; ")
+	}
+	value = strings.Map(func(r rune) rune {
+		if r < ' ' || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, strings.TrimSpace(value))
+	runes := []rune(value)
+	if len(runes) > 500 {
+		value = string(runes[:500])
+	}
+	return value
 }

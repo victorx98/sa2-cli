@@ -23,6 +23,6 @@
 
 “首次顾问战略沟通会，状态 —，备注：本月无相关内容，可保持系统默认”有歧义：应先问状态是否保留，以及最后一句是否为要保存的备注原文；未得到明确答复前只读。若用户明确说“保留状态，把备注原样设为这句话”，只传 notes，不传 status。
 
-PATCH 请求必须包含 `reportPeriod` 和 `expectedUpdatedAt`，至少提供 status 或 notes；null、未知字段、未知状态不被接受。省略字段保留原值；notes 为空字符串明确清空。此接口不修改名称、排序或其他行，不支持创建和删除。
+PATCH 请求必须包含 `reportPeriod` 和 `expectedUpdatedAt`，至少提供 status 或 notes；null、未知字段、未知状态不被接受。省略字段保留原值；notes 为空字符串明确清空。此 PATCH 接口不修改名称、排序或其他行。新增自定义里程碑使用独立的 `reports monthly milestone create` 命令；不支持删除。
 
 新接口使用条件更新保护本次提交。现有网页整段 PUT 仍沿用原行为；不能声称所有旧入口均已具备并发保护。提交结果不确定时先读取当前内容，不自行重放。

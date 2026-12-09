@@ -24,18 +24,19 @@ sa2 reports monthly latest --student-id ID [--through YYYY-MM] [--lookback 1-120
 latest searches backwards from --through (default: current local month), including that month.
 The default lookback is 24 months. Search bounds are returned with the result.
 sa2 reports monthly milestone update --student-id ID --period YYYY-MM --report-id ID --key KEY --expected-updated-at RFC3339_MILLIS [--status STATUS] [--notes-file FILE | --clear-notes] [--confirm]
+sa2 reports monthly milestone create --student-id ID --period YYYY-MM --report-id ID --expected-updated-at RFC3339_MILLIS --label NAME --status STATUS [--notes-file FILE] [--confirm]
 sa2 reports monthly milestone schema
-Update defaults to a read-only preview. --confirm submits one conditional PATCH.
+Update and create default to a read-only preview. --confirm submits one conditional write.
 Omitted status/notes are preserved; --clear-notes explicitly clears notes.
 No commands generate reports or replace entire milestone arrays.
 `
 
 type Command struct {
-	Action, StudentID, Period, Through, Section         string
-	Lookback                                            int
-	ReportID, Key, ExpectedUpdatedAt, Status, NotesFile string
-	ClearNotes, Confirm                                 bool
-	Notes                                               *string
+	Action, StudentID, Period, Through, Section                string
+	Lookback                                                   int
+	ReportID, Key, Label, ExpectedUpdatedAt, Status, NotesFile string
+	ClearNotes, Confirm                                        bool
+	Notes                                                      *string
 }
 
 func Parse(args []string) (Command, error) {
@@ -59,32 +60,38 @@ func Parse(args []string) (Command, error) {
 			cmd.Action = "schema"
 			return cmd, nil
 		}
-		if remaining[0] != "update" {
+		if remaining[0] != "update" && remaining[0] != "create" {
 			return cmd, ErrArgument
 		}
-		cmd.Action = "update"
+		cmd.Action = remaining[0]
 		remaining = remaining[1:]
 	}
-	if cmd.Action != "get" && cmd.Action != "latest" && cmd.Action != "update" {
+	if cmd.Action != "get" && cmd.Action != "latest" && cmd.Action != "update" && cmd.Action != "create" {
 		return cmd, ErrArgument
 	}
 	fs := flag.NewFlagSet("monthly", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.StringVar(&cmd.StudentID, "student-id", "", "")
 	fs.StringVar(&cmd.Section, "section", "", "")
-	if cmd.Action == "get" || cmd.Action == "update" {
+	if cmd.Action == "get" || cmd.Action == "update" || cmd.Action == "create" {
 		fs.StringVar(&cmd.Period, "period", "", "")
 	} else {
 		fs.StringVar(&cmd.Through, "through", time.Now().Format("2006-01"), "")
 		fs.IntVar(&cmd.Lookback, "lookback", 24, "")
 	}
-	if cmd.Action == "update" {
+	if cmd.Action == "update" || cmd.Action == "create" {
 		fs.StringVar(&cmd.ReportID, "report-id", "", "")
-		fs.StringVar(&cmd.Key, "key", "", "")
+		if cmd.Action == "update" {
+			fs.StringVar(&cmd.Key, "key", "", "")
+		} else {
+			fs.StringVar(&cmd.Label, "label", "", "")
+		}
 		fs.StringVar(&cmd.ExpectedUpdatedAt, "expected-updated-at", "", "")
 		fs.StringVar(&cmd.Status, "status", "", "")
 		fs.StringVar(&cmd.NotesFile, "notes-file", "", "")
-		fs.BoolVar(&cmd.ClearNotes, "clear-notes", false, "")
+		if cmd.Action == "update" {
+			fs.BoolVar(&cmd.ClearNotes, "clear-notes", false, "")
+		}
 		fs.BoolVar(&cmd.Confirm, "confirm", false, "")
 	}
 	if err := fs.Parse(remaining); err != nil {
@@ -110,7 +117,7 @@ func Parse(args []string) (Command, error) {
 	if cmd.Action == "latest" && date.AddDate(0, -(cmd.Lookback-1), 0).Year() < 2000 {
 		return cmd, ErrArgument
 	}
-	if cmd.Action == "update" {
+	if cmd.Action == "update" || cmd.Action == "create" {
 		emptyStatus := false
 		fs.Visit(func(f *flag.Flag) {
 			if f.Name == "status" && f.Value.String() == "" {
@@ -120,7 +127,7 @@ func Parse(args []string) (Command, error) {
 		if emptyStatus {
 			return cmd, ErrArgument
 		}
-		if !cliargs.UUID(cmd.ReportID) || !milestoneKeyPattern.MatchString(cmd.Key) || cmd.Section != "" || (cmd.Status != "" && !validStatus(cmd.Status)) {
+		if !cliargs.UUID(cmd.ReportID) || cmd.Section != "" || (cmd.Status != "" && !validStatus(cmd.Status)) || (cmd.Action == "update" && !milestoneKeyPattern.MatchString(cmd.Key)) || (cmd.Action == "create" && (strings.TrimSpace(cmd.Label) == "" || len([]rune(cmd.Label)) > 200 || !validStatus(cmd.Status))) {
 			return cmd, ErrArgument
 		}
 		stamp, err := time.Parse("2006-01-02T15:04:05.000Z", cmd.ExpectedUpdatedAt)
@@ -130,7 +137,7 @@ func Parse(args []string) (Command, error) {
 		if cmd.ClearNotes && cmd.NotesFile != "" {
 			return cmd, ErrArgument
 		}
-		if cmd.Status == "" && cmd.NotesFile == "" && !cmd.ClearNotes {
+		if cmd.Action == "update" && cmd.Status == "" && cmd.NotesFile == "" && !cmd.ClearNotes {
 			return cmd, ErrArgument
 		}
 		if cmd.ClearNotes {

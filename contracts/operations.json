@@ -494,5 +494,9 @@
   {
     "method": "post",
     "path": "/api/placement/bd-jobs/parse-jd"
+  },
+  {
+    "method": "post",
+    "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/milestones"
   }
 ]

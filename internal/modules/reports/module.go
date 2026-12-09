@@ -17,6 +17,7 @@ var Module = app.Module{Commands: []app.Command{
 			"monthly milestone schema": app.Direct,
 			"monthly update":           app.FlagConfirmation,
 			"monthly milestone update": app.FlagConfirmation,
+			"monthly milestone create": app.FlagConfirmation,
 		},
 		Parser: app.ConfirmationParser(parseCommand),
 	},
@@ -30,9 +31,13 @@ func parseCommand(argv []string) (app.Invocation, error) {
 	if cmd.Action == "schema" {
 		return app.Invocation{Access: app.Local, Run: func(context.Context, app.Env) (any, error) { return MilestoneSchema() }}, nil
 	}
-	if cmd.Action == "update" {
+	if cmd.Action == "update" || cmd.Action == "create" {
 		return app.BindWrite(cmd.Confirm, "", func(ctx context.Context, e app.Env, decision app.Decision) (any, error) {
-			return (Client{API: e.API, Origin: e.Origin, Token: e.Token}).update(ctx, cmd, decision)
+			client := Client{API: e.API, Origin: e.Origin, Token: e.Token}
+			if cmd.Action == "create" {
+				return client.create(ctx, cmd, decision)
+			}
+			return client.update(ctx, cmd, decision)
 		}), nil
 	}
 	return app.Invocation{Run: func(ctx context.Context, e app.Env) (any, error) {
