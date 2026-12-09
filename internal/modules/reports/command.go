@@ -21,6 +21,8 @@ var ErrNotFound = clierr.New("REPORT_NOT_FOUND", "no stored monthly report in th
 
 const Help = `sa2 reports monthly get --student-id ID --period YYYY-MM [--section milestones]
 sa2 reports monthly latest --student-id ID [--through YYYY-MM] [--lookback 1-120] [--section milestones]
+sa2 reports monthly generate --student-id ID --period YYYY-MM [--confirm]
+sa2 reports monthly edit --student-id ID --period YYYY-MM --report-id ID --expected-updated-at RFC3339_MILLIS --fields-file FILE [--confirm]
 latest searches backwards from --through (default: current local month), including that month.
 The default lookback is 24 months. Search bounds are returned with the result.
 sa2 reports monthly milestone update --student-id ID --period YYYY-MM --report-id ID --key KEY --expected-updated-at RFC3339_MILLIS [--status STATUS] [--notes-file FILE | --clear-notes] [--confirm]
@@ -28,7 +30,7 @@ sa2 reports monthly milestone create --student-id ID --period YYYY-MM --report-i
 sa2 reports monthly milestone schema
 Update and create default to a read-only preview. --confirm submits one conditional write.
 Omitted status/notes are preserved; --clear-notes explicitly clears notes.
-No commands generate reports or replace entire milestone arrays.
+Generate creates or refreshes automatic snapshots. Edit submits only fields named in the JSON file.
 `
 
 type Command struct {
@@ -36,6 +38,8 @@ type Command struct {
 	Lookback                                                   int
 	ReportID, Key, Label, ExpectedUpdatedAt, Status, NotesFile string
 	ClearNotes, Confirm                                        bool
+	FieldsFile                                                 string
+	Fields                                                     map[string]any
 	Notes                                                      *string
 }
 
@@ -66,14 +70,14 @@ func Parse(args []string) (Command, error) {
 		cmd.Action = remaining[0]
 		remaining = remaining[1:]
 	}
-	if cmd.Action != "get" && cmd.Action != "latest" && cmd.Action != "update" && cmd.Action != "create" {
+	if cmd.Action != "get" && cmd.Action != "latest" && cmd.Action != "update" && cmd.Action != "create" && cmd.Action != "generate" && cmd.Action != "edit" {
 		return cmd, ErrArgument
 	}
 	fs := flag.NewFlagSet("monthly", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	fs.StringVar(&cmd.StudentID, "student-id", "", "")
 	fs.StringVar(&cmd.Section, "section", "", "")
-	if cmd.Action == "get" || cmd.Action == "update" || cmd.Action == "create" {
+	if cmd.Action != "latest" {
 		fs.StringVar(&cmd.Period, "period", "", "")
 	} else {
 		fs.StringVar(&cmd.Through, "through", time.Now().Format("2006-01"), "")
@@ -93,6 +97,14 @@ func Parse(args []string) (Command, error) {
 			fs.BoolVar(&cmd.ClearNotes, "clear-notes", false, "")
 		}
 		fs.BoolVar(&cmd.Confirm, "confirm", false, "")
+	}
+	if cmd.Action == "generate" || cmd.Action == "edit" {
+		fs.BoolVar(&cmd.Confirm, "confirm", false, "")
+	}
+	if cmd.Action == "edit" {
+		fs.StringVar(&cmd.ReportID, "report-id", "", "")
+		fs.StringVar(&cmd.ExpectedUpdatedAt, "expected-updated-at", "", "")
+		fs.StringVar(&cmd.FieldsFile, "fields-file", "", "")
 	}
 	if err := fs.Parse(remaining); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -152,6 +164,20 @@ func Parse(args []string) (Command, error) {
 			cmd.Notes = &notes
 		}
 		cmd.ReportID = strings.ToLower(cmd.ReportID)
+	}
+	if cmd.Action == "edit" {
+		if !cliargs.UUID(cmd.ReportID) || cmd.FieldsFile == "" || cmd.Section != "" || cmd.ExpectedUpdatedAt == "" {
+			return cmd, ErrArgument
+		}
+		fields, err := readFields(cmd.FieldsFile)
+		if err != nil {
+			return cmd, ErrArgument
+		}
+		cmd.Fields = fields
+		cmd.ReportID = strings.ToLower(cmd.ReportID)
+	}
+	if cmd.Action == "generate" && cmd.Section != "" {
+		return cmd, ErrArgument
 	}
 	cmd.StudentID = strings.ToLower(cmd.StudentID)
 	return cmd, nil
