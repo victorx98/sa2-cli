@@ -2036,6 +2036,47 @@
         ],
         "type": "object"
       },
+      "CreateMonthlyServiceReportMilestoneDto": {
+        "properties": {
+          "expectedUpdatedAt": {
+            "example": "2026-08-05T23:18:49.843Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "label": {
+            "description": "Exact display name for the new milestone",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "notes": {
+            "maxLength": 100000,
+            "type": "string"
+          },
+          "reportPeriod": {
+            "example": "2026-06",
+            "pattern": "^(20[0-9]{2}|2100)-(0[1-9]|1[0-2])$",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "not_started",
+              "done",
+              "on_track",
+              "needs_attention",
+              "at_risk",
+              "critical"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportPeriod",
+          "expectedUpdatedAt",
+          "label",
+          "status"
+        ],
+        "type": "object"
+      },
       "CreateSchoolDto": {
         "properties": {
           "country": {
@@ -9550,6 +9591,72 @@
           }
         ],
         "summary": "Get monthly service report snapshot",
+        "tags": [
+          "Monthly Service Report"
+        ]
+      }
+    },
+    "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/milestones": {
+      "post": {
+        "description": "Appends one named milestone to an existing report. Requires its exact updatedAt; rejects concurrent changes and duplicate custom labels.",
+        "operationId": "MonthlyServiceReportController_createMonthlyServiceReportMilestone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "reportId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMonthlyServiceReportMilestoneDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlyServiceReportStoredFieldsDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "400": {
+            "description": "Invalid name, status or version"
+          },
+          "404": {
+            "description": "REPORT_NOT_FOUND"
+          },
+          "409": {
+            "description": "STALE_REPORT or MILESTONE_NAME_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a custom monthly report milestone",
         "tags": [
           "Monthly Service Report"
         ]

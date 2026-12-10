@@ -13,6 +13,7 @@ type Error struct {
 	RequestID  string         `json:"requestId,omitempty"`
 	SessionID  string         `json:"sessionId,omitempty"`
 	LastStatus string         `json:"lastStatus,omitempty"`
+	HTTPStatus int            `json:"httpStatus,omitempty"`
 	Blockers   []string       `json:"blockers,omitempty"`
 	Details    map[string]any `json:"-"`
 }

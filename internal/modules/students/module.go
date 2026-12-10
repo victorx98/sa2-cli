@@ -8,6 +8,7 @@ import (
 )
 
 var Module = app.Module{Commands: []app.Command{
+	mentorAdminCommand,
 	{
 		Path:     "students",
 		Overview: "  students                              List assigned students and manage their mentors",

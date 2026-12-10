@@ -37,7 +37,13 @@ func publicError(err error) *clierr.Error {
 	}
 	var server *api.BusinessError
 	if errors.As(err, &server) {
-		return clierr.New(server.Code, "SA2 rejected the request.", 1)
+		message := server.Message
+		if message == "" {
+			message = "SA2 rejected the request."
+		}
+		problem := clierr.New(server.Code, message, 1)
+		problem.HTTPStatus = server.Status
+		return problem
 	}
 	switch {
 	case errors.Is(err, api.ErrInvalidOrigin):

@@ -25,6 +25,16 @@ func reply(code int, body any) (*http.Response, error) {
 
 const fakeID = "11111111-1111-4111-8111-111111111111"
 
+func TestFindIdentityPurpose(t *testing.T) {
+	cmd, err := Parse([]string{"find", "--kind", "student", "--text", "张三", "--purpose", "identity"})
+	if err != nil || cmd.Values["purpose"] != "identity" {
+		t.Fatalf("identity search: %v, %v", cmd.Values, err)
+	}
+	if _, err := Parse([]string{"find", "--kind", "mentor", "--text", "张三", "--purpose", "identity"}); !errors.Is(err, ErrArgument) {
+		t.Fatalf("mentor identity search should fail: %v", err)
+	}
+}
+
 func TestListUsesDocumentedFilters(t *testing.T) {
 	cmd, err := Parse([]string{"list", "--from", "2027-11-01", "--to", "2027-11-08", "--status", "scheduled", "--page-size", "25"})
 	if err != nil {

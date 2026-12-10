@@ -60,7 +60,7 @@ description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign 
 | `INVALID_BOOKING_INPUT` | 服务端拒绝了请求内容（常见于标题超过 255 字符、取消原因超过 100 字符） | 核对对应业务 skill 的字段要求，修正后重新预览 |
 | `INVALID_PLAN` | 计划令牌被篡改或损坏，服务端无法校验 | 重新预览生成新计划，不要手工编辑计划文件 |
 | `OPERATION_NOT_FOUND` | 该 requestId 尚无可见回执 | 可能原事务还没提交，按 requestId 继续只读查询；不要据此新建课次 |
-| `API_ERROR` | 服务端返回了无法识别的错误 | 报告命令名、错误码与退出码，交人工 |
+| `API_ERROR` | 服务端未提供可识别的业务错误码 | 查看 JSON 中的 `error.httpStatus` 和 `error.message`，报告状态码及服务端消息；消息缺失时说明服务端未给出原因 |
 
 其余业务码（如 `TIME_CONFLICT`、`INSUFFICIENT_BALANCE`、`SESSION_BILLING_LOCKED`、
 `MENTOR_PRICE_MISSING`、`ENTITLEMENT_AMBIGUOUS` 等）可能直接出现在 `error.code`。按对应业务 skill 处置，结果不明的提交始终先查原回执。

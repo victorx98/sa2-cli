@@ -54,3 +54,19 @@ func TestCallFailurePolicy(t *testing.T) {
 		})
 	}
 }
+
+func TestCallKeepsServerStatusAndMessage(t *testing.T) {
+	for _, tc := range []struct{ body, want string }{
+		{`{"statusCode":400,"message":"nameZh or nameEn is required","error":"Bad Request"}`, "nameZh or nameEn is required"},
+		{`{"statusCode":400,"message":["status must be active or inactive","id is invalid"]}`, "status must be active or inactive; id is invalid"},
+	} {
+		client := Client{HTTP: &http.Client{Transport: testkit.Transport(func(*http.Request) (*http.Response, error) {
+			return &http.Response{StatusCode: 400, Body: io.NopCloser(strings.NewReader(tc.body))}, nil
+		})}}
+		err := client.Call(t.Context(), "https://fixture.invalid", []byte("test"), Call{Method: "DELETE", Path: "/api/reference/colleges/test"}, nil)
+		var server *BusinessError
+		if !errors.As(err, &server) || server.Status != 400 || server.Code != "API_ERROR" || server.Message != tc.want {
+			t.Fatalf("unexpected error: %#v", err)
+		}
+	}
+}

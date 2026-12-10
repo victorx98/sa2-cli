@@ -19,6 +19,7 @@ func TestParse(t *testing.T) {
 	for _, args := range [][]string{
 		{"monthly", "get", "--student-id", studentID, "--period", "2026-11"},
 		{"monthly", "latest", "--student-id", studentID, "--through", "2026-11", "--section", "milestones"},
+		{"monthly", "generate", "--student-id", studentID, "--period", "2026-11"},
 	} {
 		if _, err := Parse(args); err != nil {
 			t.Fatalf("%v: %v", args, err)

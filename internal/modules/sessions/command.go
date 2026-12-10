@@ -19,7 +19,8 @@ import (
 var ErrArgument = errors.New("invalid sessions command")
 var ErrHelp = flag.ErrHelp
 
-const Help = `sa2 sessions find --kind student|mentor --text TEXT
+const Help = `sa2 sessions find --kind student|mentor --text TEXT [--purpose identity]
+--purpose identity uses the general student search and includes email when available; student only.
 sa2 sessions options --student-id ID --mentor-id ID [--contract-id ID]
 sa2 sessions slots --student-id ID --mentor-id ID --from YYYY-MM-DD --to YYYY-MM-DD --timezone ZONE [--duration MIN]
 sa2 sessions list [--student-id ID] [--mentor-id ID] [--from YYYY-MM-DD --to YYYY-MM-DD] [--status STATUS] [--page N] [--page-size 1-100]
@@ -51,6 +52,7 @@ func Parse(args []string) (Command, error) {
 	switch cmd.Name {
 	case "find":
 		required = "kind text"
+		optional = "purpose"
 	case "options":
 		required = "student-id mentor-id"
 		optional = "contract-id"
@@ -124,6 +126,9 @@ func Parse(args []string) (Command, error) {
 func validateValues(cmd Command) (Command, error) {
 	values := cmd.Values
 	if kind := values["kind"]; kind != "" && kind != "student" && kind != "mentor" {
+		return cmd, ErrArgument
+	}
+	if purpose := values["purpose"]; purpose != "" && (purpose != "identity" || values["kind"] != "student") {
 		return cmd, ErrArgument
 	}
 	if group := values["entitlement"]; group != "" && group != "Internal" && group != "External" {

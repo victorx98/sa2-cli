@@ -27,7 +27,8 @@ sa2 [--api-url ORIGIN] reference RESOURCE delete --id ID [--dict-type TYPE] [--c
 
 RESOURCE: colleges, majors, major-categories, schools, companies, industries,
           job-categories, job-titles, dictionaries, service-types.
-Writes require Admin or SysSettingMgr. Without --confirm, writes only preview the request.
+Writes require Admin or SysSettingMgr; major-categories, dictionaries, and service-types require Admin.
+Without --confirm, writes return a field change table and do not submit the request.
 For the local API configured on port 8080, use --api-url http://localhost:8080.
 `
 
@@ -123,7 +124,7 @@ func parseReference(args []string) (referenceOptions, error) {
 
 var referenceResources = []string{"colleges", "majors", "major-categories", "schools", "companies", "industries", "job-categories", "job-titles", "dictionaries", "service-types"}
 
-func supportsGet(resource string) bool { return resource != "industries" && resource != "dictionaries" }
+func supportsGet(resource string) bool { return resource != "industries" }
 
 func referenceOperations() map[string]app.Confirmation {
 	ops := make(map[string]app.Confirmation)
@@ -217,17 +218,24 @@ func (a client) runReference(ctx context.Context, origin string, token []byte, r
 	}
 	if method != http.MethodGet {
 		allowed := false
+		adminOnly := o.resource == "major-categories" || o.resource == "dictionaries" || o.resource == "service-types"
 		for _, role := range roles {
-			if strings.EqualFold(role, "Admin") || strings.EqualFold(role, "SysSettingMgr") {
+			if strings.EqualFold(role, "Admin") || (!adminOnly && strings.EqualFold(role, "SysSettingMgr")) {
 				allowed = true
 			}
 		}
 		if !allowed {
 			return nil, &api.BusinessError{Status: http.StatusForbidden, Code: "FORBIDDEN"}
 		}
-		preview := map[string]any{"preview": true, "method": method, "path": path, "body": body}
-		return decision.Apply(preview, func() (any, error) {
-			return a.callReference(ctx, origin, token, method, path, query, body)
+		if !decision {
+			return a.referencePreview(ctx, origin, token, o, method, path, body)
+		}
+		return decision.Apply(nil, func() (any, error) {
+			var input any
+			if body != nil {
+				input = body
+			}
+			return a.callReference(ctx, origin, token, method, path, query, input)
 		})
 	}
 	return a.callReference(ctx, origin, token, method, path, query, nil)

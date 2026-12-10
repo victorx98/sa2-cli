@@ -54,11 +54,17 @@ func (c Client) Run(ctx context.Context, cmd Command) (any, error) {
 	switch cmd.Name {
 	case "find":
 		q := url.Values{"text": {v["text"]}, "purpose": {"session-booking"}}
+		if v["purpose"] == "identity" {
+			q.Del("purpose")
+		}
 		if v["kind"] == "mentor" {
 			q.Set("status", "active")
 		}
 		var rows []map[string]any
 		err := c.get(ctx, "/api/"+v["kind"]+"s/find", q, &rows)
+		if v["purpose"] == "identity" {
+			return projectRows(rows, "id", "nameZh", "nameEn", "email"), err
+		}
 		return projectRows(rows, "id", "nameZh", "nameEn", "type"), err
 	case "options":
 		return c.options(ctx, v)
