@@ -7,6 +7,7 @@ import (
 	"github.com/victorx98/sa2-cli/internal/modules/commsessions"
 	"github.com/victorx98/sa2-cli/internal/modules/files"
 	"github.com/victorx98/sa2-cli/internal/modules/mockinterviews"
+	"github.com/victorx98/sa2-cli/internal/modules/rawapi"
 	"github.com/victorx98/sa2-cli/internal/modules/reports"
 	"github.com/victorx98/sa2-cli/internal/modules/sessions"
 	"github.com/victorx98/sa2-cli/internal/modules/settings"
@@ -17,6 +18,7 @@ import (
 func Registry() app.Registry {
 	return app.NewRegistry(
 		auth.Module,
+		rawapi.Module,
 		sessions.Module,
 		commsessions.Module,
 		reports.Module,
