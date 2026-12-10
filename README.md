@@ -140,6 +140,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 登录与身份 | `login`、`whoami`、`logout` | [sa2-shared](skills/sa2-shared/SKILL.md) |
 | 名下学生与长期导师 | `students`、`students mentors` | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
 | 一对一预约与跟进 | `sessions` | [sa2-sessions](skills/sa2-sessions/SKILL.md) |
+| 班课运营 | `classes` | [sa2-classes](skills/sa2-classes/SKILL.md) |
 | 顾问沟通课 | `comm-sessions` | [sa2-comm-sessions](skills/sa2-comm-sessions/SKILL.md) |
 | 月报与里程碑 | `reports monthly` | [sa2-monthly-reports](skills/sa2-monthly-reports/SKILL.md) |
 | 模拟面试与 AI 面试 | `interviews` | [sa2-mock-interviews](skills/sa2-mock-interviews/SKILL.md) |
@@ -266,6 +267,17 @@ ID、key、时间为占位示例，必须使用 GET 返回的实际值。最后�
 状态只支持 `not_started`、`done`、`on_track`、`needs_attention`、`at_risk`、`critical`，不接受 `—`。“系统默认”等含糊指令需由用户明确。只按已有且唯一的 key 更新，不改名称、排序，不创建或删除里程碑，不替换整个数组。
 
 版本或原数组在读取后有变化时返回 `STALE_REPORT`，需重新核对；不自动改版本重试。`MILESTONE_API_NOT_DEPLOYED` 表示需先部署 API，不回退旧 PUT。`UPDATE_OUTCOME_UNKNOWN` 表示可能已写入，先回读；`UPDATE_VERIFICATION_FAILED` 表示需要核对最终状态，不盲目重放。成功返回 `submitted=true`、`verified=true`、before/after 及回读版本。原网页整段 PUT 的并发行为未改变。
+
+## 班课运营
+
+```sh
+sa2 classes list --name '求职训练营'
+sa2 classes students candidates --class-id "$CLASS_ID" --scope mine
+sa2 classes sessions list --class-id "$CLASS_ID"
+sa2 classes sessions wait --id "$SESSION_ID" --timeout 60s
+```
+
+开班、成员维护、报名和新排课默认预览。改课和取消用 `--out` 保存预览，再用 `--plan` 和 `--confirm` 提交原预览。完整流程见[班课操作指引](skills/sa2-classes/SKILL.md)。
 
 ## 顾问沟通课
 

@@ -4,6 +4,7 @@ package commands
 import (
 	"github.com/victorx98/sa2-cli/internal/app"
 	"github.com/victorx98/sa2-cli/internal/modules/auth"
+	"github.com/victorx98/sa2-cli/internal/modules/classes"
 	"github.com/victorx98/sa2-cli/internal/modules/commsessions"
 	"github.com/victorx98/sa2-cli/internal/modules/files"
 	"github.com/victorx98/sa2-cli/internal/modules/mockinterviews"
@@ -19,6 +20,7 @@ func Registry() app.Registry {
 		auth.Module,
 		sessions.Module,
 		commsessions.Module,
+		classes.Module,
 		reports.Module,
 		students.Module,
 		talents.Module,

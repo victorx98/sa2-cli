@@ -1,0 +1,2026 @@
+{
+  "components": {
+    "schemas": {
+      "AddCounselorRequestDto": {
+        "properties": {
+          "counselorUserId": {
+            "description": "Counselor user ID",
+            "example": "7f123abc-4d56-78ef-90ab-cd1234567890",
+            "type": "string"
+          }
+        },
+        "required": [
+          "counselorUserId"
+        ],
+        "type": "object"
+      },
+      "AddMemberResponseDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "AddMentorRequestDto": {
+        "properties": {
+          "currency": {
+            "default": "USD",
+            "description": "Currency code",
+            "example": "USD",
+            "type": "string"
+          },
+          "mentorUserId": {
+            "description": "Mentor user ID",
+            "example": "4903b94b-67cc-42a1-9b3e-91ebc51bcefc",
+            "type": "string"
+          },
+          "price": {
+            "description": "Price per session",
+            "example": 100,
+            "type": "number"
+          }
+        },
+        "required": [
+          "mentorUserId",
+          "price"
+        ],
+        "type": "object"
+      },
+      "AddStudentRequestDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "type": "string"
+          },
+          "studentUserId": {
+            "description": "Student user ID",
+            "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentUserId",
+          "contractId"
+        ],
+        "type": "object"
+      },
+      "CancelClassSessionRequestDto": {
+        "properties": {
+          "reason": {
+            "description": "Cancellation reason",
+            "example": "Mentor unavailable",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CancelClassSessionResponseDto": {
+        "properties": {
+          "sessionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ClassEnrollmentResponseDto": {
+        "properties": {
+          "canViewAll": {
+            "type": "boolean"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentCandidateResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "canViewAll"
+        ],
+        "type": "object"
+      },
+      "ClassSessionPreviewResponseDto": {
+        "properties": {
+          "canSchedule": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canSchedule"
+        ],
+        "type": "object"
+      },
+      "ClassSessionResponseDto": {
+        "properties": {
+          "calendarDurationMins": {
+            "nullable": true,
+            "type": "number"
+          },
+          "classId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "durationMins": {
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "meeting": {
+            "$ref": "#/components/schemas/MeetingDto"
+          },
+          "meetingId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "meetingProvider": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorName": {
+            "example": {
+              "en": "Alex",
+              "zh": "艾力克斯"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "mentorUserId": {
+            "type": "string"
+          },
+          "revision": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "scheduleStartTime": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "classId",
+          "meetingId",
+          "mentorUserId",
+          "title",
+          "status",
+          "scheduledAt",
+          "durationMins",
+          "scheduleStartTime",
+          "meetingProvider",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ClassStatusResponseDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "CounselorSummaryResponseDto": {
+        "properties": {
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email address",
+            "type": "string"
+          },
+          "gender": {
+            "description": "Gender",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "Counselor ID",
+            "type": "string"
+          },
+          "modifiedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "type": "string"
+          },
+          "status": {
+            "description": "Counselor status",
+            "type": "string"
+          },
+          "userId": {
+            "description": "Associated user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "createdAt",
+          "modifiedAt",
+          "email"
+        ],
+        "type": "object"
+      },
+      "CreateClassRequestDto": {
+        "properties": {
+          "description": {
+            "description": "Class description",
+            "example": "Comprehensive career mentoring program",
+            "type": "string"
+          },
+          "endDate": {
+            "description": "End date (ISO 8601)",
+            "example": "2025-06-30T23:59:59Z",
+            "type": "string"
+          },
+          "name": {
+            "description": "Class name",
+            "example": "Spring 2025 Career Mentoring",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date (ISO 8601)",
+            "example": "2025-01-01T00:00:00Z",
+            "type": "string"
+          },
+          "totalSessions": {
+            "description": "Total number of sessions",
+            "example": 10,
+            "type": "number"
+          },
+          "type": {
+            "description": "Class entitlement policy: whole-class Class entitlement, per-session Internal/External hours, or no student entitlement deduction.",
+            "enum": [
+              "session",
+              "enroll",
+              "external_hours",
+              "internal_hours",
+              "no_entitlement"
+            ],
+            "example": "session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "startDate"
+        ],
+        "type": "object"
+      },
+      "CreateClassResponseDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "CreateClassSessionRequestDto": {
+        "properties": {
+          "classId": {
+            "description": "Class ID",
+            "example": "class-uuid-123",
+            "type": "string"
+          },
+          "description": {
+            "description": "Session Description",
+            "example": "Introduction to career planning fundamentals",
+            "type": "string"
+          },
+          "durationMins": {
+            "description": "Session Duration in minutes",
+            "example": 60,
+            "type": "number"
+          },
+          "meetingProvider": {
+            "description": "Meeting Provider",
+            "example": "feishu",
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor ID",
+            "example": "4903b94b-67cc-42a1-9b3e-91ebc51bcefc",
+            "type": "string"
+          },
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-03T06:00:00Z",
+            "type": "string"
+          },
+          "title": {
+            "description": "Session Title",
+            "example": "Week 1 - Career Planning Basics",
+            "type": "string"
+          }
+        },
+        "required": [
+          "classId",
+          "mentorId",
+          "title",
+          "scheduledAt"
+        ],
+        "type": "object"
+      },
+      "CreateClassSessionResponseDto": {
+        "properties": {
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status",
+          "scheduledAt"
+        ],
+        "type": "object"
+      },
+      "EnrollmentCandidateResponseDto": {
+        "properties": {
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentContractResponseDto"
+            },
+            "type": "array"
+          },
+          "counselors": {
+            "type": "string"
+          },
+          "enrolled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "isOwn": {
+            "type": "boolean"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameZh",
+          "nameEn",
+          "isOwn",
+          "enrolled",
+          "counselors",
+          "contracts"
+        ],
+        "type": "object"
+      },
+      "EnrollmentContractResponseDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "EnrollmentProductResponseDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "EnrollmentProductsResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentProductResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "GetAllClassesResponseDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "MeetingDto": {
+        "properties": {
+          "actualDurationMins": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "lastMeetingEndedTimestamp": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "meetingId": {
+            "type": "string"
+          },
+          "meetingNo": {
+            "type": "string"
+          },
+          "meetingProvider": {
+            "type": "string"
+          },
+          "meetingTimeList": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "meetingUrl": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string"
+          },
+          "pendingTaskId": {
+            "type": "string"
+          },
+          "recordingUrl": {
+            "type": "string"
+          },
+          "scheduleDurationMins": {
+            "type": "number"
+          },
+          "scheduleStartTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "meetingNo",
+          "meetingProvider",
+          "meetingId",
+          "topic",
+          "meetingUrl",
+          "ownerId",
+          "scheduleStartTime",
+          "scheduleDurationMins",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "PaginatedClassSessionResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ClassSessionResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "RemoveMemberResponseDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "UpdateClassRequestDto": {
+        "properties": {
+          "description": {
+            "description": "Class description",
+            "example": "Comprehensive career mentoring program",
+            "type": "string"
+          },
+          "endDate": {
+            "description": "End date (ISO 8601)",
+            "example": "2025-06-30T23:59:59Z",
+            "type": "string"
+          },
+          "name": {
+            "description": "Class name",
+            "example": "Spring 2025 Career Mentoring",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date (ISO 8601)",
+            "example": "2025-01-01T00:00:00Z",
+            "type": "string"
+          },
+          "totalSessions": {
+            "description": "Total number of sessions",
+            "example": 10,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateClassResponseDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "UpdateClassSessionRequestDto": {
+        "properties": {
+          "description": {
+            "description": "Session Description",
+            "example": "Introduction to career planning fundamentals",
+            "type": "string"
+          },
+          "durationMins": {
+            "description": "Session Duration in minutes",
+            "example": 60,
+            "type": "number"
+          },
+          "scheduledAt": {
+            "description": "Scheduled Start Time (ISO 8601)",
+            "example": "2025-12-03T06:00:00Z",
+            "type": "string"
+          },
+          "title": {
+            "description": "Session Title",
+            "example": "Week 1 - Career Planning Basics",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateClassSessionResponseDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "durationMins": {
+            "type": "number"
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "updated"
+        ],
+        "type": "object"
+      },
+      "UpdateClassStatusRequestDto": {
+        "properties": {
+          "status": {
+            "description": "Class status",
+            "enum": [
+              "Active",
+              "Inactive"
+            ],
+            "example": "Active",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/counselors/find": {
+      "get": {
+        "operationId": "CounselorsController_findCounselors",
+        "parameters": [
+          {
+            "description": "Search keyword to filter counselors (searches in email, English name, and Chinese name)",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CounselorSummaryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Counselor results retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "find counselor",
+        "tags": [
+          "Counselors"
+        ]
+      }
+    },
+    "/api/services/class-sessions": {
+      "get": {
+        "description": "\n      Retrieve class sessions with optional filtering.\n      \n      Query Parameters:\n      - classId (optional): Filter by specific class ID\n      - mentorId (optional): Filter by specific mentor ID\n      - status (optional): Filter by session status\n      - startDate (optional): Filter by start date\n      - endDate (optional): Filter by end date\n    ",
+        "operationId": "ClassSessionController_getSessionsList",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "classId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mentorId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortBy",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sortOrder",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedClassSessionResponseDto"
+                }
+              }
+            },
+            "description": "Class sessions retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get list of class sessions",
+        "tags": [
+          "Services - Class Session Management"
+        ]
+      },
+      "post": {
+        "description": "\n      Create a new class session for multiple students.\n      \n      Sync Flow (returns immediately):\n      1. Create calendar slot for mentor\n      2. Create session record with PENDING_MEETING status\n      3. Return response with sessionId and status\n      \n      Async Flow (runs in background):\n      1. Create meeting link via third-party API\n      2. Update session with meeting_id and status=SCHEDULED\n      3. Publish CLASS_SESSION_CREATED_EVENT\n      \n      Client should poll GET /api/services/class-sessions/:id to check status and get meetingUrl\n    ",
+        "operationId": "ClassSessionController_createSession",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassSessionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateClassSessionResponseDto"
+                }
+              }
+            },
+            "description": "Class session created successfully"
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          },
+          "404": {
+            "description": "Class not found"
+          },
+          "409": {
+            "description": "Time conflict (mentor already scheduled)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new class session",
+        "tags": [
+          "Services - Class Session Management"
+        ]
+      }
+    },
+    "/api/services/class-sessions/preview": {
+      "post": {
+        "operationId": "ClassSessionController_previewSession",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassSessionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassSessionPreviewResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Check class session availability and entitlement without reserving them",
+        "tags": [
+          "Services - Class Session Management"
+        ]
+      }
+    },
+    "/api/services/class-sessions/{id}": {
+      "get": {
+        "description": "Retrieve detailed information about a specific class session",
+        "operationId": "ClassSessionController_getSessionDetail",
+        "parameters": [
+          {
+            "description": "Session ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassSessionResponseDto"
+                }
+              }
+            },
+            "description": "Class session retrieved successfully"
+          },
+          "404": {
+            "description": "Session not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get class session details",
+        "tags": [
+          "Services - Class Session Management"
+        ]
+      },
+      "patch": {
+        "description": "Update session details like title, description, or scheduled time",
+        "operationId": "ClassSessionController_updateSession",
+        "parameters": [
+          {
+            "description": "Session ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quoted class session revision returned by detail",
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassSessionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateClassSessionResponseDto"
+                }
+              }
+            },
+            "description": "Class session updated successfully"
+          },
+          "404": {
+            "description": "Session not found"
+          },
+          "409": {
+            "description": "Time conflict detected"
+          },
+          "412": {
+            "description": "Class session revision changed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update class session",
+        "tags": [
+          "Services - Class Session Management"
+        ]
+      }
+    },
+    "/api/services/class-sessions/{id}/cancel": {
+      "post": {
+        "description": "\n      Cancel an existing class session with optional reason.\n      \n      Sync Flow (immediate response):\n      - Update session status to CANCELLED\n      - Release calendar slots\n      - Return cancelled session details\n      \n      Async Flow (background):\n      - Cancel meeting via third-party API (max 3 retries)\n      - Update meetings table\n      - Send notifications\n    ",
+        "operationId": "ClassSessionController_cancelSession",
+        "parameters": [
+          {
+            "description": "Session ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Quoted class session revision returned by detail",
+            "in": "header",
+            "name": "If-Match",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelClassSessionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelClassSessionResponseDto"
+                }
+              }
+            },
+            "description": "Class session cancelled successfully"
+          },
+          "400": {
+            "description": "Invalid session status"
+          },
+          "404": {
+            "description": "Session not found"
+          },
+          "412": {
+            "description": "Class session revision changed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel class session",
+        "tags": [
+          "Services - Class Session Management"
+        ]
+      }
+    },
+    "/api/services/classes": {
+      "get": {
+        "description": "\n      Retrieve paginated list of classes with mentors and counselors details.\n      \n      Query Parameters:\n      - createdByMe: Filter by classes created by current user (true/false)\n      - name: Filter by class name (fuzzy search)\n      - status: Filter by status\n      - type: Filter by type\n      - page, pageSize, sortBy, sortOrder: Pagination and sorting\n      \n      Examples:\n      - GET /api/services/classes (all classes)\n      - GET /api/services/classes?createdByMe=true (my classes)\n      - GET /api/services/classes?name=春季 (search by name)\n    ",
+        "operationId": "ClassController_getAllClasses",
+        "parameters": [
+          {
+            "description": "Page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size (max 100)",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort field",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "Active",
+                "Inactive"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by type",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "session",
+                "enroll",
+                "external_hours",
+                "internal_hours",
+                "no_entitlement"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by created by me (current user)",
+            "in": "query",
+            "name": "createdByMe",
+            "required": false,
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Filter by class name (fuzzy search)",
+            "in": "query",
+            "name": "name",
+            "required": false,
+            "schema": {
+              "example": "春季",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by counselor ID (classes assigned to this counselor)",
+            "in": "query",
+            "name": "counselorId",
+            "required": false,
+            "schema": {
+              "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by student ID (classes the student belongs to)",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": "9e50af7d-5f08-4516-939f-7f765ce131b8",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAllClassesResponseDto"
+                }
+              }
+            },
+            "description": "Classes retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get classes with pagination and filters",
+        "tags": [
+          "Services - Class Management"
+        ]
+      },
+      "post": {
+        "description": "Create a new class with basic information",
+        "operationId": "ClassController_createClass",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClassRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateClassResponseDto"
+                }
+              }
+            },
+            "description": "Class created successfully"
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}": {
+      "get": {
+        "description": "Retrieve detailed information about a specific class",
+        "operationId": "ClassController_getClassDetail",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Class retrieved successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get class details",
+        "tags": [
+          "Services - Class Management"
+        ]
+      },
+      "patch": {
+        "description": "Update class details like name, dates, or description",
+        "operationId": "ClassController_updateClass",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateClassResponseDto"
+                }
+              }
+            },
+            "description": "Class updated successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update class information",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/counselors": {
+      "get": {
+        "description": "Retrieve list of counselors assigned to the class with their names",
+        "operationId": "ClassController_getClassCounselors",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Counselors retrieved successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get class counselors with names",
+        "tags": [
+          "Services - Class Management"
+        ]
+      },
+      "post": {
+        "description": "Add a counselor to the class",
+        "operationId": "ClassController_addCounselor",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCounselorRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddMemberResponseDto"
+                }
+              }
+            },
+            "description": "Counselor added successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          },
+          "409": {
+            "description": "Counselor already exists in this class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add counselor to class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/counselors/{counselorId}": {
+      "delete": {
+        "description": "Remove a counselor from the class",
+        "operationId": "ClassController_removeCounselor",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Counselor user ID",
+            "in": "path",
+            "name": "counselorId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveMemberResponseDto"
+                }
+              }
+            },
+            "description": "Counselor removed successfully"
+          },
+          "404": {
+            "description": "Class or counselor not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove counselor from class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/enrollment-candidates": {
+      "get": {
+        "operationId": "ClassController_enrollmentCandidates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jobTitleId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "urgent",
+                "at_risk",
+                "in_progress",
+                "on_hold",
+                "completed_placed",
+                "completed_refunded",
+                "completed_ended",
+                "unknown"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "mine",
+              "enum": [
+                "mine",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassEnrollmentResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search class enrollment candidates with intersecting filters",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/enrollment-products": {
+      "get": {
+        "operationId": "ClassController_enrollmentProducts",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "productId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jobTitleId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "urgent",
+                "at_risk",
+                "in_progress",
+                "on_hold",
+                "completed_placed",
+                "completed_refunded",
+                "completed_ended",
+                "unknown"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "mine",
+              "enum": [
+                "mine",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollmentProductsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search all non-deleted products for class enrollment",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/mentors": {
+      "get": {
+        "description": "Retrieve list of mentors assigned to the class with their names",
+        "operationId": "ClassController_getClassMentors",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mentors retrieved successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get class mentors with names",
+        "tags": [
+          "Services - Class Management"
+        ]
+      },
+      "post": {
+        "description": "Add a mentor to the class with price per session",
+        "operationId": "ClassController_addMentor",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMentorRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddMemberResponseDto"
+                }
+              }
+            },
+            "description": "Mentor added successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          },
+          "409": {
+            "description": "Mentor already exists in this class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add mentor to class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/mentors/{mentorId}": {
+      "delete": {
+        "description": "Remove a mentor from the class",
+        "operationId": "ClassController_removeMentor",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mentor user ID",
+            "in": "path",
+            "name": "mentorId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveMemberResponseDto"
+                }
+              }
+            },
+            "description": "Mentor removed successfully"
+          },
+          "404": {
+            "description": "Class or mentor not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove mentor from class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/status": {
+      "patch": {
+        "description": "Change class status (DRAFT, ACTIVE, COMPLETED, CANCELLED)",
+        "operationId": "ClassController_updateClassStatus",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateClassStatusRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassStatusResponseDto"
+                }
+              }
+            },
+            "description": "Class status updated successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update class status",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/students": {
+      "get": {
+        "description": "Retrieve list of students enrolled in the class with their names",
+        "operationId": "ClassController_getClassStudents",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Students retrieved successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get class students with names",
+        "tags": [
+          "Services - Class Management"
+        ]
+      },
+      "post": {
+        "description": "Add a student to the class",
+        "operationId": "ClassController_addStudent",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddStudentRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddMemberResponseDto"
+                }
+              }
+            },
+            "description": "Student added successfully"
+          },
+          "404": {
+            "description": "Class not found"
+          },
+          "409": {
+            "description": "Student already exists in this class"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add student to class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    },
+    "/api/services/classes/{id}/students/{studentId}": {
+      "delete": {
+        "description": "Remove a student from the class",
+        "operationId": "ClassController_removeStudent",
+        "parameters": [
+          {
+            "description": "Class ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student user ID",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RemoveMemberResponseDto"
+                }
+              }
+            },
+            "description": "Student removed successfully"
+          },
+          "404": {
+            "description": "Class or student not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove student from class",
+        "tags": [
+          "Services - Class Management"
+        ]
+      }
+    }
+  }
+}

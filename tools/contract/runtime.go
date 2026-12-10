@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
@@ -14,17 +15,9 @@ import (
 )
 
 // Check the advertised wire contract independently of release metadata and other clients' routes.
-func checkRuntime(target string) error {
+func checkRuntime(target string, directories []string) error {
 	origin, err := api.Origin(target)
 	if err != nil {
-		return err
-	}
-	var operations []operation
-	if err := readJSON("contracts/operations.json", &operations); err != nil {
-		return err
-	}
-	var pinned map[string]any
-	if err := readJSON(snapshot, &pinned); err != nil {
 		return err
 	}
 	res, err := api.NewHTTPClient().Get(origin + "/api/docs-json")
@@ -47,10 +40,26 @@ func checkRuntime(target string) error {
 	if err := json.Unmarshal(raw, &live); err != nil {
 		return err
 	}
-	if err := compareOperations(operations, pinned, live); err != nil {
+	var total int
+	var failures []error
+	for _, dir := range directories {
+		var operations []operation
+		if err := readJSON(filepath.Join(dir, "operations.json"), &operations); err != nil {
+			return err
+		}
+		var pinned map[string]any
+		if err := readJSON(filepath.Join(dir, "openapi.cli.json"), &pinned); err != nil {
+			return err
+		}
+		if err := compareOperations(operations, pinned, live); err != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", dir, err))
+		}
+		total += len(operations)
+	}
+	if err := errors.Join(failures...); err != nil {
 		return err
 	}
-	fmt.Printf("%s: all %d CLI operations match\n", origin, len(operations))
+	fmt.Printf("%s: all %d CLI operations match\n", origin, total)
 	return nil
 }
 
