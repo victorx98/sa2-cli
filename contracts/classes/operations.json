@@ -1,0 +1,94 @@
+[
+  {
+    "method": "get",
+    "path": "/api/counselors/find"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/class-sessions"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/class-sessions"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/class-sessions/preview"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/class-sessions/{id}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/services/class-sessions/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/class-sessions/{id}/cancel"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/classes"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes/{id}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/services/classes/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes/{id}/counselors"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/classes/{id}/counselors"
+  },
+  {
+    "method": "delete",
+    "path": "/api/services/classes/{id}/counselors/{counselorId}"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes/{id}/enrollment-candidates"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes/{id}/enrollment-products"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes/{id}/mentors"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/classes/{id}/mentors"
+  },
+  {
+    "method": "delete",
+    "path": "/api/services/classes/{id}/mentors/{mentorId}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/services/classes/{id}/status"
+  },
+  {
+    "method": "get",
+    "path": "/api/services/classes/{id}/students"
+  },
+  {
+    "method": "post",
+    "path": "/api/services/classes/{id}/students"
+  },
+  {
+    "method": "delete",
+    "path": "/api/services/classes/{id}/students/{studentId}"
+  }
+]

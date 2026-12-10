@@ -8,10 +8,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 )
-
-const snapshot = "contracts/openapi.cli.json"
 
 type operation struct {
 	Method string `json:"method"`
@@ -19,28 +18,51 @@ type operation struct {
 }
 
 func main() {
+	bundle := flag.String("bundle", "", "select the legacy or classes contract")
 	source := flag.String("source", "", "pinned upstream OpenAPI document")
 	check := flag.Bool("check", false, "check the committed snapshot")
 	runtime := flag.String("runtime", "", "compare the deployed API at this origin to the CLI snapshot (read only)")
 	flag.Parse()
-	var err error
-	switch {
-	case *runtime != "" && *source != "":
-		err = errors.New("choose -runtime or -source")
-	case *runtime != "":
-		err = checkRuntime(*runtime)
-	default:
-		err = run(*source, *check)
-	}
+	err := execute(*bundle, *source, *check, *runtime)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(source string, check bool) error {
+func execute(bundle, source string, check bool, runtime string) error {
+	directories := []string{"contracts", "contracts/classes"}
+	switch bundle {
+	case "":
+		if source != "" {
+			directories = directories[:1]
+		}
+	case "legacy":
+		directories = directories[:1]
+	case "classes":
+		directories = directories[1:]
+	default:
+		return errors.New("choose legacy or classes for -bundle")
+	}
+	if runtime != "" {
+		if source != "" {
+			return errors.New("choose -runtime or -source")
+		}
+		return checkRuntime(runtime, directories)
+	}
+	var failures []error
+	for _, dir := range directories {
+		if err := run(dir, source, check); err != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", dir, err))
+		}
+	}
+	return errors.Join(failures...)
+}
+
+func run(dir, source string, check bool) error {
+	snapshot := filepath.Join(dir, "openapi.cli.json")
 	var operations []operation
-	if err := readJSON("contracts/operations.json", &operations); err != nil {
+	if err := readJSON(filepath.Join(dir, "operations.json"), &operations); err != nil {
 		return err
 	}
 	if source == "" && !check {
@@ -57,7 +79,7 @@ func run(source string, check bool) error {
 		var metadata struct {
 			Blob string `json:"blob"`
 		}
-		if err := readJSON("contracts/source.json", &metadata); err != nil {
+		if err := readJSON(filepath.Join(dir, "source.json"), &metadata); err != nil {
 			return err
 		}
 		digest := sha1.New()
