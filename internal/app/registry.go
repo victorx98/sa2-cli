@@ -15,28 +15,34 @@ type Registry struct {
 }
 
 func NewRegistry(modules ...Module) Registry {
-	r := Registry{commands: make(map[string]Command)}
+	r := &Registry{commands: make(map[string]Command)}
 	for _, module := range modules {
 		for _, group := range module.Commands {
-			if group.Parse == nil || len(group.Operations) == 0 {
-				panic(fmt.Sprintf("missing parser or operation policy for %q", group.Path))
-			}
-			r.ordered = append(r.ordered, group)
-			if _, executable := group.Operations[""]; !executable {
-				r.add(group, "", 0)
-			}
-			for suffix, policy := range group.Operations {
-				if policy < Direct || policy > PlanConfirmation {
-					panic(fmt.Sprintf("invalid confirmation policy for %q %q", group.Path, suffix))
-				}
-				if policy != Direct && !group.canConfirm {
-					panic(fmt.Sprintf("missing confirmation handler for %q %q", group.Path, suffix))
-				}
-				r.add(group, suffix, policy)
-			}
+			r.register(group)
 		}
 	}
-	return r
+	// Registered last so that its description covers every module above.
+	r.register(schemaCommand(r))
+	return *r
+}
+
+func (r *Registry) register(group Command) {
+	if group.Parse == nil || len(group.Operations) == 0 {
+		panic(fmt.Sprintf("missing parser or operation policy for %q", group.Path))
+	}
+	r.ordered = append(r.ordered, group)
+	if _, executable := group.Operations[""]; !executable {
+		r.add(group, "", 0)
+	}
+	for suffix, policy := range group.Operations {
+		if policy < Direct || policy > PlanConfirmation {
+			panic(fmt.Sprintf("invalid confirmation policy for %q %q", group.Path, suffix))
+		}
+		if policy != Direct && !group.canConfirm {
+			panic(fmt.Sprintf("missing confirmation handler for %q %q", group.Path, suffix))
+		}
+		r.add(group, suffix, policy)
+	}
 }
 
 func (r *Registry) add(group Command, suffix string, policy Confirmation) {

@@ -1,0 +1,114 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"slices"
+	"testing"
+
+	"github.com/victorx98/sa2-cli/internal/platform/clierr"
+)
+
+func schemaRegistry() Registry {
+	run := func(context.Context, Env, Decision) (any, error) { return nil, nil }
+	parse := ConfirmationParser(func([]string) (Invocation, error) { return BindWrite(false, "", run), nil })
+	return NewRegistry(
+		Module{[]Command{{Path: "login", Overview: "  login --email EMAIL                   Sign in\n  login --feishu                        Scan with Feishu",
+			Operations: map[string]Confirmation{"": Direct}, Parser: parse}}},
+		Module{[]Command{{Path: "records", Overview: "  records                               Keep service records",
+			Help: `sa2 records list --student-id ID [--page N]
+sa2 records get|delete --id ID
+sa2 records plan create --student-id ID
+                        --out FILE
+Notes that are not usage lines.
+sa2 records create --plan FILE --confirm
+sa2 [--api-url ORIGIN] records KIND export --id ID
+sa2 records notes export --id ID --format pdf
+`,
+			Operations: map[string]Confirmation{"list": Direct, "get": Direct, "delete": FlagConfirmation, "plan create": Direct,
+				"create": PlanConfirmation, "notes export": Direct, "files export": Direct, "files get": Direct},
+			Parser: parse}}},
+	)
+}
+
+func describeQuery(t *testing.T, r Registry, argv ...string) []groupSchema {
+	t.Helper()
+	cmd, rest, ok := r.Lookup(append([]string{"schema"}, argv...))
+	if !ok {
+		t.Fatal("schema is not registered")
+	}
+	inv, err := cmd.Parse(rest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if inv.Access != Local {
+		t.Fatal("schema must run without credentials")
+	}
+	out, err := inv.Run(t.Context(), Env{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out.(map[string]any)["groups"].([]groupSchema)
+}
+
+func TestSchemaDescribesEveryRegisteredCommand(t *testing.T) {
+	groups := describeQuery(t, schemaRegistry())
+	var paths []string
+	usage := map[string][]string{}
+	confirm := map[string]string{}
+	for _, g := range groups {
+		if g.Help != "" {
+			t.Fatalf("%s: the full listing omits help", g.Group)
+		}
+		for _, c := range g.Commands {
+			paths = append(paths, c.Command)
+			usage[c.Command], confirm[c.Command] = c.Usage, c.Confirmation
+		}
+	}
+	want := []string{"login", "records create", "records delete", "records files export", "records files get",
+		"records get", "records list", "records notes export", "records plan create", "schema"}
+	slices.Sort(paths)
+	if !slices.Equal(paths, want) {
+		t.Fatalf("paths %v", paths)
+	}
+	for path, mode := range map[string]string{"records list": "none", "records delete": "flag", "records create": "plan"} {
+		if confirm[path] != mode {
+			t.Errorf("%s confirmation %q", path, confirm[path])
+		}
+	}
+	for path, lines := range map[string][]string{
+		"login":                {"sa2 login --email EMAIL", "sa2 login --feishu"},
+		"records delete":       {"sa2 records get|delete --id ID"},
+		"records plan create":  {"sa2 records plan create --student-id ID --out FILE"},
+		"records create":       {"sa2 records create --plan FILE --confirm"},
+		"records files export": {"sa2 [--api-url ORIGIN] records KIND export --id ID"},
+		// A command's own line replaces the generic placeholder line.
+		"records notes export": {"sa2 records notes export --id ID --format pdf"},
+		"records files get":    nil,
+	} {
+		if !slices.Equal(usage[path], lines) {
+			t.Errorf("%s usage %q", path, usage[path])
+		}
+	}
+	if summary := groups[0].Summary; summary != "Sign in; Scan with Feishu" {
+		t.Fatalf("summary %q", summary)
+	}
+}
+
+func TestSchemaSelectsAPathWithItsHelp(t *testing.T) {
+	r := schemaRegistry()
+	groups := describeQuery(t, r, "records", "plan")
+	if len(groups) != 1 || groups[0].Help == "" || len(groups[0].Commands) != 1 || groups[0].Commands[0].Command != "records plan create" {
+		raw, _ := json.Marshal(groups)
+		t.Fatalf("selected %s", raw)
+	}
+	for _, argv := range [][]string{{"schema", "record"}, {"schema", "records", "--confirm"}, {"schema", "records plan"}} {
+		err := r.Validate(argv)
+		if public, ok := clierr.Public(err); !ok || public.Exit != 2 {
+			t.Errorf("%q: %v", argv, err)
+		}
+	}
+	if err := r.Validate([]string{"schema", "records", "--help"}); err != nil {
+		t.Fatal(err)
+	}
+}

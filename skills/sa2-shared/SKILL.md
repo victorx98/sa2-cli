@@ -1,11 +1,19 @@
 ---
 name: sa2-shared
-description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign in by email or Feishu, or clear the local session for a chosen SA2 environment. Use for SA2 account and session tasks that call for login, whoami, or logout.
+description: 使用 SuperAcademy sa2 CLI 的通用规则，执行任何 sa2 命令前先读：选择 API 环境，登录、查看身份或退出（login、whoami、logout），读取 JSON 输出和退出码，处理通用错误，写操作先预览、经用户明确同意后再提交，以及用 sa2 schema 和 sa2 skills 查询命令和业务技能。具体业务流程和业务专属错误码使用对应的 sa2-<业务> 技能。
 ---
 
 # 使用 sa2 CLI
 
+本技能是所有 sa2 业务技能的共同前提。业务流程、业务专属错误码和恢复方法见对应的业务技能，例如一对一课见 `sa2-sessions`。
+
 获取 SA2 系统业务数据只通过当前身份获授权的 sa2-api 接口（可由 sa2 CLI 调用）；不要直连数据库或读取本地 API 的数据库连接信息。若接口未提供所需数据，补齐接口或报告缺口，不用 SQL 只读查询绕过。
+
+## 查询命令和技能
+
+- `sa2 skills list` 列出与本机 CLI 同版本的业务技能及其适用范围。`sa2 skills read sa2-classes` 读取某个技能的正文，结果中的 `files` 列出它的引用文件；在技能名后加上引用文件路径（如 `references/errors.md`）读取该文件。宿主没有安装技能目录时，用这两条命令读取。
+- `sa2 schema` 列出全部命令；`sa2 schema sessions plan create` 只看指定的命令或命令组，并附带该组的完整帮助。每条命令给出 `usage` 用法行和 `confirmation` 提交方式。参数以本机的 `schema` 或 `--help` 为准，不凭记忆拼写。
+- 这两组命令离线运行，不需要登录，也不访问 API。
 
 ## 选择入口和环境
 
@@ -20,7 +28,21 @@ description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign 
 - 邮箱登录使用 `sa2 login --email "$SA2_ACCOUNT_EMAIL"`。有终端时由用户通过隐藏输入完成。自动化加上 `--password-stdin`，由宿主的秘密管理器把密码直接送到子进程的 stdin 并关闭该流。密码只经隐藏输入或 stdin 提供。
 - 飞书登录使用 `sa2 login --feishu`。由用户在运行 CLI 的电脑上打开终端显示的链接，再用飞书 App 扫描 `sa2-ui` 页面上的二维码。完成授权后在终端查看结果。引导用户在自己的终端读取链接，避免把临时链接复制到聊天或日志。
 - 用户要求结束 CLI 会话时执行 `sa2 logout`。它只删除所选环境的本地凭据，重复运行仍成功。
-- 查询当前顾问名下的学生或维护长期导师关系时，使用 `sa2-student-records`。
+- 业务操作使用对应的业务技能。不确定该用哪一个时运行 `sa2 skills list`，按描述选择；描述都不适用时说明缺少的能力，不要用相近的命令代替。
+
+## 写操作的通用规则
+
+`sa2 schema` 中每条命令的 `confirmation` 表示提交方式：
+
+| 值 | 提交方式 |
+| --- | --- |
+| `none` | 直接执行。不代表只读，写操作同样要先取得授权 |
+| `flag` | 不带 `--confirm` 时只返回预览，用户同意后加 `--confirm` 提交 |
+| `plan` | 先用 `--out FILE` 生成私有计划文件并返回预览，用户同意后用 `--plan FILE --confirm` 提交。计划绑定账号和 API origin，过期后重新预览 |
+
+- 提交前向用户展示预览中的对象、改动和影响，取得用户对这一笔操作的明确同意。查询、预览、"测试一下"或笼统的验证要求都不构成写入授权。
+- 预览之后对象、参数或影响发生变化时，重新预览并重新取得同意。
+- 提交结果不明（`OUTCOME_UNKNOWN` 或以 `_OUTCOME_UNKNOWN` 结尾的错误码）时，不要换键重发，也不要另建一笔。按对应业务技能核对原操作或回读目标对象，再决定下一步。
 
 ## 读取结果
 
@@ -35,36 +57,23 @@ description: Use the SuperAcademy sa2 CLI to check the signed-in identity, sign 
 | `3` | `LOGIN_REQUIRED` 表示会话缺失或无法确认续期结果。任务已授权且凭据可用时重新登录。 `AUTH_REJECTED` 时核对账号权限及登录方式。 |
 | `130` | `CANCELLED`，结束当前操作。 |
 
-## 业务错误（退出码 1）
+## 通用业务错误（退出码 1）
 
 业务失败也用退出码 1，但错误码来自服务端或命令本身，不是认证问题：
 
 | 错误码 | 含义 | 动作 |
 | --- | --- | --- |
-| `PLAN_BLOCKED` | 预览被业务阻断，`error.blockers` 列出阻断码 | 按对应业务 skill 处理。该响应的 `requestId` 属于本次预览，不能代作已有操作的回执 ID |
-| `OUTCOME_UNKNOWN` | 提交结果不明，带原 `requestId` | 用该 requestId 查 `sa2 sessions operation --request-id …`；不要换键重发 |
-| `WAIT_TIMEOUT` | 等待同步超时，带 `sessionId` 和最后状态 | 继续只读跟踪并报告标识，交人工 |
-| `SYNC_FAILED` / `SYNC_NEEDS_REVIEW` | 平台写入已受理，外部会议同步失败或待人工 | 保留 `sessionId` 与 `requestId` 交人工；不要另建课次 |
-| `BOOKING_API_NOT_DEPLOYED` | 目标环境未部署预约接口 | 报告该环境缺少的能力，保留已准备的信息 |
-| `ORIGIN_MISMATCH` / `BOOKING_NOT_CONFIGURED` | 预约 API 的 origin 或签名环境配置不正确 | 报告环境和错误码，交环境维护者核对 |
 | `FORBIDDEN` | 当前身份无权执行该操作 | **不要**重新登录、换账号或换环境重试；报告所缺权限 |
 | `NOT_FOUND` | 对象不存在或不在授权范围 | 不要换身份扩大查询 |
-| `CONFLICT` | 服务端未细分的业务冲突（常见于权益或财务锁类异常） | 读回课次与预览核对，报告冲突项 |
-| `PLAN_EXPIRED` | 计划超过有效期 | 重新预览并重新取得授权 |
-| `STALE_SESSION` | 课次版本已变 | 先读回最新课次再重新计划 |
-| `IDEMPOTENCY_MISMATCH` | 同一 requestId 的载荷已变 | 不要换键重发；先确认是否另起一笔 |
-| `PLAN_EFFECTS_CHANGED` | 预览与提交之间业务影响已变 | 重新预览并重新取得授权 |
-| `INVALID_SEARCH` | 人物搜索词为空或超过 100 字符 | 缩短关键词后重试 |
-| `INVALID_BOOKING_INPUT` | 服务端拒绝了请求内容（常见于标题超过 255 字符、取消原因超过 100 字符） | 核对对应业务 skill 的字段要求，修正后重新预览 |
-| `INVALID_PLAN` | 计划令牌被篡改或损坏，服务端无法校验 | 重新预览生成新计划，不要手工编辑计划文件 |
-| `OPERATION_NOT_FOUND` | 该 requestId 尚无可见回执 | 可能原事务还没提交，按 requestId 继续只读查询；不要据此新建课次 |
+| `CONFLICT` | 服务端未细分的业务冲突 | 回读目标对象的最新状态，报告冲突项 |
+| `PLAN_EXPIRED` | 计划或预览已经失效 | 重新预览并重新取得授权 |
+| `STALE_SESSION` | 目标对象在预览后已被修改 | 先回读最新值，再重新预览 |
+| 以 `_API_NOT_DEPLOYED` 结尾 | 目标环境未部署该业务接口 | 报告环境和缺少的能力，保留已准备的信息 |
 | `API_ERROR` | 服务端未提供可识别的业务错误码 | 查看 JSON 中的 `error.httpStatus` 和 `error.message`，报告状态码及服务端消息；消息缺失时说明服务端未给出原因 |
 
-其余业务码（如 `TIME_CONFLICT`、`INSUFFICIENT_BALANCE`、`SESSION_BILLING_LOCKED`、
-`MENTOR_PRICE_MISSING`、`ENTITLEMENT_AMBIGUOUS` 等）可能直接出现在 `error.code`。按对应业务 skill 处置，结果不明的提交始终先查原回执。
+其余错误码由业务命令或服务端返回，按对应业务技能处置。
 
-退出码 2 的 `INVALID_ARGUMENT` 表示命令参数或本地校验不通过，不会发到服务端：ID 格式、时区
-白名单、时长范围、日期顺序与 7 天窗口、起始时间的偏移与 `--timezone` 不匹配都归此类。
+退出码 2 的 `INVALID_ARGUMENT` 表示命令参数或本地校验不通过，请求不会发到服务端；用 `sa2 schema` 或 `--help` 核对后修正。
 退出码 2 的 `INVALID_PLAN_FILE` 表示计划文件不可用或与本账号、origin、动作不匹配；
 `PLAN_FILE_EXISTS` 表示 `--out` 目标已存在，换新文件名重新预览。两者都只在登录成功后才会出现——
 未登录时业务命令先返回退出码 3 的 `LOGIN_REQUIRED`。
