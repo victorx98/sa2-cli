@@ -1,6 +1,6 @@
 # SA2 API 契约
 
-`operations.json` 声明 CLI 消费的操作。班课、合同权益及产品、GAP 分析的操作分别位于 `classes/`、`student-contracts/` 和 `gap-analysis/`，各自固定上游版本。`source.json` 记录来源仓库、完整提交 SHA、文档路径和 Git blob SHA。`openapi.cli.json` 是从该来源提取的操作及递归引用组件。
+`operations.json` 声明 CLI 消费的操作。班课、合同权益及产品、GAP 分析、岗位与投递的操作分别位于 `classes/`、`student-contracts/`、`gap-analysis/` 和 `placement/`，各自固定上游版本。`source.json` 记录来源仓库、完整提交 SHA、文档路径和 Git blob SHA。`openapi.cli.json` 是从该来源提取的操作及递归引用组件。
 
 `internal/platform/catalog` 从内嵌快照读取请求结构。`sa2 reports monthly milestone schema` 据此输出当前版本的里程碑更新契约，离线即可使用。
 
@@ -10,7 +10,7 @@
 go run ./tools/contract -check
 ```
 
-默认检查全部快照。使用 `-bundle classes`、`-bundle student-contracts` 或 `-bundle gap-analysis` 单独检查对应快照或部署。
+默认检查全部快照。使用 `-bundle classes`、`-bundle student-contracts`、`-bundle gap-analysis` 或 `-bundle placement` 单独检查对应快照或部署。
 
 同步时先更新 `source.json` 的提交和 blob，然后导出该提交中的契约。以下命令使用仓库内的 API checkout 和临时文件。
 
@@ -30,5 +30,7 @@ PR 检查子集形态并运行测试。主分支 CI 默认校验仓库内的快�
 生成班课快照时从 `contracts/classes/source.json` 读取提交和文档路径，然后使用 `go run ./tools/contract -bundle classes -source <上游文件>`。加 `-check` 可同时核对上游 Git blob 和生成结果。
 
 合同、权益和产品快照使用 `contracts/student-contracts/source.json` 和 `-bundle student-contracts`。命令 `sa2 contracts schema` 离线读取该快照中的合同更新请求。
+
+岗位与投递快照使用 `contracts/placement/source.json` 和 `-bundle placement`。命令 `sa2 jobs schema` 和 `sa2 applications schema` 离线读取新建岗位和投递状态变更的请求结构。
 
 GAP 分析快照使用 `contracts/gap-analysis/source.json` 和 `-bundle gap-analysis`。命令 `sa2 gap schema --operation "eval patch-section"` 离线读取请求结构。
