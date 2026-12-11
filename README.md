@@ -149,6 +149,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 基础数据与服务类型 | `reference`、`service-types` | [sa2-settings](skills/sa2-settings/SKILL.md) |
 | 合同、学生权益与产品 SOP | `contracts`、`entitlements`、`products` | [sa2-contracts](skills/sa2-contracts/SKILL.md) |
 | 学生简历库 | `resumes` | [sa2-resumes](skills/sa2-resumes/SKILL.md) |
+| 学生推荐信 | `recomm-letters` | [sa2-recomm-letters](skills/sa2-recomm-letters/SKILL.md) |
 
 在 macOS 或 Linux 上，可从仓库根目录把所需目录链接到本地 Codex。例如，安装一对一课与身份工作流可以执行以下命令。
 
