@@ -1,0 +1,5076 @@
+{
+  "components": {
+    "schemas": {
+      "ApplicationEmailTimelineItemDto": {
+        "properties": {
+          "accountId": {
+            "description": "Email account ID",
+            "type": "string"
+          },
+          "correspondent": {
+            "description": "Outgoing: recipient; incoming: sender",
+            "type": "string"
+          },
+          "emailType": {
+            "description": "AI email type (kind=inbox)",
+            "type": "string"
+          },
+          "id": {
+            "description": "Sent record ID (kind=sent) or email ID (kind=inbox)",
+            "type": "string"
+          },
+          "kind": {
+            "description": "Timeline entry kind",
+            "enum": [
+              "sent",
+              "inbox"
+            ],
+            "type": "string"
+          },
+          "matchStatus": {
+            "description": "Reply-match status (kind=inbox)",
+            "type": "string"
+          },
+          "receivedAt": {
+            "description": "Received timestamp (kind=inbox)",
+            "type": "object"
+          },
+          "sentAt": {
+            "description": "Sent timestamp (kind=sent)",
+            "type": "object"
+          },
+          "sentStatus": {
+            "description": "Sent-record status (kind=sent)",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject",
+            "type": "string"
+          },
+          "suggestedStatus": {
+            "description": "Suggested application status (kind=inbox)",
+            "type": "string"
+          },
+          "suggestedStatusConfidence": {
+            "description": "Suggestion confidence 0-1 (kind=inbox)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "accountId"
+        ],
+        "type": "object"
+      },
+      "ApplicationEmailTimelineResponseDto": {
+        "properties": {
+          "applicationId": {
+            "description": "Job application ID",
+            "type": "string"
+          },
+          "items": {
+            "description": "Timeline entries (outgoing sends + matched inbox replies)",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationEmailTimelineItemDto"
+            },
+            "type": "array"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "studentId",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ApplicationStatusHistoryResponseDto": {
+        "properties": {
+          "applicationId": {
+            "description": "Application ID (UUID). [申请ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "changeMetadata": {
+            "description": "Change metadata (free-form JSON). [变更元数据(自由结构JSON)]",
+            "type": "object"
+          },
+          "changeOrigin": {
+            "description": "Change origin: 'ai' (auto-applied from email analysis) or 'manual'. [变更来源：AI自动/人工]",
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "changeReason": {
+            "description": "Change reason. [变更原因]",
+            "type": "string"
+          },
+          "changedAt": {
+            "description": "When the change was recorded (ISO 8601); use it for ordering. [记录时间(ISO 8601)，用于排序]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "changedBy": {
+            "description": "Changed by user ID (UUID). [变更人ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "changedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApplicationStatusHistoryUserDto"
+              }
+            ],
+            "description": "Changed by user information. [变更人信息]"
+          },
+          "id": {
+            "description": "History record ID (UUID). [历史记录ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "newStatus": {
+            "description": "New status. [新状态]",
+            "enum": [
+              "introduced",
+              "recommended",
+              "interested",
+              "not_interested",
+              "mismatched",
+              "unable_to_apply",
+              "revoked",
+              "mentor_assigned",
+              "submitted",
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected",
+              "expired",
+              "deleted"
+            ],
+            "type": "string"
+          },
+          "occurredAt": {
+            "description": "When the change happened in the real world (ISO 8601); equals changedAt unless a business time was supplied. [业务发生时间(ISO 8601)，未指定业务时间时等于 changedAt]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "previousStatus": {
+            "description": "Previous status. [之前状态]",
+            "enum": [
+              "introduced",
+              "recommended",
+              "interested",
+              "not_interested",
+              "mismatched",
+              "unable_to_apply",
+              "revoked",
+              "mentor_assigned",
+              "submitted",
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected",
+              "expired",
+              "deleted"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "applicationId",
+          "newStatus",
+          "changeOrigin",
+          "changedAt",
+          "occurredAt"
+        ],
+        "type": "object"
+      },
+      "ApplicationStatusHistoryUserDto": {
+        "properties": {
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "ApplicationStatusTimesDto": {
+        "properties": {
+          "assessment_completed": {
+            "description": "Latest assessment_completed time (ISO 8601). [最近一次进入「完成测试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "assessment_received": {
+            "description": "Latest assessment_received time (ISO 8601). [最近一次进入「收到测试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "got_offer": {
+            "description": "Latest got_offer time (ISO 8601). [最近一次进入「获得offer」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interested": {
+            "description": "Latest interested time (ISO 8601). [最近一次进入「感兴趣」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interview_invitation": {
+            "description": "Latest interview_invitation time (ISO 8601). [最近一次进入「面试邀约」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interview_scheduled": {
+            "description": "Latest interview_scheduled time (ISO 8601). [最近一次进入「已安排面试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interviewed": {
+            "description": "Latest interviewed time (ISO 8601). [最近一次进入「已面试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentor_assigned": {
+            "description": "Latest mentor_assigned time (ISO 8601). [最近一次进入「已分配导师」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "not_interested": {
+            "description": "Latest not_interested time (ISO 8601). [最近一次进入「不感兴趣」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "rejected": {
+            "description": "Latest rejected time (ISO 8601). [最近一次进入「已拒绝」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "submitted": {
+            "description": "Latest submitted time (ISO 8601). [最近一次进入「已提交」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "interested",
+          "not_interested",
+          "mentor_assigned",
+          "submitted",
+          "interview_invitation",
+          "interview_scheduled",
+          "interviewed",
+          "assessment_received",
+          "assessment_completed",
+          "got_offer",
+          "rejected"
+        ],
+        "type": "object"
+      },
+      "AutoMatchSummaryDto": {
+        "properties": {
+          "jobMinimumEducation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "matchedJobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "matchedJobTitleScore": {
+            "nullable": true,
+            "type": "number"
+          },
+          "studentHighestEducation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "visibleToStudent": {
+            "description": "Whether the student currently sees this auto-matched record",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "BdAssignmentAuditTrailItemDto": {
+        "properties": {
+          "action": {
+            "description": "Audit action. [审计动作]",
+            "enum": [
+              "assigned",
+              "updated",
+              "student_submitted"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "description": "Audit timestamp (ISO 8601). [审计时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "description": "Operator user ID (UUID). [操作人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "counselorNoteProvided": {
+            "description": "Whether counselor note was provided. [是否提供了顾问备注]",
+            "type": "boolean"
+          },
+          "mentorId": {
+            "description": "Assigned BD user ID (UUID). [被指派BD用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "resumeId": {
+            "description": "Selected resume ID (UUID). [选中的简历ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "videoProvided": {
+            "description": "Whether video was provided. [是否提供了视频]",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "at",
+          "by",
+          "mentorId",
+          "resumeId",
+          "videoProvided",
+          "counselorNoteProvided"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentContextDto": {
+        "properties": {
+          "assignedAt": {
+            "description": "First assignment time (ISO 8601). [首次指派时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedBy": {
+            "description": "First assigner user ID (UUID). [首次指派人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "auditTrail": {
+            "description": "Audit trail for assignment/material updates. [指派/材料更新审计轨迹]",
+            "items": {
+              "$ref": "#/components/schemas/BdAssignmentAuditTrailItemDto"
+            },
+            "type": "array"
+          },
+          "availableStartDate": {
+            "description": "Expected available start date snapshot. [预计可开始实习时间快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "counselorNote": {
+            "description": "Counselor note snapshot. [顾问备注快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "coverLetterSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentFileSnapshotDto"
+              }
+            ],
+            "description": "Selected cover letter file snapshot. [选中的 Cover Letter 文件快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "grades": {
+            "description": "Grades snapshot. [Grades快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "internshipMustBePaid": {
+            "description": "Whether internship must be paid snapshot. [实习是否必须带薪快照]",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "mockInterviewSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentMockInterviewSnapshotDto"
+              }
+            ],
+            "description": "Selected mock interview snapshot. [选中的模拟面试快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "normalJobTitleSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentNormalJobTitleSnapshotDto"
+              }
+            ],
+            "description": "Selected normal job title snapshot. [选中的标准 Job Title 快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "resumeSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentResumeSnapshotDto"
+              }
+            ],
+            "description": "Selected resume snapshot. [选中简历快照]"
+          },
+          "studentNote": {
+            "description": "Student note snapshot. [学生备注快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "thirdPersonIntroductionSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentFileSnapshotDto"
+              }
+            ],
+            "description": "Selected third-person introduction file snapshot. [选中的第三人称介绍文件快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "updatedAt": {
+            "description": "Last update time (ISO 8601). [最近更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "Last updater user ID (UUID). [最近更新人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Snapshot version. [快照版本]",
+            "example": 2,
+            "type": "number"
+          },
+          "videoSelfIntroductionUrl": {
+            "description": "Video self-introduction snapshot. [视频自我介绍快照]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "resumeSnapshot",
+          "assignedAt",
+          "assignedBy",
+          "updatedAt",
+          "updatedBy",
+          "auditTrail"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentFileSnapshotDto": {
+        "properties": {
+          "fileId": {
+            "description": "File ID (UUID). [文件ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "fileTypeCode": {
+            "description": "File type code snapshot. [文件类型编码快照]",
+            "type": "string"
+          },
+          "name": {
+            "description": "File name snapshot. [文件名快照]",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "File S3 key snapshot. [文件S3 Key快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "File status snapshot. [文件状态快照]",
+            "example": "active",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "name",
+          "fileTypeCode",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentMockInterviewSnapshotDto": {
+        "properties": {
+          "evaluationId": {
+            "description": "Evaluation report ID (UUID). [评估报告ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "evaluationReportUrl": {
+            "description": "Evaluation report URL. [评估报告链接]",
+            "type": "string"
+          },
+          "mockInterviewId": {
+            "description": "Mock interview ID (UUID). [模拟面试ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "recordingFileKey": {
+            "description": "Recording S3 key snapshot. [回放视频S3 Key快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "Mock interview title snapshot. [模拟面试标题快照]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mockInterviewId",
+          "title",
+          "evaluationId",
+          "evaluationReportUrl"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentNormalJobTitleSnapshotDto": {
+        "properties": {
+          "jobTitleId": {
+            "description": "Normal Job Title ID (UUID). [标准 Job Title ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English normal job title name snapshot. [标准 Job Title 英文名快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese normal job title name snapshot. [标准 Job Title 中文名快照]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobTitleId"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentResumeSnapshotDto": {
+        "properties": {
+          "contractId": {
+            "description": "Resume contract ID snapshot. [简历合同ID快照]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "fileName": {
+            "description": "Resume file name snapshot. [简历文件名快照]",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Job title snapshot. [Job Title 快照]",
+            "type": "string"
+          },
+          "marketCode": {
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
+          "resumeId": {
+            "description": "Resume ID (UUID). [简历ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "Resume S3 key snapshot. [简历S3 Key快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Resume status snapshot. [简历状态快照]",
+            "example": "uploaded",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId",
+          "jobTitle",
+          "fileName",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BdWithdrawalInfoDto": {
+        "properties": {
+          "reason": {
+            "description": "Latest BD withdrawal reason. [最近一次 BD 撤回原因]",
+            "nullable": true,
+            "type": "string"
+          },
+          "withdrawnAt": {
+            "description": "Latest BD withdrawal time (ISO 8601). [最近一次 BD 撤回时间(ISO 8601)]",
+            "nullable": true,
+            "type": "string"
+          },
+          "withdrawnBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "User who performed the latest BD withdrawal. [最近一次执行 BD 撤回的用户]",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "ChangeMetadata": {
+        "properties": {
+          "attachmentFileName": {
+            "description": "Original attachment file name for display. [附件原始文件名，用于展示]",
+            "example": "offer-proof.png",
+            "type": "string"
+          },
+          "attachmentType": {
+            "description": "Attachment type for status-change evidence. [状态变更凭证附件类型]",
+            "example": "screenshot",
+            "type": "string"
+          },
+          "attachmentUrl": {
+            "description": "Attachment S3 key or URL for status-change evidence. [状态变更凭证附件 S3 key 或 URL]",
+            "example": "proxy-records/app-1/screenshot.png",
+            "type": "string"
+          },
+          "changeDate": {
+            "description": "User-supplied change date (ISO 8601 local). [用户填写的变更日期（ISO 8601 本地时间）]",
+            "type": "string"
+          },
+          "context": {
+            "description": "Additional context [额外上下文]",
+            "type": "object"
+          },
+          "imageUrl": {
+            "description": "Legacy image URL for status-change evidence. [状态变更凭证历史图片 URL 字段]",
+            "example": "proxy-records/app-1/legacy.png",
+            "type": "string"
+          },
+          "interviewRound": {
+            "description": "Interview round: first_interview | second_interview | third_interview. [面试轮次]",
+            "type": "string"
+          },
+          "note": {
+            "description": "Free-form note for status change (e.g. termination reason). [状态变更的自由文本备注，如面试终止原因]",
+            "type": "string"
+          },
+          "previousStatus": {
+            "description": "Previous status [之前的投递状态]",
+            "type": "string"
+          },
+          "receiptUrl": {
+            "description": "Creation receipt URL kept for historical proxy records. [历史代投创建回执 URL]",
+            "example": "proxy-records/app-1/receipt.png",
+            "type": "string"
+          },
+          "rejectionSource": {
+            "description": "Business source of the rejection decision. The authenticated operator remains in changed_by. [拒绝决定的业务来源；实际操作人仍记录在 changed_by]",
+            "enum": [
+              "counselor",
+              "mentor",
+              "employer"
+            ],
+            "type": "string"
+          },
+          "rejectionType": {
+            "description": "Structured rejection type used to distinguish referral-unavailable decisions from employer rejection. [用于区分无法内推和企业拒绝的结构化拒绝类型]",
+            "enum": [
+              "referral_unavailable"
+            ],
+            "type": "string"
+          },
+          "targetStatus": {
+            "description": "Target status of this change. [本次变更的目标状态]",
+            "type": "string"
+          },
+          "timestamp": {
+            "description": "Operation timestamp [操作时间戳]",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CounselorDashboardJobRecommendationJobResponseDto": {
+        "properties": {
+          "companyName": {
+            "description": "Company name",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Job created time (ISO 8601)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByNameEn": {
+            "description": "Publisher English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdByNameZh": {
+            "description": "Publisher Chinese name",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "BD job ID",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type",
+            "nullable": true,
+            "type": "string"
+          },
+          "locations": {
+            "description": "Job locations",
+            "nullable": true,
+            "type": "string"
+          },
+          "postDate": {
+            "description": "Job post date (ISO 8601)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "Job title",
+            "type": "string"
+          },
+          "workMode": {
+            "description": "Work mode",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "companyName",
+          "jobType",
+          "workMode",
+          "locations",
+          "postDate",
+          "createdByNameZh",
+          "createdByNameEn",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CounselorDashboardJobRecommendationReminderResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "Expiry time (ISO 8601)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "generatedAt": {
+            "description": "Generated time (ISO 8601)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Reminder ID",
+            "type": "string"
+          },
+          "job": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounselorDashboardJobRecommendationJobResponseDto"
+              }
+            ],
+            "description": "BD job information"
+          },
+          "sourceType": {
+            "description": "Recommendation source type",
+            "enum": [
+              "bd"
+            ],
+            "type": "string"
+          },
+          "students": {
+            "description": "Matched students",
+            "items": {
+              "$ref": "#/components/schemas/CounselorDashboardJobRecommendationStudentResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "sourceType",
+          "generatedAt",
+          "expiresAt",
+          "job",
+          "students"
+        ],
+        "type": "object"
+      },
+      "CounselorDashboardJobRecommendationStudentResponseDto": {
+        "properties": {
+          "email": {
+            "description": "Student email",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "matchedReasons": {
+            "description": "Matched reasons",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nameEn": {
+            "description": "Student English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Student Chinese name",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceStage": {
+            "description": "Student service stage",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameZh",
+          "email",
+          "serviceStage",
+          "matchedReasons"
+        ],
+        "type": "object"
+      },
+      "CreateJobPositionRequestDto": {
+        "properties": {
+          "companyName": {
+            "description": "Company name. [公司名称]",
+            "example": "Example Inc.",
+            "type": "string"
+          },
+          "countryCode": {
+            "description": "Country code (e.g., US). [国家代码]",
+            "example": "US",
+            "type": "string"
+          },
+          "experienceRequirement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceRequirementRequestDto"
+              }
+            ],
+            "description": "Experience requirement object. [经验要求对象]"
+          },
+          "h1b": {
+            "description": "H1B visa support status. [H1B签证支持状态]",
+            "example": "yes",
+            "type": "string"
+          },
+          "jobApplicationType": {
+            "description": "Supported application types for this job. [支持的投递类型]",
+            "example": [
+              "direct",
+              "referral"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobDescription": {
+            "description": "Job description. [岗位描述]",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Job title. [岗位标题]",
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type. [职位类型分类]",
+            "type": "string"
+          },
+          "locations": {
+            "description": "Job locations. [工作地点列表]",
+            "example": [
+              "San Jose, CA"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "normJobTitles": {
+            "description": "Normalized job titles for search. [用于搜索的标准化职位标题列表]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "postDate": {
+            "description": "Post date (ISO 8601). [发布日期(ISO 8601)]",
+            "example": "2025-12-01T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "salaryDetails": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalaryDetailsRequestDto"
+              }
+            ],
+            "description": "Salary details object. [薪资详情对象]"
+          },
+          "source": {
+            "description": "Source of the job data. [岗位数据来源]",
+            "enum": [
+              "web",
+              "bd"
+            ],
+            "example": "bd",
+            "type": "string"
+          },
+          "status": {
+            "default": "active",
+            "description": "Job status. Default: active. [岗位状态，默认active]",
+            "enum": [
+              "active",
+              "inactive",
+              "expired"
+            ],
+            "example": "active",
+            "type": "string"
+          },
+          "usCitizenship": {
+            "description": "US citizenship requirement. [美国公民身份要求]",
+            "example": "no",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobTitle",
+          "companyName",
+          "source"
+        ],
+        "type": "object"
+      },
+      "CreateJobPositionResponseDto": {
+        "properties": {
+          "aiAnalysis": {
+            "description": "AI analysis JSON. [AI分析JSON]",
+            "type": "object"
+          },
+          "application_deadline": {
+            "description": "Application deadline (ISO 8601). [投递截止时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "bdCompanyRegistrationChannelFeeAmount": {
+            "description": "Channel fee amount from linked BD company registration. [关联保岗企业登记中的渠道费金额]",
+            "type": "string"
+          },
+          "bdCompanyRegistrationChannelFeeCurrency": {
+            "description": "Channel fee currency from linked BD company registration. [关联保岗企业登记中的渠道费币种]",
+            "type": "string"
+          },
+          "bdCompanyRegistrationId": {
+            "description": "Linked BD company registration ID. [关联保岗企业登记ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "bdJobKind": {
+            "description": "BD job kind: standard or guaranteed. Null for non-BD jobs. [BD岗位性质：非保岗或保岗；非BD岗位为空]",
+            "enum": [
+              "standard",
+              "guaranteed"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Company name. [公司名称]",
+            "type": "string"
+          },
+          "companyOverview": {
+            "description": "Company overview. [公司介绍]",
+            "type": "string"
+          },
+          "countryCode": {
+            "description": "Country code. [国家代码]",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Creator ID. [发布者ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdByNameEn": {
+            "description": "Creator's English name (from users table). [发布者英文姓名]",
+            "type": "string"
+          },
+          "experienceRequirement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceRequirementResponseDto"
+              }
+            ],
+            "description": "Experience requirement. [经验要求]"
+          },
+          "h1b": {
+            "description": "H1B. [H1B]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Job ID (UUID). [岗位ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobApplicationType": {
+            "description": "Supported application types. [支持投递类型]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobCategories": {
+            "description": "Job categories. [岗位类别]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobDescription": {
+            "description": "Job description. [岗位描述]",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "External job id. [外部岗位ID]",
+            "type": "string"
+          },
+          "jobLink": {
+            "description": "Job link URL. [岗位链接]",
+            "type": "string"
+          },
+          "jobLocations": {
+            "description": "Job location. [地点]",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type. [职位类型]",
+            "type": "string"
+          },
+          "level": {
+            "description": "Level. [级别]",
+            "type": "string"
+          },
+          "matchScore": {
+            "description": "Max matched job title score (0-100). [最大匹配职位标题分数(0-100)]",
+            "example": 87,
+            "type": "number"
+          },
+          "matchedJobTitles": {
+            "description": "Matched canonical job titles. [匹配的标准岗位名称]",
+            "items": {
+              "$ref": "#/components/schemas/MatchedJobTitleResponseDto"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "description": "Free-form metadata. [岗位元数据]",
+            "type": "object"
+          },
+          "minimumEducationalRequirement": {
+            "description": "Normalized minimum educational requirement. [标准化最低学历要求]",
+            "enum": [
+              "high_school",
+              "bachelor",
+              "graduate"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "normalizedJobTitles": {
+            "description": "Normalized job titles. [标准化职位标题]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "postDate": {
+            "description": "Post date (ISO 8601). [发布日期(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "salaryDetails": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalaryDetailsResponseDto"
+              }
+            ],
+            "description": "Salary details. [薪资详情]"
+          },
+          "status": {
+            "description": "Status (active/inactive/expired). [状态：active/inactive/expired]",
+            "example": "active",
+            "type": "string"
+          },
+          "title": {
+            "description": "Job title. [岗位标题]",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated time (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "usCitizenship": {
+            "description": "US citizenship requirement. [美国公民要求]",
+            "type": "string"
+          },
+          "workMode": {
+            "description": "Canonical work mode: onsite, remote, hybrid, both, or na. `both` means the role supports either onsite or remote; `hybrid` means a mixed schedule. [规范化工作模式：onsite、remote、hybrid、both、na；both 表示可现场或远程，hybrid 表示混合办公]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "title",
+          "companyName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "DuplicateApplicationGroupDto": {
+        "properties": {
+          "candidate": {
+            "$ref": "#/components/schemas/DuplicateCandidateInfoDto"
+          },
+          "candidateKey": {
+            "type": "string"
+          },
+          "matchToken": {
+            "description": "Return this token when confirming the matching job postings for this target.",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateJobPostingDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "candidateKey",
+          "candidate",
+          "matchToken",
+          "matches"
+        ],
+        "type": "object"
+      },
+      "DuplicateCandidateInfoDto": {
+        "properties": {
+          "candidateId": {
+            "type": "string"
+          },
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobLink": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "locations": {
+            "nullable": true,
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId"
+        ],
+        "type": "object"
+      },
+      "DuplicateJobPostingDto": {
+        "properties": {
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobLink": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "locations": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyName",
+          "jobTitle",
+          "locations",
+          "jobLink"
+        ],
+        "type": "object"
+      },
+      "DuplicateReviewDetailsDto": {
+        "properties": {
+          "candidateCount": {
+            "type": "number"
+          },
+          "duplicates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateApplicationGroupDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "duplicates",
+          "candidateCount"
+        ],
+        "type": "object"
+      },
+      "DuplicateReviewDto": {
+        "properties": {
+          "confirmedCandidates": {
+            "items": {
+              "$ref": "#/components/schemas/DuplicateReviewedCandidateDto"
+            },
+            "type": "array"
+          },
+          "skippedCandidateKeys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "DuplicateReviewRequiredResponseDto": {
+        "properties": {
+          "code": {
+            "enum": [
+              "JOB_ALREADY_APPLIED_WITHIN_5_DAYS"
+            ],
+            "type": "string"
+          },
+          "details": {
+            "$ref": "#/components/schemas/DuplicateReviewDetailsDto"
+          },
+          "message": {
+            "type": "string"
+          },
+          "statusCode": {
+            "enum": [
+              409
+            ],
+            "type": "number"
+          }
+        },
+        "required": [
+          "statusCode",
+          "code",
+          "message",
+          "details"
+        ],
+        "type": "object"
+      },
+      "DuplicateReviewedCandidateDto": {
+        "properties": {
+          "candidateKey": {
+            "type": "string"
+          },
+          "matchToken": {
+            "description": "Token returned with the matching job postings.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateKey",
+          "matchToken"
+        ],
+        "type": "object"
+      },
+      "EventEnvelopeResponseDto": {
+        "properties": {
+          "payload": {
+            "description": "Event payload (free-form JSON). [事件载荷(自由结构JSON)]",
+            "type": "object"
+          },
+          "type": {
+            "description": "Event type. [事件类型]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "payload"
+        ],
+        "type": "object"
+      },
+      "ExperienceRequirementRequestDto": {
+        "properties": {
+          "max_years": {
+            "description": "Maximum years of experience. [最高经验年数]",
+            "example": 5,
+            "type": "number"
+          },
+          "min_years": {
+            "description": "Minimum years of experience. [最低经验年数]",
+            "example": 1,
+            "type": "number"
+          },
+          "unlimited": {
+            "description": "Unlimited experience requirement. [经验不限标记]",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "ExperienceRequirementResponseDto": {
+        "properties": {
+          "max_years": {
+            "description": "Maximum years. [最高经验年数]",
+            "type": "number"
+          },
+          "min_years": {
+            "description": "Minimum years. [最低经验年数]",
+            "type": "number"
+          },
+          "unlimited": {
+            "description": "Unlimited flag. [不限标记]",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "JobApplicationQueryItemDto": {
+        "properties": {
+          "applicationType": {
+            "description": "Application type. [投递类型]",
+            "example": "referral",
+            "type": "string"
+          },
+          "assignedMentorId": {
+            "description": "Assigned mentor ID (UUID string). [分配导师ID(UUID字符串)]",
+            "type": "string"
+          },
+          "autoMatchSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoMatchSummaryDto"
+              }
+            ],
+            "description": "Automatic match summary. [自动匹配摘要]",
+            "nullable": true,
+            "type": "object"
+          },
+          "bdAssignmentContext": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentContextDto"
+              }
+            ],
+            "description": "Saved BD assignment snapshot for recommended materials. [推荐给BD的材料快照信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "bdJobKind": {
+            "description": "BD job kind: standard or guaranteed. Null for non-BD applications. [BD岗位性质：非保岗或保岗；非BD投递为空]",
+            "enum": [
+              "standard",
+              "guaranteed"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "bdWithdrawalInfo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdWithdrawalInfoDto"
+              }
+            ],
+            "description": "Latest BD withdrawal information when a BD record is rolled back to recommended. [BD 记录撤回到已推荐时的最近一次撤回信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "companyName": {
+            "description": "Company name. [公司名称]",
+            "type": "string"
+          },
+          "companyOverview": {
+            "description": "Company overview. [公司介绍]",
+            "type": "string"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Counselor information. [顾问信息]"
+          },
+          "countryCode": {
+            "description": "Country code. [国家代码]",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "experienceRequirement": {
+            "description": "Experience requirement. [经验要求]",
+            "type": "object"
+          },
+          "h1b": {
+            "description": "H1B. [H1B]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Application ID (UUID). [投递ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "interviewedAt": {
+            "description": "Earliest application_status_histories.occurred_at where new_status became interviewed (ISO 8601). Null when the application has never been interviewed. [最早进入 interviewed 的业务发生时间 occurred_at(ISO 8601)；从未面试则为空]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "introducedCounselors": {
+            "description": "Counselors that received this BD introduction. [该 BD 引荐同步到的顾问/副顾问]",
+            "items": {
+              "$ref": "#/components/schemas/UserInfoDto"
+            },
+            "type": "array"
+          },
+          "isExternalProxy": {
+            "description": "True when this proxy record was submitted by an external proxy agency; recommendedByUser is then the agency account. [外部代投机构提交的代投记录；此时 recommendedByUser 为代投机构账号]",
+            "type": "boolean"
+          },
+          "jobCategories": {
+            "description": "Job categories. [职位类别]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobDescription": {
+            "description": "Job description. [岗位描述]",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "Job ID. [岗位ID]",
+            "type": "string"
+          },
+          "jobLink": {
+            "description": "Job link. [岗位链接]",
+            "type": "string"
+          },
+          "jobPublisher": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Job publisher information (BD user who created the recommended job). [岗位发布者信息（发布BD岗的BD用户）]"
+          },
+          "jobTitle": {
+            "description": "Job title. [职位标题]",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type. [职位类型]",
+            "type": "string"
+          },
+          "latestStatusChangeOrigin": {
+            "description": "Change origin of the latest status transition: 'ai' (auto-applied from email analysis) or 'manual'. [最近一次状态变更来源：AI自动/人工]",
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "level": {
+            "description": "Level. [级别]",
+            "type": "string"
+          },
+          "location": {
+            "description": "Location. [工作地点]",
+            "type": "string"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Mentor information. [导师信息]"
+          },
+          "normalJobTitle": {
+            "description": "Normalized job title. [标准化职位标题]",
+            "type": "string"
+          },
+          "primaryCounselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Student's primary counselor information. [学生主顾问信息]"
+          },
+          "recommendationSource": {
+            "description": "Recommendation source. [推荐来源]",
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "recommendedAt": {
+            "description": "Latest recommended status time (ISO 8601). Null when the application has never entered recommended status. [最近一次进入 recommended 状态的时间(ISO 8601)；若从未进入 recommended 则为空]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "recommendedBy": {
+            "description": "Recommended by user ID (UUID string). [推荐人ID(UUID字符串)]",
+            "type": "string"
+          },
+          "recommendedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "User referenced by job_applications.recommended_by. For proxy records this is the proxy teacher. [job_applications.recommended_by 对应用户；代投记录中表示代投老师]",
+            "nullable": true,
+            "type": "object"
+          },
+          "recommendedJobId": {
+            "description": "Recommended job ID (UUID). [推荐岗位ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "recommendedJobMetadata": {
+            "description": "Recommended job metadata. [推荐岗位元数据]",
+            "nullable": true,
+            "type": "object"
+          },
+          "recruitType": {
+            "description": "Recruit type of a China job, e.g. campus / social. [校招 / 社招]",
+            "nullable": true,
+            "type": "string"
+          },
+          "referralInterestMaterials": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialsDto"
+              }
+            ],
+            "description": "Materials selected when the student marked the referral as interested. [学生标记内推感兴趣时选择的材料]",
+            "nullable": true,
+            "type": "object"
+          },
+          "referralUnavailableInfo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralUnavailableInfoDto"
+              }
+            ],
+            "description": "Current referral-unavailable decision derived from the latest rejected status history. [从最近一次 rejected 状态历史派生的当前无法内推信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "description": "Status. [投递状态]",
+            "enum": [
+              "introduced",
+              "recommended",
+              "interested",
+              "not_interested",
+              "mismatched",
+              "unable_to_apply",
+              "revoked",
+              "mentor_assigned",
+              "submitted",
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected",
+              "expired",
+              "deleted"
+            ],
+            "example": "submitted",
+            "type": "string"
+          },
+          "statusChangedAt": {
+            "description": "Latest status transition time from status history (ISO 8601). [最近一次状态变更时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "statusTimes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApplicationStatusTimesDto"
+              }
+            ],
+            "description": "Latest business time per status for the referral-records time columns. [内推记录各状态时间列]"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentUserInfoDto"
+              }
+            ],
+            "description": "Student information. [学生信息]"
+          },
+          "studentId": {
+            "description": "Student ID (UUID string). [学生ID(UUID字符串)]",
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Latest submitted status time (ISO 8601). Null when the application has never entered submitted status. [最近一次进入 submitted 状态的时间(ISO 8601)；若从未进入 submitted 则为空]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "usCitizenship": {
+            "description": "US citizenship requirement. [美国公民身份要求]",
+            "type": "string"
+          },
+          "workMode": {
+            "description": "Work mode. [工作模式]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "applicationType",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "statusChangedAt",
+          "latestStatusChangeOrigin",
+          "statusTimes",
+          "recommendationSource",
+          "student"
+        ],
+        "type": "object"
+      },
+      "JobApplicationQueryResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Job application items. [投递申请列表]",
+            "items": {
+              "$ref": "#/components/schemas/JobApplicationQueryItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page. [当前页码]",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size. [每页条数]",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total applications. [总数]",
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages. [总页数]",
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "JobApplicationResponseDto": {
+        "properties": {
+          "applicationType": {
+            "description": "Application type. [投递类型]",
+            "example": "referral",
+            "type": "string"
+          },
+          "assignedMentorId": {
+            "description": "Assigned mentor ID (UUID string). [分配导师ID(UUID字符串)]",
+            "type": "string"
+          },
+          "contractId": {
+            "description": "Contract ID bound to this application (UUID). Consumed for entitlement attribution. [该投递绑定的合同ID(UUID)，用于权益归属]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Application ID (UUID). [投递ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "Job ID (UUID). [岗位ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "receiptContent": {
+            "description": "Receipt content for proxy applications. [代投申请回执内容]",
+            "type": "string"
+          },
+          "receiptUrl": {
+            "description": "Receipt URL for proxy applications. [代投申请回执URL]",
+            "type": "string"
+          },
+          "recommendedAt": {
+            "description": "Recommended at (ISO 8601). [推荐时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "recommendedBy": {
+            "description": "Recommended by user ID (UUID string). [推荐人ID(UUID字符串)]",
+            "type": "string"
+          },
+          "recommendedJobId": {
+            "description": "Referenced recommended job ID.",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Status. [投递状态]",
+            "enum": [
+              "introduced",
+              "recommended",
+              "interested",
+              "not_interested",
+              "mismatched",
+              "unable_to_apply",
+              "revoked",
+              "mentor_assigned",
+              "submitted",
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected",
+              "expired",
+              "deleted"
+            ],
+            "example": "submitted",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID (UUID string). [学生ID(UUID字符串)]",
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Submitted at (ISO 8601). [提交时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "jobId",
+          "applicationType",
+          "status",
+          "submittedAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "JobApplicationServiceResultResponseDto": {
+        "properties": {
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobApplicationResponseDto"
+              }
+            ],
+            "description": "Main data. [主数据]"
+          },
+          "event": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventEnvelopeResponseDto"
+              }
+            ],
+            "description": "Single event (optional). [单个事件(可选)]"
+          },
+          "events": {
+            "description": "Multiple events (optional). [多个事件(可选)]",
+            "items": {
+              "$ref": "#/components/schemas/EventEnvelopeResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "JobMarketCountDto": {
+        "properties": {
+          "jobs": {
+            "type": "number"
+          },
+          "key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "jobs"
+        ],
+        "type": "object"
+      },
+      "JobMarketInternshipDto": {
+        "properties": {
+          "both": {
+            "description": "Null when not collected",
+            "nullable": true,
+            "type": "number"
+          },
+          "byStatus": {
+            "description": "Null when not collected",
+            "nullable": true,
+            "type": "number"
+          },
+          "byTitle": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "byTitle",
+          "byStatus",
+          "both"
+        ],
+        "type": "object"
+      },
+      "JobMarketOverviewDto": {
+        "properties": {
+          "collectedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "countryCode": {
+            "example": "US",
+            "type": "string"
+          },
+          "lookbackDays": {
+            "nullable": true,
+            "type": "number"
+          },
+          "period": {
+            "example": "2026-11",
+            "nullable": true,
+            "type": "string"
+          },
+          "periods": {
+            "description": "Collected months, newest first",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/JobMarketTitleSummaryDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "period",
+          "periods",
+          "countryCode",
+          "lookbackDays",
+          "collectedAt",
+          "titles"
+        ],
+        "type": "object"
+      },
+      "JobMarketSalaryBandDto": {
+        "properties": {
+          "jobs": {
+            "type": "number"
+          },
+          "maxUsd": {
+            "description": "Exclusive; null for the top band",
+            "nullable": true,
+            "type": "number"
+          },
+          "minUsd": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "minUsd",
+          "maxUsd",
+          "jobs"
+        ],
+        "type": "object"
+      },
+      "JobMarketSalaryDto": {
+        "properties": {
+          "bands": {
+            "items": {
+              "$ref": "#/components/schemas/JobMarketSalaryBandDto"
+            },
+            "type": "array"
+          },
+          "floorUsd": {
+            "description": "Smaller posted minimums are treated as parsing noise",
+            "type": "number"
+          },
+          "sampleSize": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "floorUsd",
+          "sampleSize",
+          "bands"
+        ],
+        "type": "object"
+      },
+      "JobMarketStateDto": {
+        "properties": {
+          "internJobs": {
+            "description": "Intern word in the title; null when not collected",
+            "nullable": true,
+            "type": "number"
+          },
+          "jobs": {
+            "type": "number"
+          },
+          "juniorJobs": {
+            "description": "Null when not collected",
+            "nullable": true,
+            "type": "number"
+          },
+          "stateCode": {
+            "example": "CA",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stateCode",
+          "jobs",
+          "juniorJobs",
+          "internJobs"
+        ],
+        "type": "object"
+      },
+      "JobMarketTitleDetailDto": {
+        "properties": {
+          "categoryName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categoryNameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "collectedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "countryCode": {
+            "example": "US",
+            "type": "string"
+          },
+          "employmentTypes": {
+            "description": "Collected of full_time, internship, contract, part_time, temporary; may overlap",
+            "items": {
+              "$ref": "#/components/schemas/JobMarketCountDto"
+            },
+            "type": "array"
+          },
+          "excludeKeywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fullTimeJobs": {
+            "type": "number"
+          },
+          "highSalaryJobs": {
+            "description": "Postings whose posted minimum annual salary is at least $100,000",
+            "nullable": true,
+            "type": "number"
+          },
+          "includeKeywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "internJobs": {
+            "description": "Intern word in the title or internship employment status",
+            "type": "number"
+          },
+          "internship": {
+            "$ref": "#/components/schemas/JobMarketInternshipDto"
+          },
+          "jobTitleId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "juniorJobs": {
+            "type": "number"
+          },
+          "levels": {
+            "description": "Collected levels (junior, mid_level, senior, staff, c_level), then unknown when all five were collected or other for the uncollected ones",
+            "items": {
+              "$ref": "#/components/schemas/JobMarketCountDto"
+            },
+            "type": "array"
+          },
+          "lookbackDays": {
+            "type": "number"
+          },
+          "period": {
+            "example": "2026-11",
+            "type": "string"
+          },
+          "previousTotalJobs": {
+            "description": "totalJobs of the previous month",
+            "nullable": true,
+            "type": "number"
+          },
+          "remoteJobs": {
+            "type": "number"
+          },
+          "salary": {
+            "$ref": "#/components/schemas/JobMarketSalaryDto"
+          },
+          "salaryMedianUsd": {
+            "nullable": true,
+            "type": "number"
+          },
+          "salaryP25Usd": {
+            "description": "Of the posted minimum annual salary",
+            "nullable": true,
+            "type": "number"
+          },
+          "salaryP75Usd": {
+            "nullable": true,
+            "type": "number"
+          },
+          "salarySampleSize": {
+            "description": "Postings with a posted minimum annual salary",
+            "type": "number"
+          },
+          "states": {
+            "description": "Tracked states, most postings first",
+            "items": {
+              "$ref": "#/components/schemas/JobMarketStateDto"
+            },
+            "type": "array"
+          },
+          "titleKey": {
+            "example": "software-engineer",
+            "type": "string"
+          },
+          "titleName": {
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "titleNameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "topStates": {
+            "example": [
+              "CA",
+              "TX",
+              "NY"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "totalJobs": {
+            "description": "Open postings: published within lookbackDays before collection",
+            "type": "number"
+          },
+          "trend": {
+            "description": "Oldest first",
+            "items": {
+              "$ref": "#/components/schemas/JobMarketTrendPointDto"
+            },
+            "type": "array"
+          },
+          "workplaces": {
+            "description": "remote, hybrid, on_site when hybrid was collected; otherwise remote, not_remote",
+            "items": {
+              "$ref": "#/components/schemas/JobMarketCountDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "titleKey",
+          "jobTitleId",
+          "titleName",
+          "titleNameZh",
+          "categoryName",
+          "categoryNameZh",
+          "totalJobs",
+          "previousTotalJobs",
+          "juniorJobs",
+          "internJobs",
+          "fullTimeJobs",
+          "remoteJobs",
+          "salarySampleSize",
+          "salaryP25Usd",
+          "salaryMedianUsd",
+          "salaryP75Usd",
+          "highSalaryJobs",
+          "topStates",
+          "period",
+          "countryCode",
+          "lookbackDays",
+          "collectedAt",
+          "includeKeywords",
+          "excludeKeywords",
+          "levels",
+          "employmentTypes",
+          "workplaces",
+          "internship",
+          "salary",
+          "states",
+          "trend"
+        ],
+        "type": "object"
+      },
+      "JobMarketTitleSummaryDto": {
+        "properties": {
+          "categoryName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categoryNameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fullTimeJobs": {
+            "type": "number"
+          },
+          "highSalaryJobs": {
+            "description": "Postings whose posted minimum annual salary is at least $100,000",
+            "nullable": true,
+            "type": "number"
+          },
+          "internJobs": {
+            "description": "Intern word in the title or internship employment status",
+            "type": "number"
+          },
+          "jobTitleId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "juniorJobs": {
+            "type": "number"
+          },
+          "previousTotalJobs": {
+            "description": "totalJobs of the previous month",
+            "nullable": true,
+            "type": "number"
+          },
+          "remoteJobs": {
+            "type": "number"
+          },
+          "salaryMedianUsd": {
+            "nullable": true,
+            "type": "number"
+          },
+          "salaryP25Usd": {
+            "description": "Of the posted minimum annual salary",
+            "nullable": true,
+            "type": "number"
+          },
+          "salaryP75Usd": {
+            "nullable": true,
+            "type": "number"
+          },
+          "salarySampleSize": {
+            "description": "Postings with a posted minimum annual salary",
+            "type": "number"
+          },
+          "titleKey": {
+            "example": "software-engineer",
+            "type": "string"
+          },
+          "titleName": {
+            "example": "Software Engineer",
+            "type": "string"
+          },
+          "titleNameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "topStates": {
+            "example": [
+              "CA",
+              "TX",
+              "NY"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "totalJobs": {
+            "description": "Open postings: published within lookbackDays before collection",
+            "type": "number"
+          }
+        },
+        "required": [
+          "titleKey",
+          "jobTitleId",
+          "titleName",
+          "titleNameZh",
+          "categoryName",
+          "categoryNameZh",
+          "totalJobs",
+          "previousTotalJobs",
+          "juniorJobs",
+          "internJobs",
+          "fullTimeJobs",
+          "remoteJobs",
+          "salarySampleSize",
+          "salaryP25Usd",
+          "salaryMedianUsd",
+          "salaryP75Usd",
+          "highSalaryJobs",
+          "topStates"
+        ],
+        "type": "object"
+      },
+      "JobMarketTrendPointDto": {
+        "properties": {
+          "internJobs": {
+            "type": "number"
+          },
+          "juniorJobs": {
+            "type": "number"
+          },
+          "period": {
+            "example": "2026-11",
+            "type": "string"
+          },
+          "salaryMedianUsd": {
+            "nullable": true,
+            "type": "number"
+          },
+          "totalJobs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "totalJobs",
+          "juniorJobs",
+          "internJobs",
+          "salaryMedianUsd"
+        ],
+        "type": "object"
+      },
+      "JobPositionResponseDto": {
+        "properties": {
+          "aiAnalysis": {
+            "description": "AI analysis JSON. [AI分析JSON]",
+            "type": "object"
+          },
+          "application_deadline": {
+            "description": "Application deadline (ISO 8601). [投递截止时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "bdCompanyRegistrationChannelFeeAmount": {
+            "description": "Channel fee amount from linked BD company registration. [关联保岗企业登记中的渠道费金额]",
+            "type": "string"
+          },
+          "bdCompanyRegistrationChannelFeeCurrency": {
+            "description": "Channel fee currency from linked BD company registration. [关联保岗企业登记中的渠道费币种]",
+            "type": "string"
+          },
+          "bdCompanyRegistrationId": {
+            "description": "Linked BD company registration ID. [关联保岗企业登记ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "bdJobKind": {
+            "description": "BD job kind: standard or guaranteed. Null for non-BD jobs. [BD岗位性质：非保岗或保岗；非BD岗位为空]",
+            "enum": [
+              "standard",
+              "guaranteed"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Company name. [公司名称]",
+            "type": "string"
+          },
+          "companyOverview": {
+            "description": "Company overview. [公司介绍]",
+            "type": "string"
+          },
+          "countryCode": {
+            "description": "Country code. [国家代码]",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Creator ID. [发布者ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdByNameEn": {
+            "description": "Creator's English name (from users table). [发布者英文姓名]",
+            "type": "string"
+          },
+          "experienceRequirement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceRequirementResponseDto"
+              }
+            ],
+            "description": "Experience requirement. [经验要求]"
+          },
+          "h1b": {
+            "description": "H1B. [H1B]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Job ID (UUID). [岗位ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobApplicationType": {
+            "description": "Supported application types. [支持投递类型]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobCategories": {
+            "description": "Job categories. [岗位类别]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobDescription": {
+            "description": "Job description. [岗位描述]",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "External job id. [外部岗位ID]",
+            "type": "string"
+          },
+          "jobLink": {
+            "description": "Job link URL. [岗位链接]",
+            "type": "string"
+          },
+          "jobLocations": {
+            "description": "Job location. [地点]",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type. [职位类型]",
+            "type": "string"
+          },
+          "level": {
+            "description": "Level. [级别]",
+            "type": "string"
+          },
+          "matchScore": {
+            "description": "Max matched job title score (0-100). [最大匹配职位标题分数(0-100)]",
+            "example": 87,
+            "type": "number"
+          },
+          "matchedJobTitles": {
+            "description": "Matched canonical job titles. [匹配的标准岗位名称]",
+            "items": {
+              "$ref": "#/components/schemas/MatchedJobTitleResponseDto"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "description": "Free-form metadata. [岗位元数据]",
+            "type": "object"
+          },
+          "minimumEducationalRequirement": {
+            "description": "Normalized minimum educational requirement. [标准化最低学历要求]",
+            "enum": [
+              "high_school",
+              "bachelor",
+              "graduate"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "normalizedJobTitles": {
+            "description": "Normalized job titles. [标准化职位标题]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "postDate": {
+            "description": "Post date (ISO 8601). [发布日期(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "salaryDetails": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalaryDetailsResponseDto"
+              }
+            ],
+            "description": "Salary details. [薪资详情]"
+          },
+          "status": {
+            "description": "Status (active/inactive/expired). [状态：active/inactive/expired]",
+            "example": "active",
+            "type": "string"
+          },
+          "title": {
+            "description": "Job title. [岗位标题]",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated time (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "usCitizenship": {
+            "description": "US citizenship requirement. [美国公民要求]",
+            "type": "string"
+          },
+          "workMode": {
+            "description": "Canonical work mode: onsite, remote, hybrid, both, or na. `both` means the role supports either onsite or remote; `hybrid` means a mixed schedule. [规范化工作模式：onsite、remote、hybrid、both、na；both 表示可现场或远程，hybrid 表示混合办公]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "title",
+          "companyName",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "JobQueryResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Job items. [岗位列表]",
+            "items": {
+              "$ref": "#/components/schemas/JobPositionResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page. [当前页码]",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size. [每页条数]",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total jobs. [总数]",
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages. [总页数]",
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "JobQueryTotalResponseDto": {
+        "properties": {
+          "total": {
+            "description": "Total jobs. [总数]",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total"
+        ],
+        "type": "object"
+      },
+      "MatchedJobTitleResponseDto": {
+        "properties": {
+          "jobTitle": {
+            "description": "Canonical job title. [标准岗位名称]",
+            "type": "string"
+          },
+          "score": {
+            "description": "Matched job title score (0-100). [岗位名称匹配度(0-100)]",
+            "type": "number"
+          }
+        },
+        "required": [
+          "jobTitle",
+          "score"
+        ],
+        "type": "object"
+      },
+      "NotInterestedJobIdListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Not interested job ID list. [不感兴趣岗位ID列表]",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "RecommendedJobIdListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Recommended job ID list. [推荐岗位ID列表]",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ReferralInterestMaterialFileDto": {
+        "properties": {
+          "fileName": {
+            "description": "File name. [文件名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Material record ID. [材料记录ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "S3 object key. [S3对象Key]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "ReferralInterestMaterialsDto": {
+        "properties": {
+          "coverLetter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialFileDto"
+              }
+            ],
+            "description": "Selected Cover Letter file. [已选择的Cover Letter文件]",
+            "nullable": true,
+            "type": "object"
+          },
+          "resume": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialFileDto"
+              }
+            ],
+            "description": "Selected resume file. [已选择的简历文件]",
+            "nullable": true,
+            "type": "object"
+          },
+          "resumeJobTitle": {
+            "description": "Resume job title selected by the student. [学生选择的简历方向]",
+            "nullable": true,
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Material submission timestamp. [材料提交时间]",
+            "nullable": true,
+            "type": "string"
+          },
+          "thirdPersonIntroduction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialFileDto"
+              }
+            ],
+            "description": "Selected third-person introduction file. [已选择的第三人称介绍文件]",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "ReferralUnavailableInfoDto": {
+        "properties": {
+          "reason": {
+            "description": "Reason the referral cannot be completed. [无法内推的原因]",
+            "type": "string"
+          },
+          "source": {
+            "description": "Business source of the unavailable decision. [无法内推决定的业务来源]",
+            "enum": [
+              "counselor",
+              "mentor",
+              "employer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "source"
+        ],
+        "type": "object"
+      },
+      "RollbackJobApplicationStatusRequestDto": {
+        "properties": {
+          "applicationId": {
+            "description": "Application ID (UUID). If provided in body, will be validated. The URL parameter takes precedence. [投递ID(UUID)，可选，如果提供会进行验证，URL参数优先]",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "format": "uuid",
+            "type": "string"
+          },
+          "changedBy": {
+            "description": "Changed by user ID (UUID). If omitted, server uses current user. [变更人用户ID(UUID)，不传则使用当前用户]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor ID (UUID). Used to keep assignedMentorId consistent if needed. [导师ID(UUID)，用于必要时保持assignedMentorId一致]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "rollbackReason": {
+            "description": "Reason for rollback [回滚原因]",
+            "example": "Status update was made in error",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SalaryDetailsRequestDto": {
+        "properties": {
+          "base_salary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalaryRangeRequestDto"
+              }
+            ],
+            "description": "Base salary range. [基本工资范围]"
+          },
+          "bonus": {
+            "description": "Bonus details (free-form JSON). [奖金详情(自由结构JSON)]",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "SalaryDetailsResponseDto": {
+        "properties": {
+          "base_salary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SalaryRangeResponseDto"
+              }
+            ],
+            "description": "Base salary range. [基本工资范围]"
+          },
+          "bonus": {
+            "description": "Bonus details. [奖金详情]",
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "SalaryRangeRequestDto": {
+        "properties": {
+          "max": {
+            "description": "Max base salary. [最高基本工资]",
+            "type": "number"
+          },
+          "min": {
+            "description": "Min base salary. [最低基本工资]",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "SalaryRangeResponseDto": {
+        "properties": {
+          "max": {
+            "description": "Max base salary. [最高基本工资]",
+            "type": "number"
+          },
+          "min": {
+            "description": "Min base salary. [最低基本工资]",
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "StudentUserInfoDto": {
+        "properties": {
+          "email": {
+            "description": "Email. [邮箱]",
+            "type": "string"
+          },
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "type": "string"
+          },
+          "proxyEmail": {
+            "description": "Proxy email bound by the student (from email.proxy_email_accounts.email_address, is_active=true). Null when the student has no active proxy email account. [学生绑定的代投邮箱;无绑定时为 null]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "UpdateJobApplicationStatusRequestDto": {
+        "properties": {
+          "attachmentUrl": {
+            "description": "Attachment URL (S3 object key) for status change evidence. Used by proxy applications transitioning to interview_invitation / assessment_received / got_offer. [状态变更的附件 S3 key，由代投流程在切换到面试邀约/收到测试/获得 offer 时使用]",
+            "example": "proxy-records/app-1/screenshot.png",
+            "type": "string"
+          },
+          "changeMetadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ChangeMetadata"
+              }
+            ],
+            "description": "Metadata about the change operation [变更操作的元数据]"
+          },
+          "comments": {
+            "description": "Comments for status change (状态变更的备注说明)",
+            "example": "Student passed the first round interview",
+            "type": "string"
+          },
+          "contractId": {
+            "description": "Contract ID (UUID). Required for referral submitted, for BD submitted when no counselor-finalized contract exists, and for proxy submitted when the application has no contract yet. Omit it when the application already carries a contract. [合同ID(UUID)；内推进入submitted、未由顾问确认合同的BD进入submitted、以及无合同的代投进入submitted时必填；申请已关联合同时不传]",
+            "example": "123e4567-e89b-12d3-a456-426614174999",
+            "format": "uuid",
+            "type": "string"
+          },
+          "coverLetterFileId": {
+            "description": "Cover letter file ID selected by the student when marking a referral as interested. [学生标记内推感兴趣时选择的自荐信文件ID]",
+            "example": "123e4567-e89b-12d3-a456-426614174222",
+            "format": "uuid",
+            "type": "string"
+          },
+          "duplicateReview": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DuplicateReviewDto"
+              }
+            ],
+            "description": "Explicit review of the matching job postings returned by this operation."
+          },
+          "imageUrl": {
+            "description": "Legacy image URL kept for the referral prove-attachment flow. Prefer attachmentUrl for new integrations. [内推流程上传证明使用的历史图片 URL 字段，新集成请使用 attachmentUrl]",
+            "example": "https://example.com/screenshot.png",
+            "type": "string"
+          },
+          "interviewScheduledAt": {
+            "description": "Interview scheduled datetime in ISO 8601 format. When provided, request enters interview scheduling validation flow. [面试预约时间，ISO 8601 格式；传入后进入预约动作校验流程]",
+            "example": "2026-03-01T15:30:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "interviewTimezone": {
+            "description": "IANA timezone for interview schedule (e.g. America/New_York). [面试预约时区，IANA 格式]",
+            "example": "America/New_York",
+            "type": "string"
+          },
+          "marketCode": {
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
+          "resumeId": {
+            "description": "Resume ID selected by the student when marking a referral as interested. [学生标记内推感兴趣时选择的简历ID]",
+            "example": "123e4567-e89b-12d3-a456-426614174111",
+            "format": "uuid",
+            "type": "string"
+          },
+          "resumeJobTitle": {
+            "description": "Resume job title selected by the student when marking a referral as interested. [学生标记内推感兴趣时选择的简历方向]",
+            "example": "Backend Engineer",
+            "type": "string"
+          },
+          "scheduleNotes": {
+            "description": "Additional notes for interview scheduling. [面试预约备注]",
+            "example": "Confirmed by phone with hiring manager.",
+            "type": "string"
+          },
+          "scheduleSource": {
+            "description": "Schedule source, defaults to offline_confirmation when omitted. [预约来源，未传默认 offline_confirmation]",
+            "example": "offline_confirmation",
+            "type": "string"
+          },
+          "status": {
+            "description": "Target status of the application (目标投递状态)",
+            "enum": [
+              "introduced",
+              "recommended",
+              "interested",
+              "not_interested",
+              "mismatched",
+              "unable_to_apply",
+              "revoked",
+              "mentor_assigned",
+              "submitted",
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected",
+              "expired",
+              "deleted"
+            ],
+            "example": "interested",
+            "type": "string"
+          },
+          "thirdPersonIntroductionFileId": {
+            "description": "Third-person introduction file ID selected by the student when marking a referral as interested. [学生标记内推感兴趣时选择的第三人称介绍文件ID]",
+            "example": "123e4567-e89b-12d3-a456-426614174333",
+            "format": "uuid",
+            "type": "string"
+          },
+          "time": {
+            "description": "When the status change happened in the real world (ISO 8601 UTC: YYYY-MM-DDTHH:MM:SSZ); stored as occurredAt while changedAt is always the server time. Defaults to now; must be within the past year and no later than 5 minutes from now, except interview_scheduled, where it is the scheduled interview time and may be up to a year ahead. [状态变更的业务发生时间（ISO 8601 UTC），存为 occurredAt，changedAt 始终为服务器时间；默认当前时间，须在一年内且不晚于当前 5 分钟；interview_scheduled 为面试安排时间，可晚于当前至多一年]",
+            "example": "2024-12-29T10:30:00Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "type": "object"
+      },
+      "UserInfoDto": {
+        "properties": {
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/dashboard/counselor/job-recommendation-reminders": {
+      "get": {
+        "operationId": "CounselorDashboardController_getJobRecommendationReminders",
+        "parameters": [
+          {
+            "description": "Recommendation source type. Only bd is currently supported.",
+            "in": "query",
+            "name": "sourceType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bd"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CounselorDashboardJobRecommendationReminderResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Job recommendation reminders retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get counselor BD job recommendation reminders",
+        "tags": [
+          "Counselor Dashboard"
+        ]
+      }
+    },
+    "/api/job-market-stats/overview": {
+      "get": {
+        "operationId": "JobMarketStatsController_overview",
+        "parameters": [
+          {
+            "description": "Collected month, YYYY-MM; the newest collected month when omitted",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobMarketOverviewDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "The month was not collected"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Open US postings of every tracked job title in one month",
+        "tags": [
+          "Job Market Stats"
+        ]
+      }
+    },
+    "/api/job-market-stats/titles/{titleKey}": {
+      "get": {
+        "operationId": "JobMarketStatsController_titleDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "titleKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Collected month, YYYY-MM; the newest collected month when omitted",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "example": "2026-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobMarketTitleDetailDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "404": {
+            "description": "The title was not collected in that month"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Distributions and monthly trend of one tracked job title",
+        "tags": [
+          "Job Market Stats"
+        ]
+      }
+    },
+    "/api/placement/job-applications/{id}/rollback": {
+      "patch": {
+        "description": "Rolls back application status to previous state. [将投递状态回撤到上一个状态]",
+        "operationId": "PlacementAdminController_rollbackJobApplicationStatus",
+        "parameters": [
+          {
+            "description": "Application ID (UUID). [投递ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollbackJobApplicationStatusRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationResponseDto"
+                }
+              }
+            },
+            "description": "Job application status rolled back successfully"
+          },
+          "400": {
+            "description": "Bad request - insufficient history or invalid transition"
+          },
+          "404": {
+            "description": "Job application not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rollback job application status",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/job-applications/{id}/status": {
+      "patch": {
+        "description": "Updates application status based on state machine rules. Cannot set mentor_assigned status (use dedicated endpoint). Audit info is automatically captured from JWT. time parameter is optional and defaults to current UTC time if not provided. [基于状态机规则更新投递状态；不能设置mentor_assigned状态需使用专用接口；审计信息从JWT自动记录；time参数为可选，如未提供则默认使用当前UTC时间]",
+        "operationId": "PlacementAdminController_updateJobApplicationStatus",
+        "parameters": [
+          {
+            "description": "Application ID (UUID). [投递ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJobApplicationStatusRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationServiceResultResponseDto"
+                }
+              }
+            },
+            "description": "Job application status updated successfully"
+          },
+          "404": {
+            "description": "Job application not found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/DuplicateReviewRequiredResponseDto"
+                    },
+                    {
+                      "not": {
+                        "required": [
+                          "code"
+                        ]
+                      },
+                      "properties": {
+                        "context": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "statusCode": {
+                          "enum": [
+                            409
+                          ],
+                          "type": "integer"
+                        },
+                        "suggestion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "statusCode",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Manual application review required or an existing application conflict."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update job application status",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/job-positions": {
+      "post": {
+        "description": "Creates a job position in recommended_jobs. createdBy is set from current user. [创建推荐岗位记录，createdBy 由当前用户注入]",
+        "operationId": "PlacementAdminController_createJobPosition",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJobPositionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateJobPositionResponseDto"
+                }
+              }
+            },
+            "description": "Job position created successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new job position",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/job-positions/{id}/expire": {
+      "patch": {
+        "description": "Marks an active job position as expired. Existing applications are unchanged.",
+        "operationId": "PlacementAdminController_markJobPositionExpired",
+        "parameters": [
+          {
+            "description": "Job ID (UUID or job_id). [岗位ID(UUID或job_id)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application ID (UUID). If provided, its job link is validated; the application is not modified.",
+            "in": "query",
+            "name": "applicationId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPositionResponseDto"
+                }
+              }
+            },
+            "description": "Job position marked as expired successfully"
+          },
+          "404": {
+            "description": "Job position or application not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark job position as expired",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/job-positions/{id}/unable-to-apply": {
+      "patch": {
+        "description": "Marks the job as unavailable for applications by every student. Existing applications are unchanged.",
+        "operationId": "PlacementAdminController_markJobPositionUnableToApply",
+        "parameters": [
+          {
+            "description": "Job ID (UUID or job_id)",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobPositionResponseDto"
+                }
+              }
+            },
+            "description": "Job position marked as unable to apply"
+          },
+          "400": {
+            "description": "Job position is not active"
+          },
+          "404": {
+            "description": "Job position not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a job position as unable to apply",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/job-applications": {
+      "get": {
+        "description": "Queries job applications with filter/pagination/sort. Returns applications with student, mentor, and counselor information. [带筛选/分页/排序查询投递申请，返回包含学生、导师、顾问信息]",
+        "operationId": "PlacementQueryController_queryJobApplications",
+        "parameters": [
+          {
+            "description": "Page number (1-based). Default: 1. [页码(从1开始)，默认1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size. Default: 20; up to 500 for batched application-record exports. [每页条数，默认20；投递记录批量导出最多500]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Whether to calculate the matching total. Defaults to true; export batches after the first page can disable it. [是否计算匹配总数，默认 true；导出第一页之后的批次可关闭]",
+            "in": "query",
+            "name": "includeTotal",
+            "required": false,
+            "schema": {
+              "default": true,
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Sort field. Default: updatedAt. Status-time fields (submittedAt, interestedAt … rejectedAt) sort by that status's latest occurred_at, nulls last. [排序字段，默认updatedAt；状态时间字段按该状态最近一次业务时间排序，空值排最后]",
+            "in": "query",
+            "name": "sortField",
+            "required": false,
+            "schema": {
+              "default": "updatedAt",
+              "enum": [
+                "createdAt",
+                "submittedAt",
+                "updatedAt",
+                "statusChangedAt",
+                "recommendedAt",
+                "status",
+                "studentName",
+                "companyName",
+                "jobTitle",
+                "applicationType",
+                "receiveInterviewTime",
+                "interestedAt",
+                "notInterestedAt",
+                "mentorAssignedAt",
+                "interviewInvitationAt",
+                "interviewScheduledAt",
+                "interviewedAt",
+                "assessmentReceivedAt",
+                "assessmentCompletedAt",
+                "gotOfferAt",
+                "rejectedAt"
+              ],
+              "example": "updatedAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction. Default: desc. [排序方向，默认desc]",
+            "in": "query",
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application status filter. [申请状态筛选]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "introduced",
+                "recommended",
+                "interested",
+                "not_interested",
+                "mismatched",
+                "unable_to_apply",
+                "revoked",
+                "mentor_assigned",
+                "submitted",
+                "interview_invitation",
+                "interview_scheduled",
+                "interviewed",
+                "assessment_received",
+                "assessment_completed",
+                "interview_terminated",
+                "got_offer",
+                "rejected",
+                "expired",
+                "deleted"
+              ],
+              "example": "submitted",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application status filters. Ignored when status is provided. [申请状态多选筛选；传入 status 时忽略该字段]",
+            "in": "query",
+            "name": "statuses",
+            "required": false,
+            "schema": {
+              "example": [
+                "interested",
+                "mentor_assigned",
+                "submitted"
+              ],
+              "items": {
+                "enum": [
+                  "introduced",
+                  "recommended",
+                  "interested",
+                  "not_interested",
+                  "mismatched",
+                  "unable_to_apply",
+                  "revoked",
+                  "mentor_assigned",
+                  "submitted",
+                  "interview_invitation",
+                  "interview_scheduled",
+                  "interviewed",
+                  "assessment_received",
+                  "assessment_completed",
+                  "interview_terminated",
+                  "got_offer",
+                  "rejected",
+                  "expired",
+                  "deleted"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Application type filter. [申请类型筛选]",
+            "in": "query",
+            "name": "applicationType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "example": "referral",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student name fuzzy search. [学生姓名模糊搜索]",
+            "in": "query",
+            "name": "studentName",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID filter. [学生ID筛选]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": [
+                "4d521e1f-7477-4744-b01b-845eab4155a0"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Assigned mentor ID filter. [分配的导师ID筛选]",
+            "in": "query",
+            "name": "assignedMentorId",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job type filter. [职位类型筛选]",
+            "in": "query",
+            "name": "jobType",
+            "required": false,
+            "schema": {
+              "example": "full-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job ID filter. [岗位ID筛选]",
+            "in": "query",
+            "name": "jobId",
+            "required": false,
+            "schema": {
+              "example": "EXT-123",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD job kind filter. [BD岗位性质筛选：非保岗/保岗]",
+            "in": "query",
+            "name": "bdJobKind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "guaranteed"
+              ],
+              "example": "guaranteed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recommended by (counselor) ID filter. [推荐人(顾问)ID筛选]",
+            "in": "query",
+            "name": "recommendedBy",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student primary counselor user ID filter. [学生当前主顾问用户ID筛选]",
+            "in": "query",
+            "name": "primaryCounselorId",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application-records page scope. mine resolves to the current main counselor; all is available only to main counselors and admins. [投递记录页面范围；mine 固定为当前主顾问名下学生，all 仅主顾问和管理员可用]",
+            "in": "query",
+            "name": "applicationRecordsScope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mine",
+                "all"
+              ],
+              "example": "mine",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job publisher user ID filter for BD records. [BD记录的岗位发布者用户ID筛选]",
+            "in": "query",
+            "name": "createdBy",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keyword fuzzy filter against job title or company name. [岗位名或公司名关键字模糊筛选]",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "example": "Engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Location fuzzy filter. Split on spaces/commas; every word must appear in the displayed location (record location, falling back to the job's). [工作地点模糊筛选，按空格/逗号拆词，每个词都需匹配]",
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "example": "Santa Clara CA",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job title fuzzy filter. [职位标题模糊筛选]",
+            "in": "query",
+            "name": "jobTitle",
+            "required": false,
+            "schema": {
+              "example": "Engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Company name fuzzy filter. [公司名称模糊筛选]",
+            "in": "query",
+            "name": "companyName",
+            "required": false,
+            "schema": {
+              "example": "OpenAI",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job link fuzzy filter. [职位链接模糊筛选]",
+            "in": "query",
+            "name": "jobLink",
+            "required": false,
+            "schema": {
+              "example": "linkedin.com/jobs/view",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date for selected date field (ISO 8601). [所选日期字段的开始日期(ISO 8601)]",
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "schema": {
+              "example": "2025-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date for selected date field (ISO 8601). [所选日期字段的结束日期(ISO 8601)]",
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "schema": {
+              "example": "2025-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date field used by startDate/endDate. statusChangedAt uses the latest status transition and falls back to updatedAt when no history exists. currentStatusAt uses the latest history timestamp matching the application's current status. Defaults to recommendedAt for compatibility. [startDate/endDate 使用的日期字段；statusChangedAt 使用最近一次状态变更时间，无状态历史时回退到 updatedAt；currentStatusAt 使用与申请当前状态匹配的最新状态历史时间；默认 recommendedAt 以兼容既有页面]",
+            "in": "query",
+            "name": "dateField",
+            "required": false,
+            "schema": {
+              "default": "recommendedAt",
+              "enum": [
+                "recommendedAt",
+                "updatedAt",
+                "statusChangedAt",
+                "currentStatusAt"
+              ],
+              "example": "currentStatusAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "IANA timezone used when startDate/endDate are date-only values. Defaults to UTC for backward compatibility. [startDate/endDate 为纯日期时使用的 IANA 时区；未传时默认 UTC 以兼容既有调用]",
+            "in": "query",
+            "name": "timezone",
+            "required": false,
+            "schema": {
+              "example": "Asia/Shanghai",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit BD page semantics. Only applies when applicationType=bd. [显式 BD 页面语义，仅在 applicationType=bd 时生效]",
+            "in": "query",
+            "name": "bdViewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "counselor",
+                "bd_owner"
+              ],
+              "example": "counselor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit proxy records page semantics. Only applies when applicationType=proxy. [显式代投记录页面语义，仅在 applicationType=proxy 时生效]",
+            "in": "query",
+            "name": "proxyViewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "counselor",
+                "placement"
+              ],
+              "example": "counselor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "When true, counselors/placement counselors also see job applications they personally created (recommendedBy=currentUser) for students outside their scope. Only effective for counselor/placement roles; ignored otherwise. [勾选后，顾问/求职顾问还能看到自己为范围外学生创建的内推记录（recommendedBy=当前用户）；仅对顾问/求职顾问角色生效]",
+            "in": "query",
+            "name": "showAll",
+            "required": false,
+            "schema": {
+              "default": false,
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Export-mode flag. When true, the response drops non-export fields (interview/offer timestamps, BD withdrawal info, rejected-history metadata, etc.) and skips their correlated subqueries so large exports stay under the statement-timeout. List-page queries must leave this unset. [导出模式开关；为 true 时后端跳过非导出字段的子查询]",
+            "in": "query",
+            "name": "forExport",
+            "required": false,
+            "schema": {
+              "default": false,
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "When true, leaves out submissions recorded by external proxy agencies.",
+            "in": "query",
+            "name": "excludeExternalProxy",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationQueryResponseDto"
+                }
+              }
+            },
+            "description": "Job application query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query job applications",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/job-applications/not-interested-job-ids": {
+      "get": {
+        "description": "Queries recommended job IDs marked as not_interested in direct applications or not_interested/mismatched in proxy applications. Students can only query their own records, counselor/admin must provide studentId. Returns up to 5000 records. [查询 direct 的 not_interested 岗位ID，以及 proxy 的 not_interested/mismatched 岗位ID。学生只能查询自己的记录，顾问/管理员必须传 studentId，最多返回 5000 条]",
+        "operationId": "PlacementQueryController_queryNotInterestedJobIds",
+        "parameters": [
+          {
+            "description": "Student ID filter. Required for counselor/admin queries. [学生ID筛选，顾问/管理员查询时必填]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotInterestedJobIdListResponseDto"
+                }
+              }
+            },
+            "description": "Not interested job IDs query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query not interested job IDs",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/job-applications/recommended-job-ids": {
+      "get": {
+        "description": "Queries recommended job IDs from job_applications table with optional status, application_type and student_id filters. Returns up to 5000 records, null values filtered out. [从job_applications表查询推荐岗位ID，支持可选的status、application_type和student_id筛选，返回最多5000条记录，自动去除空值]",
+        "operationId": "PlacementQueryController_queryRecommendedJobIds",
+        "parameters": [
+          {
+            "description": "Application status filter. [申请状态筛选]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "introduced",
+                "recommended",
+                "interested",
+                "not_interested",
+                "mismatched",
+                "unable_to_apply",
+                "revoked",
+                "mentor_assigned",
+                "submitted",
+                "interview_invitation",
+                "interview_scheduled",
+                "interviewed",
+                "assessment_received",
+                "assessment_completed",
+                "interview_terminated",
+                "got_offer",
+                "rejected",
+                "expired",
+                "deleted"
+              ],
+              "example": "submitted",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application type filter. [申请类型筛选]",
+            "in": "query",
+            "name": "applicationType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "example": "referral",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID filter. Returns only job applications for the specified student. [学生ID筛选，仅返回该学生ID对应的职位申请记录]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendedJobIdListResponseDto"
+                }
+              }
+            },
+            "description": "Recommended job IDs query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query recommended job IDs",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/job-applications/student-job-ids": {
+      "get": {
+        "description": "Queries direct/proxy recommended job IDs for a student. Students may omit studentId and the current login account ID will be used. Counselor/admin must provide studentId. Returns up to 5000 records. [查询学生代投/海投的推荐岗位ID。学生可省略studentId，默认使用当前登录账号ID；顾问/管理员必须传studentId。最多返回 5000 条]",
+        "operationId": "PlacementQueryController_queryStudentPlacementJobIds",
+        "parameters": [
+          {
+            "description": "Student ID filter. Students may omit this field to use the current login account ID. [学生ID筛选。学生角色可不传，默认使用当前登录账号ID]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440001",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendedJobIdListResponseDto"
+                }
+              }
+            },
+            "description": "Student placement job IDs query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query student placement job IDs",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/job-applications/{id}/emails": {
+      "get": {
+        "description": "Returns outgoing sends linked to the application plus inbox replies matched to them, including AI status suggestions. Proxy applications only. [返回投递记录关联的发出邮件与匹配到的回复邮件，含 AI 状态建议]",
+        "operationId": "PlacementQueryController_getApplicationEmailTimeline",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationEmailTimelineResponseDto"
+                }
+              }
+            },
+            "description": "Application email timeline"
+          },
+          "404": {
+            "description": "Application not found or not a proxy application"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the email timeline of a proxy job application",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/job-applications/{id}/history": {
+      "get": {
+        "description": "Gets the status change history for a job application. [获取投递申请的状态变更历史]",
+        "operationId": "PlacementQueryController_getApplicationStatusHistory",
+        "parameters": [
+          {
+            "description": "Application ID (UUID). [投递ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationStatusHistoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Application status history retrieved successfully"
+          },
+          "404": {
+            "description": "Application not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get job application status history",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/jobs": {
+      "get": {
+        "description": "Queries recommended jobs with filter/pagination/sort. jobApplicationType is required. includeTotal=false skips the total lookup for faster first paint. [带筛选/分页/排序查询推荐岗位，jobApplicationType必填。includeTotal=false 时跳过总数查询以提升首屏速度]",
+        "operationId": "PlacementQueryController_queryJobs",
+        "parameters": [
+          {
+            "description": "Page number (1-based). Default: 1. [页码(从1开始)，默认1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size. Default: 20. [每页条数，默认20]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Whether to include total count in the response. Default: true. [是否在响应中包含总数，默认true]",
+            "in": "query",
+            "name": "includeTotal",
+            "required": false,
+            "schema": {
+              "default": true,
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Sort field. Default: createdAt. [排序字段，默认createdAt]",
+            "in": "query",
+            "name": "sortField",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction. Default: desc. [排序方向，默认desc]",
+            "in": "query",
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Location filter (single value). [地点筛选(单值)]",
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "example": "San Jose, CA",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Country code filter (single value). [国家代码筛选(单值)]",
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "example": "US",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job type filter (single value). [职位类型筛选(单值)]",
+            "in": "query",
+            "name": "jobType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "full-time",
+                "internship",
+                "part-time"
+              ],
+              "example": "full-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Work mode filter. [工作模式筛选]",
+            "in": "query",
+            "name": "workMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "onsite",
+                "remote",
+                "hybrid",
+                "both",
+                "na"
+              ],
+              "example": "remote",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job level filter. [岗位级别筛选]",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "enum": [
+                "entry_level",
+                "mid_level",
+                "senior_level"
+              ],
+              "example": "entry_level",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact minimum educational requirement filter. [最低学历要求精确筛选]",
+            "in": "query",
+            "name": "minimumEducationalRequirement",
+            "required": false,
+            "schema": {
+              "enum": [
+                "high_school",
+                "bachelor",
+                "graduate",
+                "not_specified"
+              ],
+              "example": "bachelor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job titles filter (multi). [职位标题筛选(多值)]",
+            "in": "query",
+            "name": "jobTitles",
+            "required": false,
+            "schema": {
+              "example": [
+                "Software Engineer",
+                "Backend Engineer"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Job categories filter (multi). [岗位类别筛选(多值)]",
+            "in": "query",
+            "name": "jobCategories",
+            "required": false,
+            "schema": {
+              "example": [
+                "Engineering",
+                "Marketing"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Keyword search on title/company. [关键词搜索(标题/公司)]",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "example": "OpenAI",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Company filters (multi). [公司筛选(多值)]",
+            "in": "query",
+            "name": "companies",
+            "required": false,
+            "schema": {
+              "example": [
+                "Amazon",
+                "Google"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Job status filter. Default: active. [岗位状态筛选，默认active]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "example": "active",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit recommended job ID filter (multi). [指定岗位ID筛选(多值)]",
+            "in": "query",
+            "name": "jobIds",
+            "required": false,
+            "schema": {
+              "example": [
+                "550e8400-e29b-41d4-a716-446655440000"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "H1B support filter. [H1B筛选]",
+            "in": "query",
+            "name": "h1b",
+            "required": false,
+            "schema": {
+              "example": "yes",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD job kind filter. [BD岗位性质筛选：非保岗/保岗]",
+            "in": "query",
+            "name": "bdJobKind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "guaranteed"
+              ],
+              "example": "guaranteed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD job nature filter. [BD岗位性质筛选]",
+            "in": "query",
+            "name": "jobNature",
+            "required": false,
+            "schema": {
+              "enum": [
+                "guaranteed",
+                "bd"
+              ],
+              "example": "guaranteed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD headcount status filter. [BD岗位数量状态筛选]",
+            "in": "query",
+            "name": "headcountStatus",
+            "required": false,
+            "schema": {
+              "enum": [
+                "scarce",
+                "sufficient",
+                "filled"
+              ],
+              "example": "scarce",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD paid status filter. [BD是否带薪筛选]",
+            "in": "query",
+            "name": "withPayType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "paid",
+                "unpaid",
+                "negotiable",
+                "na"
+              ],
+              "example": "paid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD channel fee filter. [BD渠道费筛选]",
+            "in": "query",
+            "name": "hasChannelFee",
+            "required": false,
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "US citizenship requirement filter. [美国公民身份筛选]",
+            "in": "query",
+            "name": "usCitizenship",
+            "required": false,
+            "schema": {
+              "example": "no",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job application type filter (single value). Required. [投递类型筛选(单值)，必填]",
+            "in": "query",
+            "name": "jobApplicationType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "direct",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "example": "direct",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit BD page semantics. Only applies when jobApplicationType=bd. [显式 BD 页面语义，仅在 jobApplicationType=bd 时生效]",
+            "in": "query",
+            "name": "bdViewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "counselor",
+                "bd_owner"
+              ],
+              "example": "counselor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Creator user ID filter. Only intended for BD jobs counselor view. [发布者用户ID筛选，仅用于BD岗位顾问视角]",
+            "in": "query",
+            "name": "createdBy",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date (ISO 8601). [开始日期(ISO 8601)]",
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "schema": {
+              "example": "2025-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date (ISO 8601). [结束日期(ISO 8601)]",
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "schema": {
+              "example": "2025-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Minimum matched job title score. [最低匹配职位标题分数]",
+            "in": "query",
+            "name": "score",
+            "required": false,
+            "schema": {
+              "example": 80,
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Student ID to exclude already applied jobs. [学生ID，用于排除已投递的岗位]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": "student-uuid-123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobQueryResponseDto"
+                }
+              }
+            },
+            "description": "Job query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query jobs",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/query/placement/jobs/total": {
+      "get": {
+        "description": "Queries the exact total count for recommended jobs with the same filters as the list endpoint. [使用与列表接口相同的筛选条件查询推荐岗位精确总数]",
+        "operationId": "PlacementQueryController_queryJobsTotal",
+        "parameters": [
+          {
+            "description": "Page number (1-based). Default: 1. [页码(从1开始)，默认1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size. Default: 20. [每页条数，默认20]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Whether to include total count in the response. Default: true. [是否在响应中包含总数，默认true]",
+            "in": "query",
+            "name": "includeTotal",
+            "required": false,
+            "schema": {
+              "default": true,
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Sort field. Default: createdAt. [排序字段，默认createdAt]",
+            "in": "query",
+            "name": "sortField",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction. Default: desc. [排序方向，默认desc]",
+            "in": "query",
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Location filter (single value). [地点筛选(单值)]",
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "example": "San Jose, CA",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Country code filter (single value). [国家代码筛选(单值)]",
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "example": "US",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job type filter (single value). [职位类型筛选(单值)]",
+            "in": "query",
+            "name": "jobType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "full-time",
+                "internship",
+                "part-time"
+              ],
+              "example": "full-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Work mode filter. [工作模式筛选]",
+            "in": "query",
+            "name": "workMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "onsite",
+                "remote",
+                "hybrid",
+                "both",
+                "na"
+              ],
+              "example": "remote",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job level filter. [岗位级别筛选]",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "enum": [
+                "entry_level",
+                "mid_level",
+                "senior_level"
+              ],
+              "example": "entry_level",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact minimum educational requirement filter. [最低学历要求精确筛选]",
+            "in": "query",
+            "name": "minimumEducationalRequirement",
+            "required": false,
+            "schema": {
+              "enum": [
+                "high_school",
+                "bachelor",
+                "graduate",
+                "not_specified"
+              ],
+              "example": "bachelor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job titles filter (multi). [职位标题筛选(多值)]",
+            "in": "query",
+            "name": "jobTitles",
+            "required": false,
+            "schema": {
+              "example": [
+                "Software Engineer",
+                "Backend Engineer"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Job categories filter (multi). [岗位类别筛选(多值)]",
+            "in": "query",
+            "name": "jobCategories",
+            "required": false,
+            "schema": {
+              "example": [
+                "Engineering",
+                "Marketing"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Keyword search on title/company. [关键词搜索(标题/公司)]",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "example": "OpenAI",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Company filters (multi). [公司筛选(多值)]",
+            "in": "query",
+            "name": "companies",
+            "required": false,
+            "schema": {
+              "example": [
+                "Amazon",
+                "Google"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Job status filter. Default: active. [岗位状态筛选，默认active]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "active",
+              "example": "active",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit recommended job ID filter (multi). [指定岗位ID筛选(多值)]",
+            "in": "query",
+            "name": "jobIds",
+            "required": false,
+            "schema": {
+              "example": [
+                "550e8400-e29b-41d4-a716-446655440000"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "H1B support filter. [H1B筛选]",
+            "in": "query",
+            "name": "h1b",
+            "required": false,
+            "schema": {
+              "example": "yes",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD job kind filter. [BD岗位性质筛选：非保岗/保岗]",
+            "in": "query",
+            "name": "bdJobKind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "guaranteed"
+              ],
+              "example": "guaranteed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD job nature filter. [BD岗位性质筛选]",
+            "in": "query",
+            "name": "jobNature",
+            "required": false,
+            "schema": {
+              "enum": [
+                "guaranteed",
+                "bd"
+              ],
+              "example": "guaranteed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD headcount status filter. [BD岗位数量状态筛选]",
+            "in": "query",
+            "name": "headcountStatus",
+            "required": false,
+            "schema": {
+              "enum": [
+                "scarce",
+                "sufficient",
+                "filled"
+              ],
+              "example": "scarce",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD paid status filter. [BD是否带薪筛选]",
+            "in": "query",
+            "name": "withPayType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "paid",
+                "unpaid",
+                "negotiable",
+                "na"
+              ],
+              "example": "paid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD channel fee filter. [BD渠道费筛选]",
+            "in": "query",
+            "name": "hasChannelFee",
+            "required": false,
+            "schema": {
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "US citizenship requirement filter. [美国公民身份筛选]",
+            "in": "query",
+            "name": "usCitizenship",
+            "required": false,
+            "schema": {
+              "example": "no",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job application type filter (single value). Required. [投递类型筛选(单值)，必填]",
+            "in": "query",
+            "name": "jobApplicationType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "direct",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "example": "direct",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit BD page semantics. Only applies when jobApplicationType=bd. [显式 BD 页面语义，仅在 jobApplicationType=bd 时生效]",
+            "in": "query",
+            "name": "bdViewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "counselor",
+                "bd_owner"
+              ],
+              "example": "counselor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Creator user ID filter. Only intended for BD jobs counselor view. [发布者用户ID筛选，仅用于BD岗位顾问视角]",
+            "in": "query",
+            "name": "createdBy",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date (ISO 8601). [开始日期(ISO 8601)]",
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "schema": {
+              "example": "2025-11-01",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date (ISO 8601). [结束日期(ISO 8601)]",
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "schema": {
+              "example": "2025-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Minimum matched job title score. [最低匹配职位标题分数]",
+            "in": "query",
+            "name": "score",
+            "required": false,
+            "schema": {
+              "example": 80,
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Student ID to exclude already applied jobs. [学生ID，用于排除已投递的岗位]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": "student-uuid-123",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobQueryTotalResponseDto"
+                }
+              }
+            },
+            "description": "Job total query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query job total",
+        "tags": [
+          "Placement"
+        ]
+      }
+    }
+  }
+}
