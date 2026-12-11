@@ -44,7 +44,8 @@ type route struct {
 
 // resumeRoute excludes routes that sibling commands own in the shared bundle.
 func resumeRoute(path string) bool {
-	return !strings.HasPrefix(path, "/api/services/recomm-letter") && path != "/api/files/upload"
+	return !strings.HasPrefix(path, "/api/services/recomm-letter") && !strings.HasPrefix(path, "/api/services/file-") &&
+		path != "/api/files/upload"
 }
 
 // pinnedRoutes reads the routes from the embedded contract snapshot.

@@ -33,5 +33,9 @@
   { "method": "post", "path": "/api/services/recomm-letters/{letterId}/cancel-bill" },
   { "method": "delete", "path": "/api/services/recomm-letters/{letterId}" },
   { "method": "get", "path": "/api/services/recomm-letter-types" },
-  { "method": "get", "path": "/api/services/recomm-letter-types/{studentId}/available" }
+  { "method": "get", "path": "/api/services/recomm-letter-types/{studentId}/available" },
+  { "method": "get", "path": "/api/services/file-management" },
+  { "method": "post", "path": "/api/services/file-management/upload" },
+  { "method": "delete", "path": "/api/services/file-management/{id}" },
+  { "method": "get", "path": "/api/services/file-types" }
 ]
