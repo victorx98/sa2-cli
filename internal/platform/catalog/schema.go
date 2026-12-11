@@ -13,6 +13,22 @@ func RequestBody(method, path string) (json.RawMessage, error) {
 	return requestBody(contracts.OpenAPI, method, path)
 }
 
+func StudentContractRequestBody(method, path string) (json.RawMessage, error) {
+	return requestBody(contracts.StudentContractsOpenAPI, method, path)
+}
+
+func StudentContractSchema(name string) (json.RawMessage, error) {
+	var document struct {
+		Components struct {
+			Schemas map[string]json.RawMessage
+		}
+	}
+	if err := json.Unmarshal(contracts.StudentContractsOpenAPI, &document); err != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	return resolveComponent(document.Components.Schemas[name], "schemas", document.Components.Schemas)
+}
+
 func requestBody(raw []byte, method, path string) (json.RawMessage, error) {
 	var document struct {
 		Paths      map[string]json.RawMessage

@@ -1,6 +1,6 @@
 # SA2 API 契约
 
-`operations.json` 声明 CLI 消费的操作。班课契约位于 `classes/`，使用独立的上游固定版本。`source.json` 记录来源仓库、完整提交 SHA、文档路径和 Git blob SHA。`openapi.cli.json` 是从该来源提取的操作及递归引用组件。
+`operations.json` 声明 CLI 消费的操作。班课和合同、权益、产品的操作分别位于 `classes/` 和 `student-contracts/`，各自固定上游版本。`source.json` 记录来源仓库、完整提交 SHA、文档路径和 Git blob SHA。`openapi.cli.json` 是从该来源提取的操作及递归引用组件。
 
 `internal/platform/catalog` 从内嵌快照读取请求结构。`sa2 reports monthly milestone schema` 据此输出当前版本的里程碑更新契约，离线即可使用。
 
@@ -10,7 +10,7 @@
 go run ./tools/contract -check
 ```
 
-默认检查两个快照。针对班课检查某个部署时使用 `go run ./tools/contract -bundle classes -runtime ORIGIN`。
+默认检查全部快照。使用 `-bundle classes` 或 `-bundle student-contracts` 单独检查对应快照或部署。
 
 同步时先更新 `source.json` 的提交和 blob，然后导出该提交中的契约。以下命令使用仓库内的 API checkout 和临时文件。
 
@@ -28,3 +28,5 @@ PR 检查子集形态并运行测试。主分支 CI 默认校验仓库内的快�
 要额外核对固定 API 提交的 Git blob 和契约子集，可在 `sa2-cli` 的 GitHub Actions 仓库 Secret 中配置 `SA2_API_READ_TOKEN`。凭据只需对私有 `victorx98/sa2-api` 有 `Contents: Read` 权限。配置后，读取上游或核对契约失败会使 CI 失败。
 
 生成班课快照时从 `contracts/classes/source.json` 读取提交和文档路径，然后使用 `go run ./tools/contract -bundle classes -source <上游文件>`。加 `-check` 可同时核对上游 Git blob 和生成结果。
+
+合同、权益和产品快照使用 `contracts/student-contracts/source.json` 和 `-bundle student-contracts`。命令 `sa2 contracts schema` 离线读取该快照中的合同更新请求。

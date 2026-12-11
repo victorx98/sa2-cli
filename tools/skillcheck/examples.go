@@ -149,7 +149,8 @@ func (g guideExamples) sample(option, word string) string {
 		return "243099926@qq.com"
 	case "ORIGIN":
 		return "https://fixture.invalid"
-	case "ID", "S", "M", "STUDENT_ID", "REPORT_ID", "INTERVIEW_ID", "LINK_ID", "JOB_ID":
+	case "ID", "S", "M", "STUDENT_ID", "REPORT_ID", "INTERVIEW_ID", "LINK_ID", "JOB_ID",
+		"$STUDENT_ID", "$CONTRACT_ID", "$PRODUCT_ID", "$SOP_TEMPLATE_ID", "$USER_ID":
 		return id
 	case "UPDATED_AT":
 		return "2026-06-01T09:00:00.000Z"

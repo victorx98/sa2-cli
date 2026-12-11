@@ -1,0 +1,3025 @@
+{
+  "components": {
+    "schemas": {
+      "AdminProductItemDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "nullable": true,
+            "type": "number"
+          },
+          "sopPending": {
+            "description": "CRM sent a name with no SOP mapping; the fallback SOP was used",
+            "type": "boolean"
+          },
+          "sopTemplate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminProductSopTemplateDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DELETED"
+            ],
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status",
+          "currency",
+          "sopPending",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "AdminProductListResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminProductItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "pendingCount": {
+            "description": "Products whose SOP still needs confirming, regardless of filters",
+            "type": "number"
+          },
+          "statusCounts": {
+            "description": "Products per status, regardless of filters",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductStatusCountDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "pendingCount",
+          "statusCounts",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "AdminProductSopTemplateDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "AdminProductStatusCountDto": {
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DELETED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "type": "object"
+      },
+      "AdminSopTemplateDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "contractCount": {
+            "type": "number"
+          },
+          "defaultMonthlyReportRequired": {
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "isFallback": {
+            "description": "SOP given to products with no mapping; cannot be deactivated",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "defaultMonthlyReportRequired",
+          "isActive",
+          "isFallback",
+          "productCount",
+          "contractCount",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ClosingSurveyDecisionDto": {
+        "properties": {
+          "send": {
+            "description": "Email the student the closing survey once the delay is over",
+            "type": "boolean"
+          },
+          "skipNote": {
+            "description": "Required when the reason is other",
+            "maxLength": 200,
+            "nullable": true,
+            "type": "string"
+          },
+          "skipReason": {
+            "description": "Required when not sending",
+            "enum": [
+              "unreachable",
+              "dispute",
+              "declined",
+              "other"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "send"
+        ],
+        "type": "object"
+      },
+      "CreateSopTemplateDto": {
+        "properties": {
+          "code": {
+            "description": "Lowercase letters, digits, _",
+            "example": "career_navigator",
+            "type": "string"
+          },
+          "defaultMonthlyReportRequired": {
+            "default": false,
+            "type": "boolean"
+          },
+          "name": {
+            "example": "职业领航者",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ProductDetailResponseDto": {
+        "properties": {
+          "code": {
+            "description": "Product code (unique). [产品编码(唯一)]",
+            "type": "string"
+          },
+          "coverImage": {
+            "description": "Cover image URL. [封面图URL]",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Created by user ID (UUID). [创建人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency. [币种]",
+            "enum": [
+              "USD",
+              "CNY",
+              "EUR",
+              "GBP",
+              "JPY"
+            ],
+            "example": "USD",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description. [描述]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Product ID (UUID). [产品ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "items": {
+            "description": "Enriched entitlement items with service type code/name. [带服务类型编码/名称的权益项]",
+            "items": {
+              "$ref": "#/components/schemas/ProductItemResponseDto"
+            },
+            "type": "array"
+          },
+          "marketingLabels": {
+            "description": "Marketing labels. [营销标签]",
+            "items": {
+              "enum": [
+                "hot",
+                "new",
+                "recommended"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductMetadataResponseDto"
+              }
+            ],
+            "description": "Metadata for display. [展示用元数据]"
+          },
+          "name": {
+            "description": "Product name. [产品名称]",
+            "type": "string"
+          },
+          "price": {
+            "description": "Price stored as decimal string (precision preserved). [价格(字符串，保留精度)]",
+            "example": "1999.00",
+            "type": "string"
+          },
+          "publishedAt": {
+            "description": "Published time (ISO 8601). [发布时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "sopTemplateId": {
+            "description": "SOP template ID used for new contract service settings. [新合同服务设置使用的SOP模板ID]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Product status. [产品状态]",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "INACTIVE",
+              "DELETED"
+            ],
+            "example": "DRAFT",
+            "type": "string"
+          },
+          "targetUserPersonas": {
+            "description": "Target user personas. [目标用户画像]",
+            "items": {
+              "enum": [
+                "undergraduate",
+                "graduate",
+                "working"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "unpublishedAt": {
+            "description": "Unpublished time (ISO 8601). [下架时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated time (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "price",
+          "currency",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "createdBy"
+        ],
+        "type": "object"
+      },
+      "ProductFaqResponseDto": {
+        "properties": {
+          "answer": {
+            "description": "FAQ answer. [常见问题-答案]",
+            "example": "You will receive 4 sessions and 1 resume review.",
+            "type": "string"
+          },
+          "question": {
+            "description": "FAQ question. [常见问题-问题]",
+            "example": "What is included in this package?",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ],
+        "type": "object"
+      },
+      "ProductItemResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Product item ID (UUID). [产品项ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "productId": {
+            "description": "Product ID (UUID). [产品ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity included. Supports fractional quantities like 0.5, 1.25. [包含次数，支持小数如0.5, 1.25]",
+            "example": 4,
+            "type": "number"
+          },
+          "serviceTypeCode": {
+            "description": "Service type code. Used for contract snapshots and entitlement aggregation. [服务类型编码，用于合同快照与权益汇总]",
+            "example": "resume_review",
+            "type": "string"
+          },
+          "serviceTypeId": {
+            "description": "Service type ID (UUID). [服务类型ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "serviceTypeName": {
+            "description": "Service type name for display. [服务类型名称(展示用)]",
+            "example": "Resume Review",
+            "type": "string"
+          },
+          "sortOrder": {
+            "description": "Sort order. [展示排序]",
+            "example": 0,
+            "type": "number"
+          },
+          "updatedAt": {
+            "description": "Updated time (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "serviceTypeId",
+          "serviceTypeCode",
+          "serviceTypeName",
+          "quantity",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "ProductListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Product list data [产品列表数据]",
+            "items": {
+              "items": {
+                "type": "productListItemResponseDto"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number [当前页码]",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Number of items per page [每页条数]",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of records [总记录数]",
+            "example": 150,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages [总页数]",
+            "example": 8,
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "ProductMetadataResponseDto": {
+        "properties": {
+          "deliverables": {
+            "description": "Deliverables. [交付物]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "duration": {
+            "description": "Marketing duration text. [展示用时长文本]",
+            "example": "4 weeks",
+            "type": "string"
+          },
+          "faqs": {
+            "description": "Frequently asked questions. [常见问题列表]",
+            "items": {
+              "$ref": "#/components/schemas/ProductFaqResponseDto"
+            },
+            "type": "array"
+          },
+          "features": {
+            "description": "Key product features. [产品亮点]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "prerequisites": {
+            "description": "Prerequisites. [前置条件/准备事项]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "ReplaceContractTeamRoleDto": {
+        "properties": {
+          "expectedUserIds": {
+            "description": "Proxy teachers present when the editor opened. A stale list returns 409.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "userIds": {
+            "description": "Everyone on this role for the contract; [] empties it",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "userIds"
+        ],
+        "type": "object"
+      },
+      "ServiceBalanceResponseDto": {
+        "properties": {
+          "availableQuantity": {
+            "description": "Available quantity",
+            "type": "number"
+          },
+          "consumedQuantity": {
+            "description": "Consumed quantity",
+            "type": "number"
+          },
+          "heldQuantity": {
+            "description": "Held quantity",
+            "type": "number"
+          },
+          "serviceType": {
+            "description": "Service type",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "totalQuantity": {
+            "description": "Total quantity",
+            "type": "number"
+          }
+        },
+        "required": [
+          "studentId",
+          "serviceType",
+          "totalQuantity",
+          "consumedQuantity",
+          "heldQuantity",
+          "availableQuantity"
+        ],
+        "type": "object"
+      },
+      "ServiceBookingDetailsResponseDto": {
+        "properties": {
+          "bookingId": {
+            "description": "Booking ID. [预约ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "bookingSource": {
+            "description": "Booking source table name. [预约来源表名]",
+            "example": "sessions",
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor ID. [导师ID]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorNameCn": {
+            "description": "Mentor name (CN). [导师中文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorNameEn": {
+            "description": "Mentor name (EN). [导师英文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date (ISO 8601). [开始日期(ISO 8601)]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Booking status. [预约状态]",
+            "example": "completed",
+            "type": "string"
+          },
+          "title": {
+            "description": "Booking title. [预约标题]",
+            "example": "Career Planning Discussion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bookingId",
+          "bookingSource",
+          "title",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ServiceLedgerListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Service ledger records. [服务流水记录]",
+            "items": {
+              "$ref": "#/components/schemas/ServiceLedgerRecordResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number. [当前页码]",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Number of items per page. [每页条数]",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of records. [总记录数]",
+            "example": 150,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages. [总页数]",
+            "example": 8,
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "ServiceLedgerRecordResponseDto": {
+        "properties": {
+          "balanceAfter": {
+            "description": "Balance after this operation. [操作后余额]",
+            "example": 9,
+            "type": "number"
+          },
+          "bookingDetails": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ServiceBookingDetailsResponseDto"
+              }
+            ],
+            "description": "Booking details (if includeBookingDetails=true). [业务详情(如果includeBookingDetails=true)]",
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "description": "Created at (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Created by user ID. [创建人ID]",
+            "type": "string"
+          },
+          "ledgerId": {
+            "description": "Ledger ID (UUID). [流水ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity (negative for consumption, positive for refund/adjustment). [数量(负数表示消费，正数表示退款/调整)]",
+            "example": -1,
+            "type": "number"
+          },
+          "serviceType": {
+            "description": "Service type code. [服务类型编码]",
+            "example": "Internal",
+            "type": "string"
+          },
+          "serviceTypeName": {
+            "description": "Service type name. [服务类型名称]",
+            "example": "Internal Mentoring",
+            "type": "string"
+          },
+          "source": {
+            "description": "Ledger source. [流水来源]",
+            "example": "booking_completed",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "studentNameCn": {
+            "description": "Student name (CN). [学生中文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "studentNameEn": {
+            "description": "Student name (EN). [学生英文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "description": "Ledger type. [流水类型]",
+            "enum": [
+              "consumption",
+              "refund",
+              "adjustment",
+              "initial"
+            ],
+            "example": "consumption",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ledgerId",
+          "studentId",
+          "serviceType",
+          "serviceTypeName",
+          "quantity",
+          "type",
+          "source",
+          "balanceAfter",
+          "createdAt",
+          "createdBy"
+        ],
+        "type": "object"
+      },
+      "SetConfirmedProductSopTemplateDto": {
+        "properties": {
+          "expectedProductIds": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "expectedProductName": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "sopTemplateId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sopTemplateId",
+          "expectedProductName",
+          "expectedProductIds"
+        ],
+        "type": "object"
+      },
+      "SetContractEntitlementTotalDto": {
+        "properties": {
+          "totalQuantity": {
+            "description": "New total; it cannot be below what is already used plus booked",
+            "example": 10,
+            "maximum": 99999999.99,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalQuantity"
+        ],
+        "type": "object"
+      },
+      "SetProductSopTemplateResponseDto": {
+        "properties": {
+          "productName": {
+            "type": "string"
+          },
+          "updatedCount": {
+            "description": "Products with this name that moved to the SOP",
+            "type": "number"
+          }
+        },
+        "required": [
+          "productName",
+          "updatedCount"
+        ],
+        "type": "object"
+      },
+      "SetSopTemplateStatusDto": {
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "SopTemplateIdResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "SopTemplateStatusResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "StudentBasicInfoResponseDto": {
+        "properties": {
+          "birthDay": {
+            "nullable": true,
+            "type": "number"
+          },
+          "birthMonth": {
+            "nullable": true,
+            "type": "number"
+          },
+          "birthYear": {
+            "nullable": true,
+            "type": "number"
+          },
+          "currentGrade": {
+            "description": "当前年级",
+            "enum": [
+              "高中",
+              "大一",
+              "大二",
+              "大三",
+              "大四",
+              "大五",
+              "研一",
+              "研二",
+              "PhD",
+              "已毕业"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "linkedin": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mbtiType": {
+            "enum": [
+              "INTJ",
+              "INTP",
+              "ENTJ",
+              "ENTP",
+              "INFJ",
+              "INFP",
+              "ENFJ",
+              "ENFP",
+              "ISTJ",
+              "ISFJ",
+              "ESTJ",
+              "ESFJ",
+              "ISFP",
+              "ISTP",
+              "ESTP",
+              "ESFP"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recordedCourseAccount": {
+            "description": "学生录播课平台注册账号",
+            "nullable": true,
+            "type": "string"
+          },
+          "thirdPersonIntro": {
+            "description": "第三人称介绍简述",
+            "nullable": true,
+            "type": "string"
+          },
+          "timeZone": {
+            "description": "时区",
+            "enum": [
+              "US_PACIFIC",
+              "US_CENTRAL",
+              "US_EASTERN",
+              "CHINA",
+              "US_MOUNTAIN"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "wechat": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "wechat",
+          "linkedin",
+          "recordedCourseAccount",
+          "birthYear",
+          "birthMonth",
+          "birthDay",
+          "mbtiType",
+          "timeZone",
+          "currentGrade",
+          "thirdPersonIntro"
+        ],
+        "type": "object"
+      },
+      "StudentContractEntitlementResponseDto": {
+        "properties": {
+          "name": {
+            "example": "外部导师课",
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "service_types.code",
+            "example": "External",
+            "type": "string"
+          },
+          "totalQuantity": {
+            "description": "What the contract grants, not what is left",
+            "example": 8,
+            "type": "number"
+          }
+        },
+        "required": [
+          "serviceType",
+          "name",
+          "totalQuantity"
+        ],
+        "type": "object"
+      },
+      "StudentContractServiceRecordResponseDto": {
+        "properties": {
+          "actualEndDate": {
+            "description": "结案日期",
+            "example": "2026-09-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "backgroundInfo": {
+            "description": "背景信息",
+            "nullable": true,
+            "type": "string"
+          },
+          "bdRemark": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contractEndDate": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "contractId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "contractNumber": {
+            "type": "string"
+          },
+          "contractTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "counselingPlanUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "example": "USD",
+            "nullable": true,
+            "type": "string"
+          },
+          "customerImportance": {
+            "description": "客户重要程度",
+            "nullable": true,
+            "type": "string"
+          },
+          "deputyCounselorRemark": {
+            "nullable": true,
+            "type": "string"
+          },
+          "directApplicationExcelUrl": {
+            "description": "海投记录表 (Feishu sheet)",
+            "nullable": true,
+            "type": "string"
+          },
+          "directApplicationSync": {
+            "$ref": "#/components/schemas/StudentDirectApplicationSyncResponseDto"
+          },
+          "entitlements": {
+            "items": {
+              "$ref": "#/components/schemas/StudentContractEntitlementResponseDto"
+            },
+            "type": "array"
+          },
+          "fulltimeStartDate": {
+            "description": "需全职开始时间",
+            "example": "2027-07-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "grades": {
+            "description": "Grades of this contract",
+            "enum": [
+              "A1明星选手(能力强+态度强)",
+              "A2潜力型(能力强+态度一般)",
+              "B1黑马型(能力一般+态度强)",
+              "B2标准型(能力一般+态度一般)",
+              "B3困难型(能力一般+态度差)",
+              "C1勤奋逆袭型(能力弱+态度强)",
+              "C2需提升型(能力弱+态度一般)",
+              "C3暂不匹配(能力弱+态度弱)",
+              "D高风险(能力强+态度差)",
+              "A3高维护型(能力较强，但需要较高的管理成本和沟通成本)"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "graduateDate": {
+            "description": "毕业时间",
+            "example": "2027-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "internStartDate": {
+            "description": "需实习开始时间",
+            "example": "2026-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobSearchPlanningMeetingUrl": {
+            "description": "求职时间规划会议 link",
+            "nullable": true,
+            "type": "string"
+          },
+          "mainCounselorRemark": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mockInterviewUrl": {
+            "description": "简历Mock interview链接",
+            "nullable": true,
+            "type": "string"
+          },
+          "monthlyReportRequired": {
+            "type": "boolean"
+          },
+          "networkingRecordTableUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "optStartDate": {
+            "description": "OPT开始时间",
+            "example": "2027-06-15",
+            "nullable": true,
+            "type": "string"
+          },
+          "productName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "renewalLikelihood": {
+            "description": "续费可能性",
+            "enum": [
+              "H-重点关注",
+              "M-普通关注",
+              "L-无需关注"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "selfIntroVideoUrl": {
+            "description": "学生自我介绍视频",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceStage": {
+            "nullable": true,
+            "type": "string"
+          },
+          "signingAgreement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentContractSigningAgreementResponseDto"
+              }
+            ],
+            "description": "What sales agreed at signing (CRM, via Feishu Project); read-only"
+          },
+          "signingDate": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "signingGrade": {
+            "description": "签约年级 from CRM; read-only",
+            "nullable": true,
+            "type": "string"
+          },
+          "sopTemplate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentSopTemplateRefResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "studentStatus": {
+            "description": "New Student Status",
+            "nullable": true,
+            "type": "string"
+          },
+          "team": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentContractTeamResponseDto"
+              }
+            ],
+            "description": "Service team of this contract"
+          },
+          "totalAmount": {
+            "example": "12000.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "warningReason": {
+            "description": "预警原因",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractId",
+          "contractNumber",
+          "contractTitle",
+          "productName",
+          "signingDate",
+          "signingGrade",
+          "signingAgreement",
+          "contractEndDate",
+          "internStartDate",
+          "fulltimeStartDate",
+          "studentStatus",
+          "serviceStage",
+          "customerImportance",
+          "backgroundInfo",
+          "graduateDate",
+          "actualEndDate",
+          "grades",
+          "renewalLikelihood",
+          "optStartDate",
+          "warningReason",
+          "totalAmount",
+          "currency",
+          "team",
+          "mainCounselorRemark",
+          "deputyCounselorRemark",
+          "bdRemark",
+          "counselingPlanUrl",
+          "jobSearchPlanningMeetingUrl",
+          "mockInterviewUrl",
+          "selfIntroVideoUrl",
+          "sopTemplate",
+          "monthlyReportRequired",
+          "directApplicationExcelUrl",
+          "networkingRecordTableUrl",
+          "directApplicationSync",
+          "entitlements",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "StudentContractSigningAgreementResponseDto": {
+        "properties": {
+          "bonusClasses": {
+            "description": "附赠班课",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "internalSigningAssist": {
+            "description": "内部助签",
+            "nullable": true,
+            "type": "string"
+          },
+          "logoService": {
+            "description": "允许logo服务",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorSigningPromotion": {
+            "description": "导师促签",
+            "nullable": true,
+            "type": "string"
+          },
+          "repurchaseLikelihood": {
+            "description": "复购可能性 (sales, at signing)",
+            "nullable": true,
+            "type": "string"
+          },
+          "signingCommitments": {
+            "description": "签约时承诺项",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "repurchaseLikelihood",
+          "logoService",
+          "mentorSigningPromotion",
+          "internalSigningAssist",
+          "signingCommitments",
+          "bonusClasses"
+        ],
+        "type": "object"
+      },
+      "StudentContractTeamResponseDto": {
+        "properties": {
+          "bd": {
+            "items": {
+              "$ref": "#/components/schemas/StudentServiceUserResponseDto"
+            },
+            "type": "array"
+          },
+          "counselor": {
+            "description": "主顾问",
+            "items": {
+              "$ref": "#/components/schemas/StudentServiceUserResponseDto"
+            },
+            "type": "array"
+          },
+          "counselorAssistant": {
+            "description": "副顾问",
+            "items": {
+              "$ref": "#/components/schemas/StudentServiceUserResponseDto"
+            },
+            "type": "array"
+          },
+          "daitou": {
+            "description": "代投老师",
+            "items": {
+              "$ref": "#/components/schemas/StudentServiceUserResponseDto"
+            },
+            "type": "array"
+          },
+          "salesRep": {
+            "description": "职规师",
+            "items": {
+              "$ref": "#/components/schemas/StudentServiceUserResponseDto"
+            },
+            "type": "array"
+          },
+          "supportCounselor": {
+            "description": "支持顾问",
+            "items": {
+              "$ref": "#/components/schemas/StudentServiceUserResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "counselor",
+          "counselorAssistant",
+          "salesRep",
+          "bd",
+          "daitou",
+          "supportCounselor"
+        ],
+        "type": "object"
+      },
+      "StudentContractsWithStatsResponseDto": {
+        "properties": {
+          "data": {
+            "description": "All contracts for the student [该学生的全部合同]",
+            "items": {
+              "items": {
+                "type": "studentContractWithDatesItemDto"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "earliestSigningDate": {
+            "description": "Earliest contract signing date (最早合同签约日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latestContractEndDate": {
+            "description": "Latest contract end date (最晚合同结束日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StudentDirectApplicationSyncResponseDto": {
+        "properties": {
+          "lastSyncedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "syncedCount": {
+            "description": "Applications imported from this contract's sheet",
+            "type": "number"
+          }
+        },
+        "required": [
+          "syncedCount",
+          "lastSyncedAt"
+        ],
+        "type": "object"
+      },
+      "StudentIdentityDocumentResponseDto": {
+        "properties": {
+          "passportExpiryDate": {
+            "example": "2030-01-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "passportNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "visaExpiryDate": {
+            "example": "2027-06-30",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "passportNumber",
+          "passportExpiryDate",
+          "visaExpiryDate",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "StudentJobPreferencesResponseDto": {
+        "properties": {
+          "companyNatures": {
+            "description": "企业性质",
+            "items": {
+              "enum": [
+                "央企",
+                "国企",
+                "外企",
+                "上市",
+                "大型",
+                "中型",
+                "小型",
+                "微型",
+                "机关单位"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "companySizeRequirement": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hasProxyRecord": {
+            "description": "Whether the student has a proxy service row (needed for notes)",
+            "type": "boolean"
+          },
+          "jobSearchGoal": {
+            "description": "求职目标",
+            "nullable": true,
+            "type": "string"
+          },
+          "locationPreferences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "placementType": {
+            "enum": [
+              "internship",
+              "full_time",
+              "both"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "proxyNotes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recruitTypes": {
+            "description": "校招/社招",
+            "items": {
+              "enum": [
+                "campus",
+                "social"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "salaryRequirement": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "placementType",
+          "salaryRequirement",
+          "companySizeRequirement",
+          "locationPreferences",
+          "jobSearchGoal",
+          "recruitTypes",
+          "companyNatures",
+          "proxyNotes",
+          "hasProxyRecord"
+        ],
+        "type": "object"
+      },
+      "StudentOfferAttachmentResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "Key for the file download API",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "s3Key"
+        ],
+        "type": "object"
+      },
+      "StudentOfferResponseDto": {
+        "properties": {
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/StudentOfferAttachmentResponseDto"
+            },
+            "type": "array"
+          },
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "companyUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contractId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "deliveryChannel": {
+            "nullable": true,
+            "type": "string"
+          },
+          "endDate": {
+            "example": "2026-08-31",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isPaid": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "isSponsored": {
+            "nullable": true,
+            "type": "boolean"
+          },
+          "jobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "location": {
+            "nullable": true,
+            "type": "string"
+          },
+          "offerSentDate": {
+            "example": "2026-05-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "offerType": {
+            "enum": [
+              "internship",
+              "fulltime"
+            ],
+            "type": "string"
+          },
+          "salary": {
+            "example": "25.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "salaryCurrency": {
+            "example": "USD",
+            "nullable": true,
+            "type": "string"
+          },
+          "sequence": {
+            "type": "number"
+          },
+          "startDate": {
+            "example": "2026-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "contractId",
+          "offerType",
+          "sequence",
+          "companyName",
+          "jobTitle",
+          "companyUrl",
+          "location",
+          "offerSentDate",
+          "startDate",
+          "endDate",
+          "isPaid",
+          "salary",
+          "salaryCurrency",
+          "deliveryChannel",
+          "isSponsored",
+          "attachments",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "StudentServiceRecordsResponseDto": {
+        "properties": {
+          "basicInfo": {
+            "$ref": "#/components/schemas/StudentBasicInfoResponseDto"
+          },
+          "contracts": {
+            "items": {
+              "$ref": "#/components/schemas/StudentContractServiceRecordResponseDto"
+            },
+            "type": "array"
+          },
+          "identityDocument": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentIdentityDocumentResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "jobPreferences": {
+            "$ref": "#/components/schemas/StudentJobPreferencesResponseDto"
+          },
+          "offers": {
+            "items": {
+              "$ref": "#/components/schemas/StudentOfferResponseDto"
+            },
+            "type": "array"
+          },
+          "sopTemplateOptions": {
+            "items": {
+              "$ref": "#/components/schemas/StudentSopTemplateOptionResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "basicInfo",
+          "jobPreferences",
+          "sopTemplateOptions",
+          "contracts",
+          "offers",
+          "identityDocument"
+        ],
+        "type": "object"
+      },
+      "StudentServiceUserResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameZh",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "StudentSopTemplateOptionResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive"
+        ],
+        "type": "object"
+      },
+      "StudentSopTemplateRefResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "UpdateSopTemplateDto": {
+        "properties": {
+          "defaultMonthlyReportRequired": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStudentContractServiceRecordDto": {
+        "properties": {
+          "actualEndDate": {
+            "description": "结案日期; null clears it",
+            "example": "2026-09-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "backgroundInfo": {
+            "description": "背景信息",
+            "nullable": true,
+            "type": "string"
+          },
+          "bdRemark": {
+            "description": "BD备注; null or blank clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "bonusClasses": {
+            "description": "附赠班课; values outside the CRM options are kept as they are, [] clears it",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "closingSurvey": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClosingSurveyDecisionDto"
+              }
+            ],
+            "description": "Whether the student gets the closing survey; required (else 409 CLOSING_SURVEY_DECISION_REQUIRED) when ending a contract while surveys are on and it has none"
+          },
+          "contractEndDate": {
+            "description": "合同到期日期 (signed term end); null clears it",
+            "example": "2027-11-08",
+            "nullable": true,
+            "type": "string"
+          },
+          "counselingPlanUrl": {
+            "description": "辅导规划方案 link; null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "customerImportance": {
+            "description": "客户重要程度",
+            "nullable": true,
+            "type": "string"
+          },
+          "deputyCounselorRemark": {
+            "description": "副顾问备注; null or blank clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "directApplicationExcelUrl": {
+            "description": "海投记录表: Feishu sheet link with a ?sheet= tab; null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "fulltimeStartDate": {
+            "description": "需全职开始时间",
+            "example": "2027-07-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "grades": {
+            "description": "Grades: this contract's counselors' rating of the student",
+            "enum": [
+              "A1明星选手(能力强+态度强)",
+              "A2潜力型(能力强+态度一般)",
+              "B1黑马型(能力一般+态度强)",
+              "B2标准型(能力一般+态度一般)",
+              "B3困难型(能力一般+态度差)",
+              "C1勤奋逆袭型(能力弱+态度强)",
+              "C2需提升型(能力弱+态度一般)",
+              "C3暂不匹配(能力弱+态度弱)",
+              "D高风险(能力强+态度差)",
+              "A3高维护型(能力较强，但需要较高的管理成本和沟通成本)"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "graduateDate": {
+            "description": "毕业时间",
+            "example": "2027-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "internStartDate": {
+            "description": "需实习开始时间",
+            "example": "2026-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "internalSigningAssist": {
+            "description": "内部助签 (admins only); null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobSearchPlanningMeetingUrl": {
+            "description": "求职时间规划会议 link; null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "logoService": {
+            "description": "允许logo服务; null clears it",
+            "enum": [
+              "允许",
+              "不允许"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "mainCounselorRemark": {
+            "description": "主顾问备注; null or blank clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorSigningPromotion": {
+            "description": "导师促签 (admins only); null clears it",
+            "enum": [
+              "无",
+              "仅内部导师",
+              "仅外部导师",
+              "外部导师+内部导师"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "mockInterviewUrl": {
+            "description": "简历Mock interview链接; null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "monthlyReportRequired": {
+            "description": "Whether this contract needs a monthly report",
+            "type": "boolean"
+          },
+          "networkingRecordTableUrl": {
+            "description": "Networking 记录表 link; null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "optStartDate": {
+            "description": "OPT开始时间",
+            "example": "2027-06-15",
+            "nullable": true,
+            "type": "string"
+          },
+          "renewalLikelihood": {
+            "description": "续费可能性",
+            "enum": [
+              "H-重点关注",
+              "M-普通关注",
+              "L-无需关注"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "repurchaseLikelihood": {
+            "description": "复购可能性; null clears it",
+            "enum": [
+              "有",
+              "无"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "selfIntroVideoUrl": {
+            "description": "学生自我介绍视频 link; null clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceStage": {
+            "description": "Service Stage",
+            "nullable": true,
+            "type": "string"
+          },
+          "signingCommitments": {
+            "description": "签约时承诺项; null or blank clears it",
+            "nullable": true,
+            "type": "string"
+          },
+          "sopTemplateId": {
+            "description": "SOP template; null clears it",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "studentStatus": {
+            "description": "New Student Status of this contract",
+            "enum": [
+              "Active",
+              "At risk",
+              "Completed - ended",
+              "Completed - placed",
+              "Completed - refunded",
+              "In progress",
+              "No refund, Service Continues",
+              "On hold",
+              "Switch-to-China",
+              "Urgent"
+            ],
+            "type": "string"
+          },
+          "warningReason": {
+            "description": "预警原因; null or blank clears it",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/admin/product-management/products": {
+      "get": {
+        "operationId": "ProductManagementController_listProducts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "INACTIVE",
+                "DELETED"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Matches product name or code",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sopTemplateId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only products whose SOP still needs confirming",
+            "in": "query",
+            "name": "sopPending",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductListResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List products with their SOP",
+        "tags": [
+          "Admin / Product Management"
+        ]
+      }
+    },
+    "/api/admin/product-management/products/{id}/sop-template/confirmed": {
+      "patch": {
+        "operationId": "ProductManagementController_setConfirmedProductSopTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetConfirmedProductSopTemplateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetProductSopTemplateResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "The product name or group changed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the SOP after matching the confirmed product group",
+        "tags": [
+          "Admin / Product Management"
+        ]
+      }
+    },
+    "/api/admin/product-management/sop-templates": {
+      "get": {
+        "operationId": "ProductManagementController_listSopTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminSopTemplateDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List SOP templates with usage counts",
+        "tags": [
+          "Admin / Product Management"
+        ]
+      },
+      "post": {
+        "operationId": "ProductManagementController_createSopTemplate",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSopTemplateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopTemplateIdResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "Code already exists"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an SOP template",
+        "tags": [
+          "Admin / Product Management"
+        ]
+      }
+    },
+    "/api/admin/product-management/sop-templates/{id}": {
+      "patch": {
+        "operationId": "ProductManagementController_updateSopTemplate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSopTemplateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopTemplateIdResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename an SOP template or change its default monthly report",
+        "tags": [
+          "Admin / Product Management"
+        ]
+      }
+    },
+    "/api/admin/product-management/sop-templates/{id}/status": {
+      "patch": {
+        "operationId": "ProductManagementController_setSopTemplateStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSopTemplateStatusDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopTemplateStatusResponseDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "Products still use it, or it is the fallback SOP"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate or deactivate an SOP template",
+        "tags": [
+          "Admin / Product Management"
+        ]
+      }
+    },
+    "/api/contracts/service-ledgers": {
+      "get": {
+        "description": "Query service consumption, refund, and adjustment records from service_ledgers table. [从service_ledgers表查询服务消费、退款和调整记录]",
+        "operationId": "ContractsController_queryServiceLedgers",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Service type code. [服务类型编码]",
+            "in": "query",
+            "name": "serviceType",
+            "required": false,
+            "schema": {
+              "example": "Internal",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ledger type. [流水类型]",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "enum": [
+                "consumption",
+                "refund",
+                "adjustment",
+                "initial"
+              ],
+              "example": "consumption",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ledger source. [流水来源]",
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "schema": {
+              "example": "booking_completed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date (ISO 8601). [开始日期(ISO 8601)]",
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "schema": {
+              "example": "2026-01-01T00:00:00Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date (ISO 8601). [结束日期(ISO 8601)]",
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "schema": {
+              "example": "2026-02-01T23:59:59Z",
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (1-based). [页码(从1开始)]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size. [每页条数]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort field. [排序字段]",
+            "in": "query",
+            "name": "sortField",
+            "required": false,
+            "schema": {
+              "default": "created_at",
+              "enum": [
+                "created_at",
+                "service_type",
+                "quantity"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order. [排序方向]",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Include booking details. [是否包含业务详情]",
+            "in": "query",
+            "name": "includeBookingDetails",
+            "required": false,
+            "schema": {
+              "default": true,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLedgerListResponseDto"
+                }
+              }
+            },
+            "description": "Service ledgers retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query service ledgers (查询服务消费流水)",
+        "tags": [
+          "Contracts"
+        ]
+      }
+    },
+    "/api/contracts/students/{studentId}/with-stats": {
+      "get": {
+        "description": "Retrieve all contracts for a student from contracts table, with earliest signing_date and latest contract_end_date. [按学生ID查询全部合同，并返回最早签约日与最晚结束日统计]",
+        "operationId": "ContractsController_getStudentContractsWithStats",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentContractsWithStatsResponseDto"
+                }
+              }
+            },
+            "description": "Student contracts with stats retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid student ID format"
+          },
+          "403": {
+            "description": "Not allowed to view this student's contracts"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all contracts for a student with date stats",
+        "tags": [
+          "Contracts"
+        ]
+      }
+    },
+    "/api/products": {
+      "get": {
+        "description": "Retrieve paginated products list with filtering and sorting. [获取分页产品列表，支持筛选和排序]",
+        "operationId": "ProductsController_getProducts",
+        "parameters": [
+          {
+            "description": "Page number (starts from 1) [页码(从1开始)]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Items per page [每页条数]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Product status filter [产品状态筛选]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "DRAFT",
+                "ACTIVE",
+                "INACTIVE",
+                "DELETED"
+              ],
+              "example": "ACTIVE",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Product type filter [产品类型筛选]",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "example": "mentoring_package",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keyword search (searches in name and title) [关键词搜索]",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "example": "premium course",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Minimum price filter [最低价格筛选]",
+            "in": "query",
+            "name": "minPrice",
+            "required": false,
+            "schema": {
+              "example": 100,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Maximum price filter [最高价格筛选]",
+            "in": "query",
+            "name": "maxPrice",
+            "required": false,
+            "schema": {
+              "example": 1000,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort field [排序字段]",
+            "in": "query",
+            "name": "field",
+            "required": false,
+            "schema": {
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order [排序方向]",
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductListResponseDto"
+                }
+              }
+            },
+            "description": "Products retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get products list with pagination",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/products/{id}": {
+      "get": {
+        "description": "Returns product detail with enriched entitlement items (service type code/name). [返回产品详情，包含补全后的权益项(服务类型编码/名称)]",
+        "operationId": "ProductsController_getProductDetail",
+        "parameters": [
+          {
+            "description": "Product ID (UUID). [产品ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDetailResponseDto"
+                }
+              }
+            },
+            "description": "Product detail returned successfully"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get product detail (with entitlements)",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/api/students/{studentId}/contracts": {
+      "get": {
+        "operationId": "CounselorStudentContractController_getServiceBalance",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Service type (optional)",
+            "in": "query",
+            "name": "serviceType",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Contract ID for exact balance lookup",
+            "in": "query",
+            "name": "contractId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Entitlement category (optional)",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "enum": [
+                "session",
+                "document",
+                "placement"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceBalanceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Service balance retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid student ID format - UUID expected"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get service balance for a student",
+        "tags": [
+          "Counselor Portal"
+        ]
+      }
+    },
+    "/api/students/{studentId}/contracts/{contractId}/entitlements/{serviceType}/balance": {
+      "get": {
+        "operationId": "CounselorStudentContractController_getExactContractBalance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "serviceType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceBalanceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the stored balance of one contract entitlement",
+        "tags": [
+          "Counselor Portal"
+        ]
+      }
+    },
+    "/api/students/{studentId}/service-records": {
+      "get": {
+        "operationId": "StudentServiceRecordsController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentServiceRecordsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Staff-only basic info, per-contract service settings, offers, and passport/visa",
+        "tags": [
+          "Student Service Records"
+        ]
+      }
+    },
+    "/api/students/{studentId}/service-records/contracts/{contractId}": {
+      "patch": {
+        "operationId": "StudentServiceRecordsController_updateContract",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentContractServiceRecordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentServiceRecordsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update remarks, SOP, closed date, links and the monthly report switch of one contract",
+        "tags": [
+          "Student Service Records"
+        ]
+      }
+    },
+    "/api/students/{studentId}/service-records/contracts/{contractId}/entitlements/{serviceType}": {
+      "put": {
+        "description": "Writes the difference as an adjustment ledger row. A missing row of the fixed card types is created. 409 ENTITLEMENT_BELOW_USAGE when the total is below used plus booked.",
+        "operationId": "StudentServiceRecordsController_setContractEntitlementTotal",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "serviceType",
+            "required": true,
+            "schema": {
+              "example": "External",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetContractEntitlementTotalDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentServiceRecordsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the total of one entitlement on one contract (counselors and admins)",
+        "tags": [
+          "Student Service Records"
+        ]
+      }
+    },
+    "/api/students/{studentId}/service-records/contracts/{contractId}/team/{roleType}": {
+      "put": {
+        "description": "Placement counselors and placement managers can edit the internal proxy team. Other team roles require a counselor or admin. The student-level projection is updated in the same transaction.",
+        "operationId": "StudentServiceRecordsController_replaceContractTeamRole",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "roleType",
+            "required": true,
+            "schema": {
+              "enum": [
+                "counselor",
+                "counselorAssistant",
+                "salesRep",
+                "bd",
+                "daitou",
+                "supportCounselor"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceContractTeamRoleDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentServiceRecordsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set who holds one role on one contract",
+        "tags": [
+          "Student Service Records"
+        ]
+      }
+    }
+  }
+}
