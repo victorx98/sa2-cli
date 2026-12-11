@@ -41,6 +41,9 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-contracts", "contracts get --student-id " + id + " --contract-id " + id, app.Authenticated},
 		{"sa2-contracts", "entitlements set-total --confirm --plan entitlement.plan", app.Authenticated},
 		{"sa2-contracts", "products sop-templates list", app.Authenticated},
+		{"sa2-gap-analysis", "gap records list --student-id " + id, app.Authenticated},
+		{"sa2-gap-analysis", "gap eval submit --record-id " + id + " --draft-version 0", app.Authenticated},
+		{"sa2-gap-analysis", "gap templates generate start --all --idempotency-key gap-example", app.Authenticated},
 	}
 	registry := commands.Registry()
 	covered := map[string]bool{}

@@ -17,6 +17,78 @@ func StudentContractRequestBody(method, path string) (json.RawMessage, error) {
 	return requestBody(contracts.StudentContractsOpenAPI, method, path)
 }
 
+// GapRequestBody includes the nested components referenced by the root schema.
+func GapRequestBody(method, path string) (map[string]json.RawMessage, error) {
+	raw, err := requestBody(contracts.GapAnalysisOpenAPI, method, path)
+	if err != nil {
+		return nil, err
+	}
+	var result map[string]json.RawMessage
+	var document struct {
+		Components struct {
+			Schemas map[string]json.RawMessage
+		}
+	}
+	if json.Unmarshal(raw, &result) != nil || json.Unmarshal(contracts.GapAnalysisOpenAPI, &document) != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	referenced := make(map[string]json.RawMessage)
+	var include func(json.RawMessage) error
+	include = func(raw json.RawMessage) error {
+		var node any
+		if json.Unmarshal(raw, &node) != nil {
+			return api.ErrInvalidResponse
+		}
+		return visitRefs(node, func(name string) error {
+			if _, seen := referenced[name]; seen {
+				return nil
+			}
+			part, ok := document.Components.Schemas[name]
+			if !ok {
+				return api.ErrInvalidResponse
+			}
+			referenced[name] = part
+			return include(part)
+		})
+	}
+	if err := include(raw); err != nil {
+		return nil, err
+	}
+	if len(referenced) != 0 {
+		components, err := json.Marshal(map[string]any{"schemas": referenced})
+		if err != nil {
+			return nil, err
+		}
+		result["components"] = components
+	}
+	return result, nil
+}
+
+func visitRefs(node any, include func(string) error) error {
+	switch value := node.(type) {
+	case map[string]any:
+		if ref, ok := value["$ref"].(string); ok {
+			if name, ok := strings.CutPrefix(ref, "#/components/schemas/"); ok {
+				if err := include(name); err != nil {
+					return err
+				}
+			}
+		}
+		for _, child := range value {
+			if err := visitRefs(child, include); err != nil {
+				return err
+			}
+		}
+	case []any:
+		for _, child := range value {
+			if err := visitRefs(child, include); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func StudentContractSchema(name string) (json.RawMessage, error) {
 	var document struct {
 		Components struct {

@@ -7,3 +7,6 @@ var OpenAPI []byte
 
 //go:embed student-contracts/openapi.cli.json
 var StudentContractsOpenAPI []byte
+
+//go:embed gap-analysis/openapi.cli.json
+var GapAnalysisOpenAPI []byte
