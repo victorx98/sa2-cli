@@ -12,6 +12,7 @@ import (
 	"github.com/victorx98/sa2-cli/internal/modules/guides"
 	"github.com/victorx98/sa2-cli/internal/modules/mockinterviews"
 	"github.com/victorx98/sa2-cli/internal/modules/reports"
+	"github.com/victorx98/sa2-cli/internal/modules/resumes"
 	"github.com/victorx98/sa2-cli/internal/modules/sessions"
 	"github.com/victorx98/sa2-cli/internal/modules/settings"
 	"github.com/victorx98/sa2-cli/internal/modules/students"
@@ -33,5 +34,6 @@ func Registry() app.Registry {
 		contracts.Module,
 		gap.Module,
 		guides.Module,
+		resumes.Module,
 	)
 }
