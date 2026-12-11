@@ -146,6 +146,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 模拟面试与 AI 面试 | `interviews` | [sa2-mock-interviews](skills/sa2-mock-interviews/SKILL.md) |
 | 文件上传与下载 | `files` | [sa2-files](skills/sa2-files/SKILL.md) |
 | 基础数据与服务类型 | `reference`、`service-types` | [sa2-settings](skills/sa2-settings/SKILL.md) |
+| 合同、学生权益与产品 SOP | `contracts`、`entitlements`、`products` | [sa2-contracts](skills/sa2-contracts/SKILL.md) |
 
 在 macOS 或 Linux 上，可从仓库根目录把所需目录链接到本地 Codex。例如，安装一对一课与身份工作流可以执行以下命令。
 
@@ -206,7 +207,7 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    sa2_version=$(git describe --tags --exact-match)
    go run ./tools/skillcheck
    git archive --format=zip --output=dist/agent-cli-usage.zip HEAD:skills -- '*/SKILL.md' '*/references/*' '*/agents/*'
-   for skill in sa2-shared sa2-sessions sa2-monthly-reports sa2-files sa2-mock-interviews sa2-settings sa2-book-session sa2-manage-session; do
+   for skill in sa2-shared sa2-sessions sa2-monthly-reports sa2-files sa2-mock-interviews sa2-settings sa2-contracts sa2-book-session sa2-manage-session; do
      unzip -p dist/agent-cli-usage.zip "$skill/SKILL.md" | cmp - <(git show "HEAD:skills/$skill/SKILL.md")
    done
    cd dist

@@ -18,7 +18,7 @@ type operation struct {
 }
 
 func main() {
-	bundle := flag.String("bundle", "", "select the legacy or classes contract")
+	bundle := flag.String("bundle", "", "select the legacy, classes, or student-contracts contract")
 	source := flag.String("source", "", "pinned upstream OpenAPI document")
 	check := flag.Bool("check", false, "check the committed snapshot")
 	runtime := flag.String("runtime", "", "compare the deployed API at this origin to the CLI snapshot (read only)")
@@ -31,7 +31,7 @@ func main() {
 }
 
 func execute(bundle, source string, check bool, runtime string) error {
-	directories := []string{"contracts", "contracts/classes"}
+	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts"}
 	switch bundle {
 	case "":
 		if source != "" {
@@ -40,9 +40,11 @@ func execute(bundle, source string, check bool, runtime string) error {
 	case "legacy":
 		directories = directories[:1]
 	case "classes":
-		directories = directories[1:]
+		directories = directories[1:2]
+	case "student-contracts":
+		directories = directories[2:]
 	default:
-		return errors.New("choose legacy or classes for -bundle")
+		return errors.New("choose legacy, classes, or student-contracts for -bundle")
 	}
 	if runtime != "" {
 		if source != "" {

@@ -1,0 +1,18 @@
+[
+  {"method": "get", "path": "/api/contracts/students/{studentId}/with-stats"},
+  {"method": "get", "path": "/api/students/{studentId}/service-records"},
+  {"method": "patch", "path": "/api/students/{studentId}/service-records/contracts/{contractId}"},
+  {"method": "put", "path": "/api/students/{studentId}/service-records/contracts/{contractId}/team/{roleType}"},
+  {"method": "get", "path": "/api/students/{studentId}/contracts"},
+  {"method": "get", "path": "/api/students/{studentId}/contracts/{contractId}/entitlements/{serviceType}/balance"},
+  {"method": "get", "path": "/api/contracts/service-ledgers"},
+  {"method": "put", "path": "/api/students/{studentId}/service-records/contracts/{contractId}/entitlements/{serviceType}"},
+  {"method": "get", "path": "/api/products"},
+  {"method": "get", "path": "/api/products/{id}"},
+  {"method": "get", "path": "/api/admin/product-management/products"},
+  {"method": "patch", "path": "/api/admin/product-management/products/{id}/sop-template/confirmed"},
+  {"method": "get", "path": "/api/admin/product-management/sop-templates"},
+  {"method": "post", "path": "/api/admin/product-management/sop-templates"},
+  {"method": "patch", "path": "/api/admin/product-management/sop-templates/{id}"},
+  {"method": "patch", "path": "/api/admin/product-management/sop-templates/{id}/status"}
+]

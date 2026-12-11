@@ -111,6 +111,7 @@ jobs:
         include:
           - { bundle: legacy, directory: contracts }
           - { bundle: classes, directory: contracts/classes }
+          - { bundle: student-contracts, directory: contracts/student-contracts }
     env:
       CONTRACT_BUNDLE: ${{ matrix.bundle }}
       CONTRACT_DIR: ${{ matrix.directory }}
