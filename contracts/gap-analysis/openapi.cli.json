@@ -1,0 +1,3057 @@
+{
+  "components": {
+    "schemas": {
+      "ApplyPrefillRequestDto": {
+        "properties": {
+          "baseRevision": {
+            "type": "string"
+          },
+          "contextRevision": {
+            "type": "string"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/PrefillDraftDto"
+          },
+          "sourceReportId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceReportId",
+          "baseRevision",
+          "contextRevision",
+          "draft"
+        ],
+        "type": "object"
+      },
+      "CreateGapTemplateRequestDto": {
+        "properties": {
+          "jobTitle": {
+            "description": "type=technical_skills 时必填;其他 type 忽略 [Job title, required when type=technical_skills]",
+            "type": "string"
+          },
+          "langMode": {
+            "default": "zh",
+            "description": "输入语言模式,默认 zh [Input language mode, default zh]",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/GapTemplateSkillRequestDto"
+            },
+            "type": "array"
+          },
+          "type": {
+            "description": "模板类型 [Template type]",
+            "enum": [
+              "technical_skills",
+              "behavioral_skills",
+              "job_hunting",
+              "resume"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "skills"
+        ],
+        "type": "object"
+      },
+      "DeleteGapRecordResponseDto": {
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "GapJobTitleGroupDto": {
+        "properties": {
+          "applyRatio": {
+            "description": "该志愿组的申请占比 (0-100),组内职位共用",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "level": {
+            "description": "志愿优先级: 1=第一志愿, 2=第二志愿, 3=第三志愿",
+            "type": "number"
+          },
+          "titles": {
+            "description": "该组下多选的职位,按选择顺序;第一个职位决定评估模板",
+            "items": {
+              "$ref": "#/components/schemas/GapJobTitleGroupTitleDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "applyRatio",
+          "titles"
+        ],
+        "type": "object"
+      },
+      "GapJobTitleGroupTitleDto": {
+        "properties": {
+          "jobTitle": {
+            "description": "Job title 显示名称",
+            "type": "string"
+          },
+          "jobTitleId": {
+            "description": "job_title 表 UUID;自定义输入的职位不带该字段",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobTitle"
+        ],
+        "type": "object"
+      },
+      "GapJobTitleItemDto": {
+        "properties": {
+          "applyRatio": {
+            "description": "申请占比 (0-100)",
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "jobTitle": {
+            "description": "Job title 显示名称",
+            "type": "string"
+          },
+          "jobTitleId": {
+            "description": "job_title 表 UUID。优先用于模板匹配: 通过 job_category.name 关联 gap_templates.job_title",
+            "format": "uuid",
+            "type": "string"
+          },
+          "level": {
+            "description": "志愿优先级: 1=第一志愿, 2=第二志愿, 3=第三志愿",
+            "type": "number"
+          }
+        },
+        "required": [
+          "level",
+          "jobTitle",
+          "applyRatio"
+        ],
+        "type": "object"
+      },
+      "GapRecordDto": {
+        "properties": {
+          "behavioral": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "canResetDraft": {
+            "description": "Whether the viewer may reset the draft. Returned on record detail.",
+            "type": "boolean"
+          },
+          "comprehensiveEval": {
+            "description": "Overall evaluation provided by a GAP form editor.",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "currentStep": {
+            "description": "3-step wizard current step (0=job-titles, 1=template-confirm, 2=wysiwyg), null if never visited",
+            "nullable": true,
+            "type": "number"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "draftResetVersion": {
+            "description": "Increments on each successful draft reset.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobHunting": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "mentorId": {
+            "type": "string"
+          },
+          "mentorSubmittedAt": {
+            "description": "Timestamp when an authorized editor submitted the shared GAP form. Null until submitted.",
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedAt": {
+            "type": "string"
+          },
+          "modifiedBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "done",
+              "deleted"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "technical": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "mentorId",
+          "sessionId",
+          "createdBy",
+          "name",
+          "version",
+          "status",
+          "technical",
+          "jobHunting",
+          "behavioral",
+          "createdAt",
+          "modifiedAt"
+        ],
+        "type": "object"
+      },
+      "GapRecordListItemDto": {
+        "properties": {
+          "behavioral": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "canResetDraft": {
+            "description": "Whether the viewer may reset the draft. Returned on record detail.",
+            "type": "boolean"
+          },
+          "comprehensiveEval": {
+            "description": "Overall evaluation provided by a GAP form editor.",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "currentStep": {
+            "description": "3-step wizard current step (0=job-titles, 1=template-confirm, 2=wysiwyg), null if never visited",
+            "nullable": true,
+            "type": "number"
+          },
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "draftResetVersion": {
+            "description": "Increments on each successful draft reset.",
+            "minimum": 0,
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobHunting": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GapRecordNameRefDto"
+              }
+            ],
+            "description": "Mentor name reference (joined from users). May be null if user record is missing.",
+            "nullable": true,
+            "type": "object"
+          },
+          "mentorId": {
+            "type": "string"
+          },
+          "mentorSubmittedAt": {
+            "description": "Timestamp when an authorized editor submitted the shared GAP form. Null until submitted.",
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedAt": {
+            "type": "string"
+          },
+          "modifiedBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "reportUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "done",
+              "deleted"
+            ],
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GapRecordNameRefDto"
+              }
+            ],
+            "description": "Student name reference (joined from users). May be null if user record is missing.",
+            "nullable": true,
+            "type": "object"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "technical": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "mentorId",
+          "sessionId",
+          "createdBy",
+          "name",
+          "version",
+          "status",
+          "technical",
+          "jobHunting",
+          "behavioral",
+          "createdAt",
+          "modifiedAt",
+          "student",
+          "mentor"
+        ],
+        "type": "object"
+      },
+      "GapRecordListResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GapRecordListItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "GapRecordNameRefDto": {
+        "properties": {
+          "nameEn": {
+            "description": "English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nameEn",
+          "nameZh"
+        ],
+        "type": "object"
+      },
+      "GapReportDto": {
+        "properties": {
+          "basicInfo": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "charts": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobDirection": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "jobHuntingGap": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "modifiedAt": {
+            "type": "string"
+          },
+          "overallEvaluation": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "publishedAt": {
+            "nullable": true,
+            "type": "string"
+          },
+          "publishedBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "recordId": {
+            "type": "string"
+          },
+          "resumeGap": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "published",
+              "archived"
+            ],
+            "type": "string"
+          },
+          "technicalGap": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "recordId",
+          "basicInfo",
+          "technicalGap",
+          "resumeGap",
+          "jobHuntingGap",
+          "jobDirection",
+          "overallEvaluation",
+          "charts",
+          "status",
+          "createdAt",
+          "modifiedAt"
+        ],
+        "type": "object"
+      },
+      "GapTemplateBatchStatusResponseDto": {
+        "properties": {
+          "batchId": {
+            "description": "Batch ID",
+            "type": "string"
+          },
+          "done": {
+            "description": "Completed count (success + failed)",
+            "type": "number"
+          },
+          "expired": {
+            "description": "True when the batch session expired (restart / TTL / multi-instance miss)",
+            "type": "boolean"
+          },
+          "failed": {
+            "description": "Failed count",
+            "type": "number"
+          },
+          "finished": {
+            "description": "Whether the batch is finished",
+            "type": "boolean"
+          },
+          "logs": {
+            "description": "Generation logs (newest appended at end)",
+            "items": {
+              "$ref": "#/components/schemas/GapTemplateGenerationLogEntryDto"
+            },
+            "type": "array"
+          },
+          "processing": {
+            "description": "Still-processing count",
+            "type": "number"
+          },
+          "success": {
+            "description": "Successfully generated count",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total categories in batch",
+            "type": "number"
+          }
+        },
+        "required": [
+          "batchId",
+          "total",
+          "success",
+          "failed",
+          "processing",
+          "done",
+          "finished",
+          "logs"
+        ],
+        "type": "object"
+      },
+      "GapTemplateGenerationCategoryDto": {
+        "properties": {
+          "hasTemplate": {
+            "description": "Whether an active technical_skills gap template already exists for this category",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Leaf job_category id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Job category default name (becomes gap_templates.job_title)",
+            "type": "string"
+          },
+          "templateId": {
+            "description": "gap_templates.id of the matching active technical_skills template (null when hasTemplate=false)",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "hasTemplate"
+        ],
+        "type": "object"
+      },
+      "GapTemplateGenerationLogEntryDto": {
+        "properties": {
+          "categoryName": {
+            "description": "Corresponding job_category.name",
+            "type": "string"
+          },
+          "correlationId": {
+            "description": "Correlation ID (when published)",
+            "type": "string"
+          },
+          "event": {
+            "description": "Structured log event (frontend renders via i18n key)",
+            "enum": [
+              "category_name_missing",
+              "task_published",
+              "publish_returned_null",
+              "publish_failed",
+              "user_id_missing",
+              "category_unresolved",
+              "result_invalid",
+              "upsert_failed",
+              "upserted",
+              "generation_failed"
+            ],
+            "type": "string"
+          },
+          "level": {
+            "description": "Log level",
+            "enum": [
+              "info",
+              "success",
+              "error"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "description": "Free-text failure detail (errMsg / ai-center errorMessage); appended verbatim",
+            "type": "string"
+          },
+          "skillsCount": {
+            "description": "Generated skills count (only for upserted)",
+            "type": "number"
+          },
+          "ts": {
+            "description": "ISO timestamp",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts",
+          "level",
+          "categoryName",
+          "event"
+        ],
+        "type": "object"
+      },
+      "GapTemplateGenerationTriggerResponseDto": {
+        "properties": {
+          "batchId": {
+            "description": "Batch ID for progress polling",
+            "type": "string"
+          },
+          "total": {
+            "description": "Total number of job categories in this batch",
+            "type": "number"
+          }
+        },
+        "required": [
+          "batchId",
+          "total"
+        ],
+        "type": "object"
+      },
+      "GapTemplateResponseDto": {
+        "properties": {
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "绑定的 Job Title,仅 type=technical_skills 时非空 [Bound job title, only set when type=technical_skills]",
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "modifiedBy": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/GapTemplateSkillResponseDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "active = 在用;inactive = 软删除 [active = in use; inactive = soft-deleted]",
+            "enum": [
+              "active",
+              "inactive"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "description": "模板类型 [Template type]",
+            "enum": [
+              "technical_skills",
+              "behavioral_skills",
+              "job_hunting",
+              "resume"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "skills",
+          "status",
+          "createdBy",
+          "createdAt",
+          "modifiedBy",
+          "modifiedAt"
+        ],
+        "type": "object"
+      },
+      "GapTemplateSkillRequestDto": {
+        "properties": {
+          "cnDescription": {
+            "description": "中文描述 [Chinese description]",
+            "type": "string"
+          },
+          "cnTitle": {
+            "description": "中文标题 [Chinese title]",
+            "type": "string"
+          },
+          "description": {
+            "description": "英文描述 [English description]",
+            "type": "string"
+          },
+          "skillId": {
+            "description": "service 端生成,可省略",
+            "format": "uuid",
+            "type": "string"
+          },
+          "sortNumber": {
+            "description": "技能排序号(\u003e=0),service 端会重写",
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": {
+            "description": "英文标题 [English title]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sortNumber",
+          "title",
+          "cnTitle"
+        ],
+        "type": "object"
+      },
+      "GapTemplateSkillResponseDto": {
+        "properties": {
+          "cnDescription": {
+            "description": "中文描述 [Chinese description]",
+            "type": "string"
+          },
+          "cnTitle": {
+            "description": "中文标题 [Chinese title]",
+            "type": "string"
+          },
+          "description": {
+            "description": "英文描述 [English description]",
+            "type": "string"
+          },
+          "skillId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sortNumber": {
+            "description": "技能排序号(\u003e=0)",
+            "minimum": 0,
+            "type": "number"
+          },
+          "title": {
+            "description": "英文标题 [English title]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "skillId",
+          "sortNumber",
+          "title",
+          "cnTitle"
+        ],
+        "type": "object"
+      },
+      "GenerateGapRecordReportResponseDto": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "reason": {
+            "nullable": true,
+            "type": "string"
+          },
+          "record": {
+            "$ref": "#/components/schemas/GapRecordDto"
+          },
+          "reportUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "record"
+        ],
+        "type": "object"
+      },
+      "ImportGapTemplateEntryDto": {
+        "properties": {
+          "description_en": {
+            "description": "英文描述 [English description]",
+            "type": "string"
+          },
+          "description_zh": {
+            "description": "中文描述 [Chinese description]",
+            "type": "string"
+          },
+          "key": {
+            "description": "技能 key,作为 skillId",
+            "type": "string"
+          },
+          "title_en": {
+            "description": "英文标题 [English title]",
+            "type": "string"
+          },
+          "title_zh": {
+            "description": "中文标题 [Chinese title]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title_en",
+          "title_zh",
+          "description_en",
+          "description_zh"
+        ],
+        "type": "object"
+      },
+      "ImportGapTemplateItemDto": {
+        "properties": {
+          "job_title": {
+            "description": "Job 标题 [Job title]",
+            "type": "string"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/ImportGapTemplateEntryDto"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "technical_skills",
+              "behavioral_skills",
+              "job_hunting",
+              "resume"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_title",
+          "type",
+          "templates"
+        ],
+        "type": "object"
+      },
+      "ImportGapTemplateRequestDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ImportGapTemplateItemDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "ImportGapTemplateResponseDto": {
+        "properties": {
+          "created": {
+            "description": "成功创建的模板数量 [Number of templates created]",
+            "type": "number"
+          },
+          "ids": {
+            "description": "新建模板的 id 列表 [IDs of newly created templates]",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "created",
+          "ids"
+        ],
+        "type": "object"
+      },
+      "PaginatedGapTemplateResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GapTemplateResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "当前页码(1-based) [Current page, 1-based]",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "每页行数 [Page size]",
+            "type": "number"
+          },
+          "total": {
+            "description": "匹配过滤条件的总行数 [Total rows matching the filter]",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "PatchGapSectionRequestDto": {
+        "properties": {
+          "comprehensiveEval": {
+            "description": "Overall evaluation. Written to record.comprehensive_eval. Null clears it.",
+            "nullable": true,
+            "type": "string"
+          },
+          "patch": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "section": {
+            "enum": [
+              "technical",
+              "job_hunting",
+              "behavioral"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PrefillCourseDto": {
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "courseContent": {
+            "type": "string"
+          },
+          "courseSchedule": {
+            "type": "string"
+          },
+          "expectedGoals": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "PrefillDraftDto": {
+        "properties": {
+          "courses": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillCourseDto"
+            },
+            "type": "array"
+          },
+          "jobGroups": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillJobGroupDto"
+            },
+            "type": "array"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillSkillDto"
+            },
+            "type": "array"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillFieldValueDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills",
+          "courses",
+          "values"
+        ],
+        "type": "object"
+      },
+      "PrefillEvidenceDto": {
+        "properties": {
+          "quote": {
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "report",
+              "minutes"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "quote"
+        ],
+        "type": "object"
+      },
+      "PrefillFieldValueDto": {
+        "properties": {
+          "target": {
+            "type": "string"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": [
+          "target",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PrefillJobGroupDto": {
+        "properties": {
+          "applyRatio": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          },
+          "level": {
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "type": "number"
+          },
+          "titles": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillTitleDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "level",
+          "titles",
+          "applyRatio"
+        ],
+        "type": "object"
+      },
+      "PrefillPreviewDto": {
+        "properties": {
+          "baseRevision": {
+            "type": "string"
+          },
+          "contextRevision": {
+            "type": "string"
+          },
+          "draft": {
+            "$ref": "#/components/schemas/PrefillDraftDto"
+          },
+          "limitedSources": {
+            "type": "boolean"
+          },
+          "minutesStatus": {
+            "enum": [
+              "included",
+              "notReady",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "review": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillReviewDto"
+            },
+            "type": "array"
+          },
+          "sourceReportId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceReportId",
+          "baseRevision",
+          "contextRevision",
+          "draft",
+          "minutesStatus",
+          "limitedSources",
+          "review"
+        ],
+        "type": "object"
+      },
+      "PrefillReviewDto": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/PrefillEvidenceDto"
+            },
+            "type": "array"
+          },
+          "item": {
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "jobGroup",
+              "templateCatalog",
+              "skill",
+              "title",
+              "description",
+              "cnTitle",
+              "cnDescription",
+              "rate",
+              "comments",
+              "targetLevel",
+              "improvementPlan",
+              "technicalRating",
+              "behavioralComment",
+              "behavioralRating",
+              "networking",
+              "difficulty",
+              "comprehensiveEval",
+              "course",
+              "category",
+              "courseContent",
+              "courseSchedule",
+              "expectedGoals"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "conflict",
+              "needsEvidence",
+              "incomplete",
+              "alreadyFilled"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "type": "number"
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        },
+        "required": [
+          "step",
+          "label",
+          "evidence"
+        ],
+        "type": "object"
+      },
+      "PrefillSkillDto": {
+        "properties": {
+          "cnDescription": {
+            "type": "string"
+          },
+          "cnTitle": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ],
+        "type": "object"
+      },
+      "PrefillTitleDto": {
+        "properties": {
+          "jobTitle": {
+            "type": "string"
+          },
+          "jobTitleId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobTitle"
+        ],
+        "type": "object"
+      },
+      "PreviewPrefillRequestDto": {
+        "properties": {
+          "locale": {
+            "default": "zh",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ResumeGapAiRegenerateDto": {
+        "properties": {
+          "resumeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId"
+        ],
+        "type": "object"
+      },
+      "ResumeGapUploadDto": {
+        "properties": {
+          "fileName": {
+            "example": "resume-2026.pdf",
+            "type": "string"
+          },
+          "s3Key": {
+            "example": "resumes/gap-analysis/5d0758f3-7cc3-4cc9-9ae6-f57594bddd74.pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "s3Key",
+          "fileName"
+        ],
+        "type": "object"
+      },
+      "SaveGapReportDraftDto": {
+        "properties": {
+          "basicInfo": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "charts": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "jobDirection": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "jobHuntingGap": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "overallEvaluation": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "resumeGap": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "technicalGap": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "SourceReportDownloadDto": {
+        "properties": {
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "SourceReportDto": {
+        "properties": {
+          "attachment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SourceReportMetadataDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "attachment"
+        ],
+        "type": "object"
+      },
+      "SourceReportMetadataDto": {
+        "properties": {
+          "contentType": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fileName",
+          "contentType",
+          "fileSize",
+          "uploadedAt"
+        ],
+        "type": "object"
+      },
+      "TranslateTemplatesDto": {
+        "properties": {},
+        "type": "object"
+      },
+      "TriggerGapTemplateGenerationDto": {
+        "properties": {
+          "jobCategoryIds": {
+            "description": "Selected leaf job_category IDs to generate. Omit (or empty) to generate for all active leaves.",
+            "example": [
+              "3f6b6f28-9f3a-4c8e-9c2d-7a1e5b4d6f10"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateCurrentStepDto": {
+        "properties": {
+          "step": {
+            "description": "Wizard step index (0=job-titles, 1=template-confirm, 2=wysiwyg)",
+            "maximum": 2,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "step"
+        ],
+        "type": "object"
+      },
+      "UpdateGapJobTitlesDto": {
+        "properties": {
+          "jobTitleGroups": {
+            "description": "志愿组及其组内多选职位(v2.10)。存在时它是唯一真源,jobTitles 由它派生",
+            "items": {
+              "$ref": "#/components/schemas/GapJobTitleGroupDto"
+            },
+            "type": "array"
+          },
+          "jobTitles": {
+            "description": "Job title 选择数组,具体 shape 由 service 层 Zod 校验",
+            "items": {
+              "$ref": "#/components/schemas/GapJobTitleItemDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateGapTemplateRequestDto": {
+        "properties": {
+          "jobTitle": {
+            "description": "传 null 表示清空 jobTitle;type=technical_skills 时必须有值 [Job title, null to clear]",
+            "nullable": true,
+            "type": "string"
+          },
+          "langMode": {
+            "description": "输入语言模式 [Input language mode]",
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "type": "string"
+          },
+          "skills": {
+            "description": "整组替换 skills [Replace the whole skills array]",
+            "items": {
+              "$ref": "#/components/schemas/GapTemplateSkillRequestDto"
+            },
+            "type": "array"
+          },
+          "type": {
+            "description": "模板类型 [Template type]",
+            "enum": [
+              "technical_skills",
+              "behavioral_skills",
+              "job_hunting",
+              "resume"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/admin/gap-reports/{id}/publish": {
+      "post": {
+        "operationId": "ReportController_publish",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/admin/gap-template-generation": {
+      "post": {
+        "description": "Publishes a gap_template_generation task per active leaf reference.job_category to RabbitMQ. Send body { jobCategoryIds } to restrict to a selected subset; omit/empty body to generate for all active leaves. Returns a batchId for progress polling. Progress is tracked in-memory (not persisted). Idempotent: retrying with the same X-Idempotency-Key reuses the first batch response instead of republishing.",
+        "operationId": "GapTemplateGenerationController_trigger",
+        "parameters": [
+          {
+            "description": "Client-generated key; retries with the same key reuse the first batch response",
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TriggerGapTemplateGenerationDto"
+              }
+            }
+          },
+          "description": "Optional selected leaf job_category IDs; omit to generate for all active leaves.",
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapTemplateGenerationTriggerResponseDto"
+                }
+              }
+            },
+            "description": "Batch triggered"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trigger gap template generation for selected (or all) active leaf job categories",
+        "tags": [
+          "Admin Gap Template Generation"
+        ]
+      }
+    },
+    "/api/admin/gap-template-generation/batches/{batchId}/status": {
+      "get": {
+        "description": "Returns current progress (total/success/failed/processing) and accumulated logs. When expired=true the batch session is no longer in memory (restart / TTL / multi-instance miss).",
+        "operationId": "GapTemplateGenerationController_getStatus",
+        "parameters": [
+          {
+            "description": "Batch ID from the trigger response",
+            "in": "path",
+            "name": "batchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapTemplateBatchStatusResponseDto"
+                }
+              }
+            },
+            "description": "Batch status"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Poll batch generation progress and logs",
+        "tags": [
+          "Admin Gap Template Generation"
+        ]
+      }
+    },
+    "/api/admin/gap-template-generation/job-categories": {
+      "get": {
+        "description": "Returns active reference.job_category leaves (top-level directions whose id is referenced as a parent_id are excluded), each annotated with hasTemplate (an active technical_skills gap template already exists for that category name).",
+        "operationId": "GapTemplateGenerationController_listJobCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GapTemplateGenerationCategoryDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Leaf job categories with hasTemplate flag"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List leaf job categories eligible for gap template generation",
+        "tags": [
+          "Admin Gap Template Generation"
+        ]
+      }
+    },
+    "/api/counselor/gap-records": {
+      "get": {
+        "operationId": "RecordController_list",
+        "parameters": [
+          {
+            "description": "学员 ID 过滤 [Student ID filter]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "导师 ID 过滤 [Mentor ID filter]",
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "状态过滤 [Status filter]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "in_progress",
+                "done",
+                "deleted"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "页码(默认 1) [Page, default 1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "每页行数(默认 20,最大 100) [Page size, default 20, max 100]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordListResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/counselor/gap-records/{id}": {
+      "delete": {
+        "operationId": "RecordController_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteGapRecordResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      },
+      "get": {
+        "operationId": "RecordController_getOne",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/counselor/gap-records/{id}/job-hunting-ai-generate": {
+      "post": {
+        "operationId": "RecordController_counselorRequestJobHuntingAi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/counselor/gap-records/{id}/job-titles": {
+      "patch": {
+        "operationId": "RecordController_counselorUpdateJobTitles",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGapJobTitlesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/counselor/gap-records/{id}/seed-fixed-sections": {
+      "post": {
+        "operationId": "RecordController_seedFixedSections",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/counselor/gap-records/{id}/source-report": {
+      "get": {
+        "operationId": "SourceReportController_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "GAP Source Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-records/{id}/source-report/download": {
+      "get": {
+        "operationId": "SourceReportController_download",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceReportDownloadDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "GAP Source Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}": {
+      "get": {
+        "operationId": "ReportController_getLatest",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/draft": {
+      "get": {
+        "operationId": "ReportController_getDraft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      },
+      "put": {
+        "operationId": "ReportController_saveDraft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveGapReportDraftDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/draft/basic-info/refresh": {
+      "post": {
+        "operationId": "ReportController_refreshDraftBasicInfo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/draft/resume-gap": {
+      "delete": {
+        "operationId": "ReportController_removeResumeSection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/pdf": {
+      "get": {
+        "operationId": "ReportController_downloadPdf",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "heightPt",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/resume-gap/ai-regenerate": {
+      "post": {
+        "operationId": "ReportController_regenerateResumeGapAi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeGapAiRegenerateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/resume-gap/upload": {
+      "post": {
+        "operationId": "ReportController_uploadResumeGapAi",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResumeGapUploadDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-reports/{id}/submit": {
+      "post": {
+        "operationId": "ReportController_submitDraft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapReportDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Report"
+        ]
+      }
+    },
+    "/api/counselor/gap-templates": {
+      "get": {
+        "operationId": "GapTemplateController_list",
+        "parameters": [
+          {
+            "description": "逗号分隔的 type 过滤 [Comma-separated type filter]",
+            "in": "query",
+            "name": "types",
+            "required": false,
+            "schema": {
+              "example": "technical_skills,behavioral_skills",
+              "type": "string"
+            }
+          },
+          {
+            "description": "标题模糊搜索 [Title fuzzy search]",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "状态过滤;all 表示不过滤 [Status filter; all means no filter]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "排序列白名单;不传则按 createdAt desc 默认排序 [Sort column whitelist]",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "enum": [
+                "jobTitle",
+                "type",
+                "modifiedAt"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "排序方向,默认 desc [Sort order, default desc]",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "每页行数(默认 20,最大 100) [Page size, default 20, max 100]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "description": "页码(默认 1) [Page, default 1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedGapTemplateResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List gap templates",
+        "tags": [
+          "Counselor / Gap Templates"
+        ]
+      },
+      "post": {
+        "operationId": "GapTemplateController_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGapTemplateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapTemplateResponseDto"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "Validation error"
+          },
+          "409": {
+            "description": "GAP_TEMPLATE_DUPLICATE / GAP_TEMPLATE_JOB_TITLE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create gap template",
+        "tags": [
+          "Counselor / Gap Templates"
+        ]
+      }
+    },
+    "/api/counselor/gap-templates/import-job-titles": {
+      "post": {
+        "operationId": "GapTemplateController_importJobTitles",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportGapTemplateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportGapTemplateResponseDto"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "description": "GAP_TEMPLATE_IMPORT_* validation errors"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Batch import gap templates",
+        "tags": [
+          "Counselor / Gap Templates"
+        ]
+      }
+    },
+    "/api/counselor/gap-templates/{id}": {
+      "delete": {
+        "operationId": "GapTemplateController_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "GAP_TEMPLATE_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete gap template",
+        "tags": [
+          "Counselor / Gap Templates"
+        ]
+      },
+      "get": {
+        "operationId": "GapTemplateController_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapTemplateResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "GAP_TEMPLATE_NOT_FOUND"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get gap template detail",
+        "tags": [
+          "Counselor / Gap Templates"
+        ]
+      },
+      "patch": {
+        "operationId": "GapTemplateController_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGapTemplateRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapTemplateResponseDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "description": "GAP_TEMPLATE_NOT_FOUND"
+          },
+          "409": {
+            "description": "GAP_TEMPLATE_INACTIVE / GAP_TEMPLATE_JOB_TITLE_REQUIRED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update gap template",
+        "tags": [
+          "Counselor / Gap Templates"
+        ]
+      }
+    },
+    "/api/gap-analysis/records/{id}/generate-report": {
+      "post": {
+        "operationId": "RecordController_generateReport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateGapRecordReportResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/gap-analysis/translate": {
+      "post": {
+        "operationId": "GapAnalysisTranslateController_translateTemplates",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateTemplatesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "items": {
+                      "type": "array"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "GapAnalysisTranslate"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}": {
+      "patch": {
+        "operationId": "RecordController_patchSection",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatchGapSectionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}/current-step": {
+      "patch": {
+        "operationId": "RecordController_updateMentorCurrentStep",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCurrentStepDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}/prefill/apply": {
+      "post": {
+        "operationId": "SourceReportController_apply",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyPrefillRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "GAP Source Report"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}/prefill/preview": {
+      "post": {
+        "operationId": "SourceReportController_preview",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreviewPrefillRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrefillPreviewDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "GAP Source Report"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}/reset": {
+      "post": {
+        "operationId": "RecordController_resetDraft",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}/source-report": {
+      "put": {
+        "operationId": "SourceReportController_upload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceReportMetadataDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "GAP Source Report"
+        ]
+      }
+    },
+    "/api/mentor/gap-eval/{id}/submit-mentor": {
+      "post": {
+        "operationId": "RecordController_submitMentor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Draft reset version from the record. Omission means version 0.",
+            "in": "header",
+            "name": "x-gap-draft-reset-version",
+            "required": false,
+            "schema": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapRecordDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Record"
+        ]
+      }
+    }
+  }
+}
