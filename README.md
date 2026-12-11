@@ -157,6 +157,14 @@ ln -s "$PWD/skills/sa2-shared" "$HOME/.agents/skills/sa2-shared"
 ln -s "$PWD/skills/sa2-sessions" "$HOME/.agents/skills/sa2-sessions"
 ```
 
+可执行文件也内置了同版本的技能和命令说明，两者都离线运行，不需要登录。宿主不能安装技能目录时，Agent 可以直接读取。
+
+```sh
+sa2 skills list                                     # 列出技能及适用范围，先读 sa2-shared
+sa2 skills read sa2-sessions references/errors.md   # 读取技能正文或引用文件
+sa2 schema sessions plan create                     # 查看命令用法和提交方式（none、flag、plan）
+```
+
 既有安装可以继续使用原来的技能名称和目录。用 `sa2 --version` 或 `sa2 --help` 核对安装，用 `sa2 --dev whoami` 查看本地 API 身份并轮换会话令牌。
 
 ## 开发

@@ -11,4 +11,6 @@ description: 使用 SuperAcademy sa2 CLI 查询已有一对一课次、跟进会
 
 查找已有课次、跟进建会、改期或课前取消时，按[跟进与变更](references/existing.md)核对课次、原操作和会议状态。
 
+命令返回错误时，按[错误码处置](references/errors.md)判断下一步；通用错误和退出码见 `agent-cli-usage`。
+
 每份计划绑定账号和 API origin。提交结果未知时按原请求 ID 核对。顾问沟通课使用 `sa2-manage-comm-session`。

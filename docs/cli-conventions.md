@@ -12,6 +12,8 @@
 
 各业务模块在 `Operations` 中登记每条可执行路径，包括兼容别名。重复路径会在组装命令表时失败。`app.Direct` 用于直接执行的命令，`app.FlagConfirmation` 用于预览后加 `--confirm` 提交的命令，`app.PlanConfirmation` 要求提交时同时提供确认标志和计划文件。分发器根据解析后的参数选择预览或提交，业务模块负责权限检查、计划校验和结果回读。
 
+`sa2 schema` 由注册表内置提供，从各模块登记的 `Operations` 和帮助中的 `sa2 …` 用法行生成命令说明，因此帮助中的用法行要以完整命令路径开头；占位符（如 `RESOURCE`）只匹配没有专属用法行的命令。`sa2 skills` 位于 `internal/modules/guides`，读取 `skills/embed.go` 打包的技能。两者都是 `app.Local` 命令。
+
 `app.Authenticated` 模式在校验参数后续期一次，`app.CredentialStore` 给登录和退出等命令提供凭据库，`app.Local` 用于离线操作。
 
 调用 `api.Client.Call` 时由模块提供方法、路径、参数和响应结构。GET 默认按读取处理，其他方法在超时、服务端异常或响应无法验证时按结果未知处理。预览接口和上传准备接口在调用处显式声明已有语义。HTTP 路由未部署、业务拒绝、提交结果未知分别沿用各命令的公开错误码。
