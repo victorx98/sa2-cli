@@ -43,6 +43,9 @@ func publicError(err error) *clierr.Error {
 		}
 		problem := clierr.New(server.Code, message, 1)
 		problem.HTTPStatus = server.Status
+		if len(server.Details) > 0 {
+			problem.Details = map[string]any{"details": server.Details}
+		}
 		return problem
 	}
 	switch {

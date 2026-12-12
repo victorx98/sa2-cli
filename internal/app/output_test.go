@@ -21,3 +21,23 @@ func TestBusinessErrorIncludesServerDetails(t *testing.T) {
 		t.Fatalf("unexpected output: %s", raw)
 	}
 }
+
+func TestBusinessErrorKeepsStructuredServerDetails(t *testing.T) {
+	details := json.RawMessage(`{"candidateCount":1,"duplicates":[{"candidateKey":"k","matchToken":"t"}]}`)
+	problem := publicError(&api.BusinessError{Status: 409, Code: "JOB_ALREADY_APPLIED_WITHIN_5_DAYS", Message: "Review matches.", Details: details})
+	raw, err := json.Marshal(problem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result struct {
+		Code    string
+		Details struct {
+			CandidateCount int
+			Duplicates     []map[string]string
+		}
+	}
+	if err := json.Unmarshal(raw, &result); err != nil || result.Code != "JOB_ALREADY_APPLIED_WITHIN_5_DAYS" ||
+		result.Details.CandidateCount != 1 || result.Details.Duplicates[0]["matchToken"] != "t" {
+		t.Fatalf("unexpected output: %s", raw)
+	}
+}
