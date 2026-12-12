@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/victorx98/sa2-cli/contracts"
 	"github.com/victorx98/sa2-cli/internal/platform/api"
@@ -175,22 +176,36 @@ type Parameter struct {
 
 // PlacementParameters lists the path-level and operation-level parameters.
 func PlacementParameters(method, path string) ([]Parameter, error) {
-	return parameters(contracts.PlacementOpenAPI, method, path)
+	paths, err := placementPaths()
+	if err != nil {
+		return nil, err
+	}
+	return parameters(paths, method, path)
 }
 
-func parameters(raw []byte, method, path string) ([]Parameter, error) {
+// The placement commands read many operations when the registry is built, so
+// the document is decoded once per process rather than once per operation.
+var placementPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
+	return decodePaths(contracts.PlacementOpenAPI)
+})
+
+func decodePaths(raw []byte) (map[string]map[string]json.RawMessage, error) {
 	var document struct {
 		Paths map[string]map[string]json.RawMessage
 	}
 	if err := json.Unmarshal(raw, &document); err != nil {
 		return nil, api.ErrInvalidResponse
 	}
-	item, ok := document.Paths[path]
+	return document.Paths, nil
+}
+
+func parameters(paths map[string]map[string]json.RawMessage, method, path string) ([]Parameter, error) {
+	item, ok := paths[path]
 	operation, declared := item[strings.ToLower(method)]
 	if !ok || !declared {
 		return nil, api.ErrInvalidResponse
 	}
-	var shared, own []Parameter
+	var shared []Parameter
 	if common, ok := item["parameters"]; ok && json.Unmarshal(common, &shared) != nil {
 		return nil, api.ErrInvalidResponse
 	}
@@ -198,10 +213,9 @@ func parameters(raw []byte, method, path string) ([]Parameter, error) {
 	if json.Unmarshal(operation, &op) != nil {
 		return nil, api.ErrInvalidResponse
 	}
-	own = op.Parameters
-	result := append([]Parameter(nil), own...)
+	result := append([]Parameter(nil), op.Parameters...)
 	for _, p := range shared {
-		if !slices.ContainsFunc(own, func(o Parameter) bool { return o.Name == p.Name && o.In == p.In }) {
+		if !slices.ContainsFunc(op.Parameters, func(o Parameter) bool { return o.Name == p.Name && o.In == p.In }) {
 			result = append(result, p)
 		}
 	}
