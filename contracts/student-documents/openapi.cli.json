@@ -235,6 +235,152 @@
         ],
         "type": "object"
       },
+      "FileResponseDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract of a service document; null for student-level files",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "description": "File description",
+            "nullable": true,
+            "type": "string"
+          },
+          "fileSize": {
+            "description": "File size in bytes",
+            "nullable": true,
+            "type": "number"
+          },
+          "fileTypeCode": {
+            "description": "File type code",
+            "type": "string"
+          },
+          "fileTypeName": {
+            "description": "File type name",
+            "example": {
+              "en": "Contract Document",
+              "zh": "合同文件"
+            },
+            "type": "object"
+          },
+          "id": {
+            "description": "File ID",
+            "type": "string"
+          },
+          "name": {
+            "description": "File name",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "S3 object key",
+            "type": "string"
+          },
+          "status": {
+            "description": "File status",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "uploadedName": {
+            "description": "Uploader name",
+            "example": {
+              "en": "Zhang San",
+              "zh": "张三"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "s3Key",
+          "fileSize",
+          "fileTypeCode",
+          "contractId",
+          "fileTypeName",
+          "uploadedName",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "FileTypeResponseDto": {
+        "properties": {
+          "active": {
+            "description": "Is active",
+            "example": true,
+            "type": "boolean"
+          },
+          "code": {
+            "description": "File type code",
+            "example": "contract_doc",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "File type ID",
+            "type": "string"
+          },
+          "maxSizeMb": {
+            "description": "Max file size in MB",
+            "example": 10,
+            "type": "number"
+          },
+          "nameEn": {
+            "description": "English name",
+            "example": "Contract Document",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "example": "合同文件",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "visibleToMentor": {
+            "description": "Visible to mentor",
+            "example": true,
+            "type": "boolean"
+          },
+          "visibleToStudent": {
+            "description": "Visible to student",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "nameZh",
+          "nameEn",
+          "maxSizeMb",
+          "active",
+          "visibleToMentor",
+          "visibleToStudent",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "FinalResumeFileDto": {
         "properties": {
           "billedAt": {
@@ -1466,6 +1612,51 @@
         ],
         "type": "object"
       },
+      "UploadFileRequestDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract the service document belongs to; must be one of the student's",
+            "example": "123e4567-e89b-42d3-a456-426614174000",
+            "type": "string"
+          },
+          "description": {
+            "description": "File description",
+            "example": "Contract for 2024",
+            "type": "string"
+          },
+          "fileSize": {
+            "description": "File size in bytes",
+            "example": 1024000,
+            "type": "number"
+          },
+          "fileTypeCode": {
+            "description": "File type code",
+            "example": "contract_doc",
+            "type": "string"
+          },
+          "name": {
+            "description": "File name",
+            "example": "contract.pdf",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "S3 object key",
+            "example": "uploads/xxx.pdf",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "s3Key",
+          "fileTypeCode"
+        ],
+        "type": "object"
+      },
       "UploadRecommLetterRequestDto": {
         "properties": {
           "fileName": {
@@ -1923,6 +2114,160 @@
         "summary": "Get a job title by ID",
         "tags": [
           "Reference/JobTitles"
+        ]
+      }
+    },
+    "/api/services/file-management": {
+      "get": {
+        "operationId": "FileManagementController_getFiles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FileResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Files retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get files for a student",
+        "tags": [
+          "File Management"
+        ]
+      }
+    },
+    "/api/services/file-management/upload": {
+      "post": {
+        "description": "Save S3 key to database after uploading to S3 via /api/files/upload",
+        "operationId": "FileManagementController_uploadFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadFileRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FileResponseDto"
+                }
+              }
+            },
+            "description": "File record created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create file record",
+        "tags": [
+          "File Management"
+        ]
+      }
+    },
+    "/api/services/file-management/{id}": {
+      "delete": {
+        "operationId": "FileManagementController_deleteFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "File deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete file",
+        "tags": [
+          "File Management"
+        ]
+      }
+    },
+    "/api/services/file-types": {
+      "get": {
+        "operationId": "FileTypeController_getFileTypes",
+        "parameters": [
+          {
+            "description": "Filter by active status",
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FileTypeResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "File types retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all file types",
+        "tags": [
+          "File Management"
         ]
       }
     },
