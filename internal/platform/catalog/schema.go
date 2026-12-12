@@ -3,6 +3,7 @@ package catalog
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/victorx98/sa2-cli/contracts"
@@ -162,4 +163,47 @@ func resolveComponent(raw json.RawMessage, group string, components map[string]j
 		seen[name] = true
 		raw = components[strings.NewReplacer("~1", "/", "~0", "~").Replace(name)]
 	}
+}
+
+// Parameter is a path or query parameter declared by an operation.
+type Parameter struct {
+	Name     string          `json:"name"`
+	In       string          `json:"in"`
+	Required bool            `json:"required"`
+	Schema   json.RawMessage `json:"schema"`
+}
+
+// PlacementParameters lists the path-level and operation-level parameters.
+func PlacementParameters(method, path string) ([]Parameter, error) {
+	return parameters(contracts.PlacementOpenAPI, method, path)
+}
+
+func parameters(raw []byte, method, path string) ([]Parameter, error) {
+	var document struct {
+		Paths map[string]map[string]json.RawMessage
+	}
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	item, ok := document.Paths[path]
+	operation, declared := item[strings.ToLower(method)]
+	if !ok || !declared {
+		return nil, api.ErrInvalidResponse
+	}
+	var shared, own []Parameter
+	if common, ok := item["parameters"]; ok && json.Unmarshal(common, &shared) != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	var op struct{ Parameters []Parameter }
+	if json.Unmarshal(operation, &op) != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	own = op.Parameters
+	result := append([]Parameter(nil), own...)
+	for _, p := range shared {
+		if !slices.ContainsFunc(own, func(o Parameter) bool { return o.Name == p.Name && o.In == p.In }) {
+			result = append(result, p)
+		}
+	}
+	return result, nil
 }
