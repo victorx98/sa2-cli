@@ -23,7 +23,9 @@ const (
 var notDeployed = &api.BusinessError{Status: http.StatusNotFound, Code: "PLACEMENT_API_NOT_DEPLOYED",
 	Message: "The selected SA2 environment does not provide this job or application API."}
 
-var Module = app.Module{Commands: []app.Command{
+// Module holds the hand-written jobs and applications commands and the groups
+// generated from the contract (referrals, bd, proxy and job-archive).
+var Module = app.Module{Commands: append([]app.Command{
 	{
 		Path:     "jobs",
 		Overview: "  jobs                                  Find and maintain job postings, read job market data",
@@ -55,7 +57,7 @@ var Module = app.Module{Commands: []app.Command{
 		},
 		Parser: app.ConfirmationParser(parseApplications),
 	},
-}}
+}, generatedCommands()...)}
 
 const jobsHelp = `sa2 jobs list --type direct|proxy|referral|bd [--keyword TEXT] [--company NAME[,NAME...]]
                [--title TITLE[,TITLE...]] [--category NAME[,NAME...]] [--country CC] [--location TEXT]
