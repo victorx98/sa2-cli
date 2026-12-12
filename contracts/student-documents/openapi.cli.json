@@ -1,0 +1,2763 @@
+{
+  "components": {
+    "schemas": {
+      "BillResumeRequestDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract ID",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor user ID",
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service type",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "contractId",
+          "mentorId"
+        ],
+        "type": "object"
+      },
+      "BookingMentorLookupDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameZh",
+          "type"
+        ],
+        "type": "object"
+      },
+      "CancelBillResumeRequestDto": {
+        "properties": {
+          "description": {
+            "description": "Description",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service type",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CounselorNoteCommentDto": {
+        "properties": {
+          "author": {
+            "description": "Note author. [备注人]",
+            "example": "Emma",
+            "type": "string"
+          },
+          "authorId": {
+            "description": "Author user ID. [备注人 ID]",
+            "example": "3f6e2f5a-3a3f-4f43-9c45-4d6df3c40f1f",
+            "type": "string"
+          },
+          "content": {
+            "description": "Note content. [备注内容]",
+            "example": "沟通顺畅，适合辅导后端岗位。",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stable comment ID. [备注 ID]",
+            "example": "3f6e2f5a-3a3f-4f43-9c45-4d6df3c40f1f",
+            "type": "string"
+          },
+          "status": {
+            "description": "Note status: good or bad. [备注状态]",
+            "enum": [
+              "good",
+              "bad"
+            ],
+            "example": "good",
+            "type": "string"
+          },
+          "time": {
+            "description": "Note time. [备注时间]",
+            "example": "2026.07.03 14:30:05",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "status"
+        ],
+        "type": "object"
+      },
+      "CounselorNoteDataDto": {
+        "properties": {
+          "comments": {
+            "description": "Counselor note comments. [导师备注列表]",
+            "items": {
+              "$ref": "#/components/schemas/CounselorNoteCommentDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "comments"
+        ],
+        "type": "object"
+      },
+      "ExpectedResumeFinalDto": {
+        "properties": {
+          "purpose": {
+            "enum": [
+              "mass",
+              "proxy",
+              "referral",
+              "bd"
+            ],
+            "type": "string"
+          },
+          "resumeId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "purpose",
+          "resumeId"
+        ],
+        "type": "object"
+      },
+      "FinalResumeFileDto": {
+        "properties": {
+          "billedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "billedBy": {
+            "type": "string"
+          },
+          "contractId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "finalPurposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "finalSetAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "mentorUserId": {
+            "type": "string"
+          },
+          "s3Key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studentUserId": {
+            "type": "string"
+          },
+          "untrackedJobTitleId": {
+            "description": "Selected role for a file awaiting market classification.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uploadedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentUserId",
+          "jobTitle",
+          "fileName",
+          "s3Key",
+          "status",
+          "uploadedBy",
+          "createdAt",
+          "updatedAt",
+          "finalPurposes"
+        ],
+        "type": "object"
+      },
+      "JobTitleProfileBenchmarkCategoryResponseDto": {
+        "properties": {
+          "name": {
+            "description": "Category key",
+            "enum": [
+              "communication_skills",
+              "spoken_english",
+              "technical_skills",
+              "emotion_intelligence_eq",
+              "proactive_mindset_work_ethic",
+              "problem_solving_critical_thinking",
+              "confidence_professionalism",
+              "job_strategy_execution",
+              "coachability_learning_agility"
+            ],
+            "example": "communication_skills",
+            "type": "string"
+          },
+          "score": {
+            "description": "Benchmark score (0-100)",
+            "example": 80,
+            "maximum": 100,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "score"
+        ],
+        "type": "object"
+      },
+      "JobTitleProfileBenchmarkResponseDto": {
+        "properties": {
+          "categories": {
+            "description": "Nine benchmark categories in canonical order",
+            "items": {
+              "$ref": "#/components/schemas/JobTitleProfileBenchmarkCategoryResponseDto"
+            },
+            "type": "array"
+          },
+          "updatedAt": {
+            "description": "Benchmark updated time (ISO string)",
+            "format": "date-time",
+            "type": "string"
+          },
+          "version": {
+            "description": "Benchmark schema version",
+            "example": 1,
+            "type": "number"
+          }
+        },
+        "required": [
+          "version",
+          "categories"
+        ],
+        "type": "object"
+      },
+      "JobTitleResponseDto": {
+        "properties": {
+          "createdBy": {
+            "description": "User ID who created this record",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdTime": {
+            "description": "Record creation time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Job title ID (UUID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "jobCategoryId": {
+            "description": "Job category ID",
+            "example": "software_engineer",
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedTime": {
+            "description": "Record last modification time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Job title name in English",
+            "example": "Senior Software Engineer",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameI18n": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferenceNameI18nDto"
+              }
+            ],
+            "description": "Raw per-locale names, null where no translation row exists"
+          },
+          "nameZh": {
+            "description": "Job title name in Chinese",
+            "example": "高级软件工程师",
+            "nullable": true,
+            "type": "string"
+          },
+          "profileBenchmark": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobTitleProfileBenchmarkResponseDto"
+              }
+            ],
+            "description": "Student profile benchmark payload",
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "description": "Job title status",
+            "example": "active",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "User ID who last updated this record",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameEn",
+          "nameZh",
+          "nameI18n",
+          "status",
+          "jobCategoryId",
+          "createdTime",
+          "modifiedTime",
+          "createdBy",
+          "updatedBy"
+        ],
+        "type": "object"
+      },
+      "MarketResumeFileDto": {
+        "properties": {
+          "billedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "billedBy": {
+            "type": "string"
+          },
+          "canChangeMarket": {
+            "type": "boolean"
+          },
+          "contractId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "finalPurposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "finalSetAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "groupVersion": {
+            "type": "string"
+          },
+          "hasText": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "mentorName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeListDisplayNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "mentorUserId": {
+            "type": "string"
+          },
+          "purposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "reviewPurposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "s3Key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "studentUserId": {
+            "type": "string"
+          },
+          "untrackedJobTitleId": {
+            "description": "Selected role for a file awaiting market classification.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "uploadedBy": {
+            "type": "string"
+          },
+          "uploadedName": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeListDisplayNameDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "studentUserId",
+          "jobTitle",
+          "fileName",
+          "s3Key",
+          "status",
+          "uploadedBy",
+          "createdAt",
+          "updatedAt",
+          "finalPurposes",
+          "canChangeMarket",
+          "purposes",
+          "hasText",
+          "uploadedName",
+          "mentorName"
+        ],
+        "type": "object"
+      },
+      "MentorJobTitleResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Mentor job title ID",
+            "type": "string"
+          },
+          "jobCategoryId": {
+            "description": "Job category ID",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitleId": {
+            "description": "Job title ID",
+            "type": "string"
+          },
+          "jobTitleNameEn": {
+            "description": "Job title name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitleNameZh": {
+            "description": "Job title name in Chinese",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitleStatus": {
+            "description": "Job title status",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor ID",
+            "type": "string"
+          },
+          "normalJobTitle": {
+            "description": "Normalized job title",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mentorId",
+          "jobTitleId",
+          "createdAt",
+          "updatedAt",
+          "jobTitleNameEn",
+          "jobTitleNameZh",
+          "normalJobTitle",
+          "jobTitleStatus",
+          "jobCategoryId"
+        ],
+        "type": "object"
+      },
+      "MentorSummaryResponseDto": {
+        "properties": {
+          "briefIntro": {
+            "description": "Brief introduction",
+            "type": "string"
+          },
+          "company": {
+            "description": "Company info",
+            "example": {
+              "id": "3f6e2f5a-3a3f-4f43-9c45-4d6df3c40f1f",
+              "name_en": "Acme Inc.",
+              "name_zh": "艾克米"
+            },
+            "type": "object"
+          },
+          "counselorNote": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CounselorNoteDataDto"
+              }
+            ],
+            "description": "Counselor-only internal notes about the mentor. [仅顾问可见的导师备注]",
+            "nullable": true,
+            "type": "object"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "domain": {
+            "description": "Professional coaching domains",
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "description": "Email address",
+            "type": "string"
+          },
+          "familarSkills": {
+            "description": "Familiar skills",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "gender": {
+            "description": "Gender",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "Mentor ID",
+            "type": "string"
+          },
+          "level": {
+            "description": "Mentor level",
+            "type": "string"
+          },
+          "location": {
+            "description": "Location",
+            "type": "string"
+          },
+          "mentorJobTitles": {
+            "description": "Mentor job titles",
+            "items": {
+              "$ref": "#/components/schemas/MentorJobTitleResponseDto"
+            },
+            "type": "array"
+          },
+          "modifiedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "type": "string"
+          },
+          "onboardingResume": {
+            "description": "Active resume uploaded during mentor onboarding, if any. [导师入驻时上传的有效简历，如有]",
+            "example": {
+              "fileId": "7a1b2c3d-4e5f-6789-abcd-ef0123456789",
+              "fileSize": 102400,
+              "inviteId": "3f6e2f5a-3a3f-4f43-9c45-4d6df3c40f1f",
+              "name": "resume.pdf"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "previousCompanies": {
+            "description": "Previous companies from work experience records",
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "providedServices": {
+            "description": "Provided services",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rating": {
+            "description": "Mentor rating",
+            "nullable": true,
+            "type": "number"
+          },
+          "referral": {
+            "description": "Referral source or capability flag",
+            "nullable": true,
+            "type": "string"
+          },
+          "school": {
+            "description": "School",
+            "type": "string"
+          },
+          "serviceRatings": {
+            "description": "Service grades keyed by service code. Values: unsatisfactory, satisfactory, excellent. Visible to admin and counselor only.",
+            "example": {
+              "gap_analysis": "excellent",
+              "resume_revision": "satisfactory"
+            },
+            "nullable": true,
+            "type": "object"
+          },
+          "serviceTags": {
+            "description": "Mentor service tags, includes referral capability when applicable",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Mentor status",
+            "type": "string"
+          },
+          "title": {
+            "description": "Mentor job title",
+            "type": "string"
+          },
+          "totalWorkYears": {
+            "description": "Total work years",
+            "nullable": true,
+            "type": "number"
+          },
+          "type": {
+            "description": "Mentor type",
+            "type": "string"
+          },
+          "userEducations": {
+            "description": "User education records",
+            "items": {
+              "$ref": "#/components/schemas/UserEducationResponseDto"
+            },
+            "type": "array"
+          },
+          "userId": {
+            "description": "Associated user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "createdAt",
+          "modifiedAt",
+          "email"
+        ],
+        "type": "object"
+      },
+      "MigrateProxyFileRequestDto": {
+        "properties": {
+          "jobTitleId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "marketCode": {
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
+          "purposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "marketCode",
+          "jobTitleId",
+          "purposes"
+        ],
+        "type": "object"
+      },
+      "MigratedProxyFileDto": {
+        "properties": {
+          "resumeId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId"
+        ],
+        "type": "object"
+      },
+      "ReferenceNameI18nDto": {
+        "properties": {
+          "en": {
+            "description": "English name, null when untranslated",
+            "nullable": true,
+            "type": "string"
+          },
+          "zh": {
+            "description": "Chinese name, null when untranslated",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "zh",
+          "en"
+        ],
+        "type": "object"
+      },
+      "ReplaceMarketJobTitleRequestDto": {
+        "properties": {
+          "jobTitleId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobTitleId"
+        ],
+        "type": "object"
+      },
+      "ResumeAtsScoreEnvelopeDto": {
+        "properties": {
+          "code": {
+            "type": "number"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ResumeAtsScoreResponseDto"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ResumeAtsScoreResponseDto": {
+        "properties": {
+          "checkedAt": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "savedAt": {
+            "description": "When this score was persisted; null for a freshly computed, unsaved score",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId",
+          "fileName",
+          "jobTitle",
+          "checkedAt",
+          "result",
+          "savedAt"
+        ],
+        "type": "object"
+      },
+      "ResumeCapabilitiesDto": {
+        "properties": {
+          "addJob": {
+            "type": "boolean"
+          },
+          "manage": {
+            "type": "boolean"
+          },
+          "upload": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "manage",
+          "upload",
+          "addJob"
+        ],
+        "type": "object"
+      },
+      "ResumeFinalEnvelopeDto": {
+        "properties": {
+          "code": {
+            "enum": [
+              200
+            ],
+            "type": "number"
+          },
+          "data": {
+            "$ref": "#/components/schemas/FinalResumeFileDto"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ResumeListDisplayNameDto": {
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "en",
+          "zh"
+        ],
+        "type": "object"
+      },
+      "ResumeMarketGroupDto": {
+        "properties": {
+          "atsScore": {
+            "description": "Highest saved ATS score among this group's current purpose finals. Omitted without ATS access.",
+            "nullable": true,
+            "type": "number"
+          },
+          "groupVersion": {
+            "type": "string"
+          },
+          "jobTitleId": {
+            "type": "string"
+          },
+          "jobTitleStatus": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameZh": {
+            "type": "string"
+          },
+          "positionKey": {
+            "type": "string"
+          },
+          "resumes": {
+            "items": {
+              "$ref": "#/components/schemas/MarketResumeFileDto"
+            },
+            "type": "array"
+          },
+          "trackId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nameEn",
+          "nameZh",
+          "resumes"
+        ],
+        "type": "object"
+      },
+      "ResumeSavedAtsScoreEnvelopeDto": {
+        "properties": {
+          "code": {
+            "type": "number"
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeAtsScoreResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ResumeTextEnvelopeDto": {
+        "properties": {
+          "code": {
+            "enum": [
+              200
+            ],
+            "example": 200,
+            "type": "number"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ResumeTextResponseDto"
+          },
+          "message": {
+            "example": "Success",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ResumeTextResponseDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "resumeId": {
+            "type": "string"
+          },
+          "text": {
+            "description": "Parsed resume plain text. [解析后的简历纯文本]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId",
+          "fileName",
+          "text"
+        ],
+        "type": "object"
+      },
+      "ServiceBalanceResponseDto": {
+        "properties": {
+          "availableQuantity": {
+            "description": "Available quantity",
+            "type": "number"
+          },
+          "consumedQuantity": {
+            "description": "Consumed quantity",
+            "type": "number"
+          },
+          "heldQuantity": {
+            "description": "Held quantity",
+            "type": "number"
+          },
+          "serviceType": {
+            "description": "Service type",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "totalQuantity": {
+            "description": "Total quantity",
+            "type": "number"
+          }
+        },
+        "required": [
+          "studentId",
+          "serviceType",
+          "totalQuantity",
+          "consumedQuantity",
+          "heldQuantity",
+          "availableQuantity"
+        ],
+        "type": "object"
+      },
+      "SetFinalRequestDto": {
+        "properties": {
+          "cancelLegacy": {
+            "description": "Explicitly cancel the legacy flag on this file only.",
+            "type": "boolean"
+          },
+          "description": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "expectedFinals": {
+            "description": "Holder observed for every selected purpose. Required to replace an existing holder.",
+            "items": {
+              "$ref": "#/components/schemas/ExpectedResumeFinalDto"
+            },
+            "type": "array"
+          },
+          "expectedGroupVersion": {
+            "description": "Position revision displayed when the dialog opened",
+            "type": "string"
+          },
+          "expectedLegacyFinalIds": {
+            "description": "Unresolved legacy files shown in the confirmation dialog for this group.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "purposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array",
+            "uniqueItems": true
+          },
+          "resolveConflict": {
+            "description": "Explicitly choose the winner among historical candidates",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "SetResumeMarketRequestDto": {
+        "properties": {
+          "expectedDestinationVersion": {
+            "description": "Destination revision, or empty for a new group",
+            "type": "string"
+          },
+          "expectedGroupVersion": {
+            "type": "string"
+          },
+          "marketCode": {
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
+          "purposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "marketCode"
+        ],
+        "type": "object"
+      },
+      "StagedResumeUploadDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "s3Key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName",
+          "s3Key"
+        ],
+        "type": "object"
+      },
+      "StudentContractsWithStatsResponseDto": {
+        "properties": {
+          "data": {
+            "description": "All contracts for the student [该学生的全部合同]",
+            "items": {
+              "items": {
+                "type": "studentContractWithDatesItemDto"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "earliestSigningDate": {
+            "description": "Earliest contract signing date (最早合同签约日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latestContractEndDate": {
+            "description": "Latest contract end date (最晚合同结束日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "UnlinkedProxyResumeDto": {
+        "properties": {
+          "fileName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fileName"
+        ],
+        "type": "object"
+      },
+      "UpdateResumePurposesRequestDto": {
+        "properties": {
+          "add": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "remove": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "add",
+          "remove"
+        ],
+        "type": "object"
+      },
+      "UploadResumeRequestDto": {
+        "properties": {
+          "addMarketJob": {
+            "description": "Add the selected job to this market during upload if needed.",
+            "type": "boolean"
+          },
+          "contractId": {
+            "description": "Contract associated with this resume at upload",
+            "format": "uuid",
+            "type": "string"
+          },
+          "fileName": {
+            "description": "File name",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Job title",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "jobTitleId": {
+            "description": "Reference job title ID",
+            "type": "string"
+          },
+          "marketCode": {
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
+          "purposes": {
+            "items": {
+              "enum": [
+                "mass",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "s3Key": {
+            "description": "S3 object key",
+            "example": "resumes/resume.pdf",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "studentUserId": {
+            "description": "Student user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketCode",
+          "studentUserId",
+          "jobTitle",
+          "jobTitleId",
+          "fileName",
+          "s3Key"
+        ],
+        "type": "object"
+      },
+      "UserEducationResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "degreeLevel": {
+            "description": "Degree level",
+            "nullable": true,
+            "type": "string"
+          },
+          "endDate": {
+            "description": "End date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "gpa": {
+            "description": "GPA",
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "description": "Education record ID",
+            "type": "string"
+          },
+          "isCurrent": {
+            "description": "Currently enrolled",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "majorId": {
+            "description": "Major ID",
+            "nullable": true,
+            "type": "string"
+          },
+          "majorNameEn": {
+            "description": "Major name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "majorNameZh": {
+            "description": "Major name in Chinese",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolId": {
+            "description": "School ID",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolNameEn": {
+            "description": "School name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolNameZh": {
+            "description": "School name in Chinese",
+            "nullable": true,
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "description": "Associated user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "schoolId",
+          "majorId",
+          "degreeLevel",
+          "startDate",
+          "endDate",
+          "isCurrent",
+          "gpa",
+          "createdAt",
+          "updatedAt",
+          "schoolNameZh",
+          "schoolNameEn",
+          "majorNameZh",
+          "majorNameEn"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/contracts/students/{studentId}/with-stats": {
+      "get": {
+        "description": "Retrieve all contracts for a student from contracts table, with earliest signing_date and latest contract_end_date. [按学生ID查询全部合同，并返回最早签约日与最晚结束日统计]",
+        "operationId": "ContractsController_getStudentContractsWithStats",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentContractsWithStatsResponseDto"
+                }
+              }
+            },
+            "description": "Student contracts with stats retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid student ID format"
+          },
+          "403": {
+            "description": "Not allowed to view this student's contracts"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all contracts for a student with date stats",
+        "tags": [
+          "Contracts"
+        ]
+      }
+    },
+    "/api/mentors/find": {
+      "get": {
+        "operationId": "MentorsController_findMentors",
+        "parameters": [
+          {
+            "description": "Search keyword to filter mentors",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter mentors by student ID",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Number of items to return (page size)",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Filter mentors by active pricing type",
+            "in": "query",
+            "name": "pricingType",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter mentors by active recommendation-letter package type",
+            "in": "query",
+            "name": "packageType",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter mentors by mentor status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "example": "active",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "purpose",
+            "required": false,
+            "schema": {
+              "enum": [
+                "session-booking"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Exact active mentor for booking options",
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/MentorSummaryResponseDto"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "items": {
+                        "$ref": "#/components/schemas/BookingMentorLookupDto"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Mentor name and ID for session-booking lookups, full summaries for general searches"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "find mentor",
+        "tags": [
+          "Mentors"
+        ]
+      }
+    },
+    "/api/reference/job-titles/{id}": {
+      "get": {
+        "operationId": "JobTitlesController_getById",
+        "parameters": [
+          {
+            "description": "Job title ID",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "example": "senior_software_engineer",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobTitleResponseDto"
+                }
+              }
+            },
+            "description": "Job title retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a job title by ID",
+        "tags": [
+          "Reference/JobTitles"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/capabilities": {
+      "get": {
+        "operationId": "ResumeController_capabilities",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeCapabilitiesDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/history": {
+      "get": {
+        "operationId": "ResumeController_listHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResumeMarketGroupDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/markets/{marketCode}/jobs/hidden": {
+      "get": {
+        "operationId": "ResumeController_listHiddenMarketTabs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "marketCode",
+            "required": true,
+            "schema": {
+              "enum": [
+                "domestic",
+                "overseas"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List suppressed resume tab job title IDs",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/markets/{marketCode}/jobs/{jobTitleId}": {
+      "delete": {
+        "operationId": "ResumeController_deleteMarketJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "marketCode",
+            "required": true,
+            "schema": {
+              "enum": [
+                "domestic",
+                "overseas"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "jobTitleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Job tab suppressed in resume management"
+          },
+          "409": {
+            "description": "The job is unavailable or has resumes"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hide an empty job tab or remove an empty market-only job",
+        "tags": [
+          "Resume Management"
+        ]
+      },
+      "patch": {
+        "operationId": "ResumeController_replaceMarketJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "marketCode",
+            "required": true,
+            "schema": {
+              "enum": [
+                "domestic",
+                "overseas"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "jobTitleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplaceMarketJobTitleRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Job replaced in the current market"
+          },
+          "409": {
+            "description": "The source job changed or the destination is in use"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace a market-only job and transfer its resumes",
+        "tags": [
+          "Resume Management"
+        ]
+      },
+      "put": {
+        "operationId": "ResumeController_addMarketJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "marketCode",
+            "required": true,
+            "schema": {
+              "enum": [
+                "domestic",
+                "overseas"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "jobTitleId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/markets/{marketCode}/management": {
+      "get": {
+        "operationId": "ResumeController_listMarketManagement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "marketCode",
+            "required": true,
+            "schema": {
+              "enum": [
+                "domestic",
+                "overseas"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResumeMarketGroupDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/proxy-materials": {
+      "get": {
+        "operationId": "ResumeController_proxyMaterials",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UnlinkedProxyResumeDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/proxy-materials/{fileId}/duplicate": {
+      "delete": {
+        "operationId": "ResumeController_discardDuplicateProxyFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "409": {
+            "description": "The duplicate no longer exists or the file is referenced."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/proxy-materials/{fileId}/migrate": {
+      "post": {
+        "operationId": "ResumeController_migrateProxyFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "fileId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MigrateProxyFileRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MigratedProxyFileDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "409": {
+            "description": "The file is referenced or conflicts with an existing resume."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/stage-upload": {
+      "post": {
+        "operationId": "ResumeController_stageUpload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-idempotency-key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StagedResumeUploadDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/{resumeId}/market": {
+      "put": {
+        "operationId": "ResumeController_setResumeMarket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetResumeMarketRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Resume market updated"
+          },
+          "409": {
+            "description": "The resume is final"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a non-final resume to a market",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/student/{studentId}/{resumeId}/purposes": {
+      "patch": {
+        "operationId": "ResumeController_updateResumePurposes",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateResumePurposesRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update purposes on a student resume",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/upload": {
+      "post": {
+        "operationId": "ResumeController_uploadResume",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-idempotency-key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadResumeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Resume uploaded successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload resume",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}": {
+      "delete": {
+        "operationId": "ResumeController_deleteResume",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resume deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete resume",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/ats-score": {
+      "get": {
+        "operationId": "ResumeController_getSavedResumeAtsScore",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeSavedAtsScoreEnvelopeDto"
+                }
+              }
+            },
+            "description": "Saved ATS score, or null when this resume has none"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the saved ATS score for a resume",
+        "tags": [
+          "Resume Management"
+        ]
+      },
+      "post": {
+        "operationId": "ResumeController_scoreResumeWithAts",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeAtsScoreEnvelopeDto"
+                }
+              }
+            },
+            "description": "ATS score retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Score resume with the SA ATS engine",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/ats-score/save": {
+      "post": {
+        "operationId": "ResumeController_saveResumeAtsScore",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeAtsScoreEnvelopeDto"
+                }
+              }
+            },
+            "description": "ATS score saved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recompute and save the ATS score for a final resume",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/bill": {
+      "post": {
+        "operationId": "ResumeController_billResume",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillResumeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Resume billed successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bill resume to mentor",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/cancel-bill": {
+      "post": {
+        "operationId": "ResumeController_cancelBillResume",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelBillResumeRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Resume billing cancelled successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel resume billing",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/cancel-final": {
+      "post": {
+        "operationId": "ResumeController_cancelFinal",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFinalRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeFinalEnvelopeDto"
+                }
+              }
+            },
+            "description": "Selected final purposes canceled"
+          },
+          "409": {
+            "description": "Refresh the group and confirm its current final files."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel final status",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/set-final": {
+      "post": {
+        "operationId": "ResumeController_setFinal",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFinalRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeFinalEnvelopeDto"
+                }
+              }
+            },
+            "description": "Selected final purposes assigned"
+          },
+          "409": {
+            "description": "Refresh the group and confirm its current final files."
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set resume as final version",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/services/resumes/{resumeId}/text": {
+      "get": {
+        "description": "Returns stored resume text, or extracts it from the uploaded file when missing. [返回已解析的简历文本；若缺失则从上传文件提取]",
+        "operationId": "ResumeController_getResumeText",
+        "parameters": [
+          {
+            "description": "Resume ID",
+            "in": "path",
+            "name": "resumeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumeTextEnvelopeDto"
+                }
+              }
+            },
+            "description": "Resume text retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get parsed resume text",
+        "tags": [
+          "Resume Management"
+        ]
+      }
+    },
+    "/api/students/{studentId}/contracts/{contractId}/entitlements/{serviceType}/balance": {
+      "get": {
+        "operationId": "CounselorStudentContractController_getExactContractBalance",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "contractId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "serviceType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceBalanceResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the stored balance of one contract entitlement",
+        "tags": [
+          "Counselor Portal"
+        ]
+      }
+    }
+  }
+}
