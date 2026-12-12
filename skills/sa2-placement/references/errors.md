@@ -4,7 +4,7 @@
 
 | 错误码 | 含义 | 动作 |
 | --- | --- | --- |
-| `PLACEMENT_OUTCOME_UNKNOWN` | 写操作已发出，但没有收到可确认的结果 | 不要重复提交。岗位用 `jobs list` 按关键词或 `--job-ids` 回查；投递用 `applications history` 查看最新状态，再报告实际结果 |
+| `PLACEMENT_OUTCOME_UNKNOWN` | 写操作已发出，但没有收到可确认的结果 | 不要重复提交。岗位用 `jobs list` 按关键词或 `--job-ids` 回查；投递用 `applications history` 查看最新状态；内推企业、保岗企业、代投学生和问卷用对应的 `get` 或 `list` 回查，再报告实际结果。批量推荐和代投投递还要核对学生的权益是否被重复扣除 |
 | `STALE_APPLICATION` | 预览之后投递状态被改过，`error.lastStatus` 是现在的状态 | 重新预览，向用户说明变化并重新取得同意 |
 | `APPLICATION_NOT_FOUND` | 在该学生名下找不到这条投递 | 用 `applications list --student-id` 核对学生和投递 ID；可能是学生选错或当前身份看不到 |
 | `JOB_NOT_FOUND` | 该投递类型下没有这个在架岗位 | 核对岗位 ID 和 `--type`；岗位可能已经下架 |

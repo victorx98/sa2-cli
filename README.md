@@ -148,7 +148,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 文件上传与下载 | `files` | [sa2-files](skills/sa2-files/SKILL.md) |
 | 基础数据与服务类型 | `reference`、`service-types` | [sa2-settings](skills/sa2-settings/SKILL.md) |
 | 合同、学生权益与产品 SOP | `contracts`、`entitlements`、`products` | [sa2-contracts](skills/sa2-contracts/SKILL.md) |
-| 岗位与投递 | `jobs`、`applications` | [sa2-placement](skills/sa2-placement/SKILL.md) |
+| 岗位、投递、内推、BD/保岗、代投与岗位归档 | `jobs`、`applications`、`referrals`、`bd`、`proxy`、`job-archive` | [sa2-placement](skills/sa2-placement/SKILL.md) |
 | 学生简历库 | `resumes` | [sa2-resumes](skills/sa2-resumes/SKILL.md) |
 | 学生推荐信 | `recomm-letters` | [sa2-recomm-letters](skills/sa2-recomm-letters/SKILL.md) |
 | 学生文件与服务文档 | `student-files` | [sa2-student-files](skills/sa2-student-files/SKILL.md) |
