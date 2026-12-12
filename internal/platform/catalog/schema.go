@@ -3,7 +3,9 @@ package catalog
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
+	"sync"
 
 	"github.com/victorx98/sa2-cli/contracts"
 	"github.com/victorx98/sa2-cli/internal/platform/api"
@@ -162,4 +164,60 @@ func resolveComponent(raw json.RawMessage, group string, components map[string]j
 		seen[name] = true
 		raw = components[strings.NewReplacer("~1", "/", "~0", "~").Replace(name)]
 	}
+}
+
+// Parameter is a path or query parameter declared by an operation.
+type Parameter struct {
+	Name     string          `json:"name"`
+	In       string          `json:"in"`
+	Required bool            `json:"required"`
+	Schema   json.RawMessage `json:"schema"`
+}
+
+// PlacementParameters lists the path-level and operation-level parameters.
+func PlacementParameters(method, path string) ([]Parameter, error) {
+	paths, err := placementPaths()
+	if err != nil {
+		return nil, err
+	}
+	return parameters(paths, method, path)
+}
+
+// The placement commands read many operations when the registry is built, so
+// the document is decoded once per process rather than once per operation.
+var placementPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
+	return decodePaths(contracts.PlacementOpenAPI)
+})
+
+func decodePaths(raw []byte) (map[string]map[string]json.RawMessage, error) {
+	var document struct {
+		Paths map[string]map[string]json.RawMessage
+	}
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	return document.Paths, nil
+}
+
+func parameters(paths map[string]map[string]json.RawMessage, method, path string) ([]Parameter, error) {
+	item, ok := paths[path]
+	operation, declared := item[strings.ToLower(method)]
+	if !ok || !declared {
+		return nil, api.ErrInvalidResponse
+	}
+	var shared []Parameter
+	if common, ok := item["parameters"]; ok && json.Unmarshal(common, &shared) != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	var op struct{ Parameters []Parameter }
+	if json.Unmarshal(operation, &op) != nil {
+		return nil, api.ErrInvalidResponse
+	}
+	result := append([]Parameter(nil), op.Parameters...)
+	for _, p := range shared {
+		if !slices.ContainsFunc(op.Parameters, func(o Parameter) bool { return o.Name == p.Name && o.In == p.In }) {
+			result = append(result, p)
+		}
+	}
+	return result, nil
 }

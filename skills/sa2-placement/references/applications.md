@@ -13,7 +13,7 @@ sa2 applications emails --id ID
 - `--scope mine` 只看当前顾问作为主顾问的学生，`all` 看全部可见记录。`--status` 可以用逗号写多个状态。
 - 列表默认省略岗位描述等长字段，需要时加 `--full`。按 `page` 和 `totalPages` 翻页。
 - `history` 按时间顺序返回状态变化，含变更人、来源（`manual` 或 `ai`）和原因。
-- `emails` 返回代投投递关联的发信、回信和 AI 状态建议。本版本还不能采纳 AI 建议。
+- `emails` 返回代投投递关联的发信、回信和 AI 状态建议。采纳建议见[代投](proxy.md)。
 
 ## 状态
 

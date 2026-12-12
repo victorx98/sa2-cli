@@ -31,7 +31,7 @@ PR 检查子集形态并运行测试。主分支 CI 默认校验仓库内的快�
 
 合同、权益和产品快照使用 `contracts/student-contracts/source.json` 和 `-bundle student-contracts`。命令 `sa2 contracts schema` 离线读取该快照中的合同更新请求。
 
-岗位与投递快照使用 `contracts/placement/source.json` 和 `-bundle placement`。命令 `sa2 jobs schema` 和 `sa2 applications schema` 离线读取新建岗位和投递状态变更的请求结构。
+岗位与投递快照使用 `contracts/placement/source.json` 和 `-bundle placement`。命令 `sa2 jobs schema`、`sa2 applications schema` 以及 `referrals`、`bd`、`proxy`、`job-archive` 各组的 `schema --operation NAME` 离线读取请求结构。这四组命令的路径和查询参数也直接取自该快照，新增接口时先加入 `operations.json` 并重新生成快照。
 
 GAP 分析快照使用 `contracts/gap-analysis/source.json` 和 `-bundle gap-analysis`。命令 `sa2 gap schema --operation "eval patch-section"` 离线读取请求结构。
 
