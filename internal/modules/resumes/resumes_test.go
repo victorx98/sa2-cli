@@ -42,6 +42,11 @@ type route struct {
 	path    string
 }
 
+// resumeRoute excludes routes that sibling commands own in the shared bundle.
+func resumeRoute(path string) bool {
+	return !strings.HasPrefix(path, "/api/services/recomm-letter") && path != "/api/files/upload"
+}
+
 // pinnedRoutes reads the routes from the embedded contract snapshot.
 func pinnedRoutes(t *testing.T) []route {
 	t.Helper()
@@ -433,6 +438,9 @@ func TestEveryPinnedRouteIsUsed(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, r := range f.routes {
+		if !resumeRoute(r.path) {
+			continue
+		}
 		if !f.used[r.method+" "+r.path] {
 			t.Errorf("pinned route never used: %s %s", r.method, r.path)
 		}

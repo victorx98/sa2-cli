@@ -1,6 +1,77 @@
 {
   "components": {
     "schemas": {
+      "AvailableTypesResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Available letter types",
+            "items": {
+              "$ref": "#/components/schemas/RecommLetterTypeResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvailableTypesSummaryDto"
+              }
+            ],
+            "description": "Statistics summary"
+          }
+        },
+        "required": [
+          "data",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "AvailableTypesSummaryDto": {
+        "properties": {
+          "online": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LetterTypeStatisticsDto"
+              }
+            ],
+            "description": "Online letter statistics"
+          },
+          "paper": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LetterTypeStatisticsDto"
+              }
+            ],
+            "description": "Paper letter statistics"
+          }
+        },
+        "required": [
+          "online",
+          "paper"
+        ],
+        "type": "object"
+      },
+      "BillRecommLetterRequestDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract ID",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractId",
+          "mentorId"
+        ],
+        "type": "object"
+      },
       "BillResumeRequestDto": {
         "properties": {
           "contractId": {
@@ -57,6 +128,16 @@
           "nameZh",
           "type"
         ],
+        "type": "object"
+      },
+      "CancelBillRecommLetterRequestDto": {
+        "properties": {
+          "description": {
+            "description": "Description",
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "CancelBillResumeRequestDto": {
@@ -383,6 +464,25 @@
           "modifiedTime",
           "createdBy",
           "updatedBy"
+        ],
+        "type": "object"
+      },
+      "LetterTypeStatisticsDto": {
+        "properties": {
+          "available": {
+            "description": "Available count",
+            "example": 2,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "available"
         ],
         "type": "object"
       },
@@ -832,6 +932,71 @@
         },
         "required": [
           "resumeId"
+        ],
+        "type": "object"
+      },
+      "RecommLetterTypeResponseDto": {
+        "properties": {
+          "active": {
+            "description": "Active status",
+            "example": true,
+            "type": "boolean"
+          },
+          "children": {
+            "description": "Child types",
+            "items": {
+              "$ref": "#/components/schemas/RecommLetterTypeResponseDto"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "description": "Created timestamp",
+            "example": "2024-01-01T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Type ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "type": "string"
+          },
+          "parentId": {
+            "description": "Parent type ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceTypeCode": {
+            "description": "Service type code",
+            "example": "External",
+            "type": "string"
+          },
+          "typeCode": {
+            "description": "Type code",
+            "example": "online_recomm_letter_package",
+            "type": "string"
+          },
+          "typeName": {
+            "description": "Type name",
+            "example": "网申推荐信(Package)",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated timestamp",
+            "example": "2024-01-01T00:00:00.000Z",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "typeCode",
+          "typeName",
+          "serviceTypeCode",
+          "active",
+          "children",
+          "createdAt",
+          "updatedAt"
         ],
         "type": "object"
       },
@@ -1301,6 +1466,46 @@
         ],
         "type": "object"
       },
+      "UploadRecommLetterRequestDto": {
+        "properties": {
+          "fileName": {
+            "description": "File name",
+            "maxLength": 500,
+            "type": "string"
+          },
+          "letterTypeId": {
+            "description": "Letter Type ID",
+            "type": "string"
+          },
+          "packageTypeId": {
+            "description": "Package Type ID",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "S3 object key",
+            "example": "recomm-letters/letter.pdf",
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service type",
+            "maxLength": 50,
+            "type": "string"
+          },
+          "studentUserId": {
+            "description": "Student user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentUserId",
+          "letterTypeId",
+          "serviceType",
+          "fileName",
+          "s3Key"
+        ],
+        "type": "object"
+      },
       "UploadResumeRequestDto": {
         "properties": {
           "addMarketJob": {
@@ -1527,6 +1732,45 @@
         ]
       }
     },
+    "/api/files/upload": {
+      "post": {
+        "operationId": "S3FileController_uploadFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "folder": {
+                    "description": "S3 folder prefix (default: uploads)",
+                    "example": "resumes",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Upload file to S3",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
     "/api/mentors/find": {
       "get": {
         "operationId": "MentorsController_findMentors",
@@ -1679,6 +1923,256 @@
         "summary": "Get a job title by ID",
         "tags": [
           "Reference/JobTitles"
+        ]
+      }
+    },
+    "/api/services/recomm-letter-types": {
+      "get": {
+        "description": "Retrieve recommendation letter types as tree structure with parent-children relationships, optionally filtered by service type code",
+        "operationId": "RecommLetterTypesController_getTypes",
+        "parameters": [
+          {
+            "description": "Filter by service type code (e.g., External, Internal)",
+            "in": "query",
+            "name": "serviceTypeCode",
+            "required": false,
+            "schema": {
+              "example": "External",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RecommLetterTypeResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Types retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get recommendation letter types",
+        "tags": [
+          "Recommendation Letter Types"
+        ]
+      }
+    },
+    "/api/services/recomm-letter-types/{studentId}/available": {
+      "get": {
+        "description": "Retrieve recommendation letter types that student can still upload based on contract balance with statistics summary",
+        "operationId": "RecommLetterTypesController_getAvailableTypes",
+        "parameters": [
+          {
+            "description": "Student user ID",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailableTypesResponseDto"
+                }
+              }
+            },
+            "description": "Available types retrieved successfully with statistics"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get available recommendation letter types for student",
+        "tags": [
+          "Recommendation Letter Types"
+        ]
+      }
+    },
+    "/api/services/recomm-letters/student/{studentUserId}": {
+      "get": {
+        "operationId": "RecommLetterController_listRecommLettersByStudent",
+        "parameters": [
+          {
+            "description": "Student user ID",
+            "in": "path",
+            "name": "studentUserId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recommendation letters retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student recommendation letters",
+        "tags": [
+          "Recommendation Letter Management"
+        ]
+      }
+    },
+    "/api/services/recomm-letters/upload": {
+      "post": {
+        "operationId": "RecommLetterController_uploadRecommLetter",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UploadRecommLetterRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Recommendation letter uploaded successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload recommendation letter (counselor only)",
+        "tags": [
+          "Recommendation Letter Management"
+        ]
+      }
+    },
+    "/api/services/recomm-letters/{letterId}": {
+      "delete": {
+        "operationId": "RecommLetterController_deleteRecommLetter",
+        "parameters": [
+          {
+            "description": "Recommendation letter ID",
+            "in": "path",
+            "name": "letterId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recommendation letter deleted successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete recommendation letter (counselor only)",
+        "tags": [
+          "Recommendation Letter Management"
+        ]
+      }
+    },
+    "/api/services/recomm-letters/{letterId}/bill": {
+      "post": {
+        "operationId": "RecommLetterController_billRecommLetter",
+        "parameters": [
+          {
+            "description": "Recommendation letter ID",
+            "in": "path",
+            "name": "letterId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillRecommLetterRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Recommendation letter billed successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bill recommendation letter to mentor (counselor only)",
+        "tags": [
+          "Recommendation Letter Management"
+        ]
+      }
+    },
+    "/api/services/recomm-letters/{letterId}/cancel-bill": {
+      "post": {
+        "operationId": "RecommLetterController_cancelBillRecommLetter",
+        "parameters": [
+          {
+            "description": "Recommendation letter ID",
+            "in": "path",
+            "name": "letterId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelBillRecommLetterRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Recommendation letter billing cancelled successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel recommendation letter billing (counselor only)",
+        "tags": [
+          "Recommendation Letter Management"
         ]
       }
     },

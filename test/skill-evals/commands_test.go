@@ -59,6 +59,8 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-resumes", "resumes list --student-id " + id, app.Authenticated},
 		{"sa2-resumes", "resumes set-final --student-id " + id + " --resume-id " + id + " --purposes mass --out final.plan", app.Authenticated},
 		{"sa2-resumes", "resumes bill --plan bill.plan --confirm", app.Authenticated},
+		{"sa2-recomm-letters", "recomm-letters list --student-id " + id, app.Authenticated},
+		{"sa2-recomm-letters", "recomm-letters bill --student-id " + id + " --letter-id " + id + " --contract-id " + id + " --mentor-id " + id + " --out bill.plan", app.Authenticated},
 	}
 	registry := commands.Registry()
 	covered := map[string]bool{}
