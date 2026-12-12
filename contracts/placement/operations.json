@@ -1,0 +1,18 @@
+[
+  { "method": "get", "path": "/api/query/placement/jobs" },
+  { "method": "get", "path": "/api/query/placement/jobs/total" },
+  { "method": "post", "path": "/api/placement/job-positions" },
+  { "method": "patch", "path": "/api/placement/job-positions/{id}/expire" },
+  { "method": "patch", "path": "/api/placement/job-positions/{id}/unable-to-apply" },
+  { "method": "get", "path": "/api/query/placement/job-applications/student-job-ids" },
+  { "method": "get", "path": "/api/query/placement/job-applications/recommended-job-ids" },
+  { "method": "get", "path": "/api/query/placement/job-applications/not-interested-job-ids" },
+  { "method": "get", "path": "/api/query/placement/job-applications" },
+  { "method": "get", "path": "/api/query/placement/job-applications/{id}/history" },
+  { "method": "get", "path": "/api/query/placement/job-applications/{id}/emails" },
+  { "method": "patch", "path": "/api/placement/job-applications/{id}/status" },
+  { "method": "patch", "path": "/api/placement/job-applications/{id}/rollback" },
+  { "method": "get", "path": "/api/job-market-stats/overview" },
+  { "method": "get", "path": "/api/job-market-stats/titles/{titleKey}" },
+  { "method": "get", "path": "/api/dashboard/counselor/job-recommendation-reminders" }
+]
