@@ -17,6 +17,9 @@ type BusinessError struct {
 	Code             string
 	Message          string
 	ValidationFields []string
+	// Details keeps a structured "details" object from the server, such as the
+	// matching postings of a duplicate review, for commands that report it.
+	Details json.RawMessage
 }
 
 func (e *BusinessError) Error() string { return e.Code }
@@ -211,7 +214,11 @@ func (call Call) rejection(status int, requestURI string, raw []byte) error {
 			fields = nil
 		}
 	}
-	return &BusinessError{Status: status, Code: code, Message: message, ValidationFields: fields}
+	problem := &BusinessError{Status: status, Code: code, Message: message, ValidationFields: fields}
+	if trimmed := bytes.TrimSpace(detail.Details); len(trimmed) > 0 && trimmed[0] == '{' {
+		problem.Details = append(json.RawMessage(nil), trimmed...)
+	}
+	return problem
 }
 
 func serverMessage(raw json.RawMessage) string {

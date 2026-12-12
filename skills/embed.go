@@ -7,7 +7,7 @@ import (
 	"io/fs"
 )
 
-//go:embed sa2-shared sa2-student-records sa2-sessions sa2-comm-sessions sa2-classes sa2-monthly-reports sa2-mock-interviews sa2-files sa2-settings sa2-mentor-management sa2-talent-pool sa2-contracts sa2-gap-analysis sa2-resumes
+//go:embed sa2-shared sa2-student-records sa2-sessions sa2-comm-sessions sa2-classes sa2-monthly-reports sa2-mock-interviews sa2-files sa2-settings sa2-mentor-management sa2-talent-pool sa2-contracts sa2-gap-analysis sa2-placement sa2-resumes
 var Guides embed.FS
 
 type Alias struct {

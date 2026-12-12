@@ -19,7 +19,16 @@ func StudentContractRequestBody(method, path string) (json.RawMessage, error) {
 
 // GapRequestBody includes the nested components referenced by the root schema.
 func GapRequestBody(method, path string) (map[string]json.RawMessage, error) {
-	raw, err := requestBody(contracts.GapAnalysisOpenAPI, method, path)
+	return requestBodyWithComponents(contracts.GapAnalysisOpenAPI, method, path)
+}
+
+// PlacementRequestBody includes the nested components referenced by the root schema.
+func PlacementRequestBody(method, path string) (map[string]json.RawMessage, error) {
+	return requestBodyWithComponents(contracts.PlacementOpenAPI, method, path)
+}
+
+func requestBodyWithComponents(doc []byte, method, path string) (map[string]json.RawMessage, error) {
+	raw, err := requestBody(doc, method, path)
 	if err != nil {
 		return nil, err
 	}
@@ -29,7 +38,7 @@ func GapRequestBody(method, path string) (map[string]json.RawMessage, error) {
 			Schemas map[string]json.RawMessage
 		}
 	}
-	if json.Unmarshal(raw, &result) != nil || json.Unmarshal(contracts.GapAnalysisOpenAPI, &document) != nil {
+	if json.Unmarshal(raw, &result) != nil || json.Unmarshal(doc, &document) != nil {
 		return nil, api.ErrInvalidResponse
 	}
 	referenced := make(map[string]json.RawMessage)

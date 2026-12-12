@@ -70,3 +70,16 @@ func TestCallKeepsServerStatusAndMessage(t *testing.T) {
 		}
 	}
 }
+
+func TestRejectionKeepsObjectDetails(t *testing.T) {
+	raw := []byte(`{"statusCode":409,"code":"JOB_ALREADY_APPLIED_WITHIN_5_DAYS","message":"Review","details":{"candidateCount":1}}`)
+	err := Call{Method: "PATCH", Path: "/api/x"}.rejection(409, "/api/x", raw)
+	business, ok := err.(*BusinessError)
+	if !ok || business.Code != "JOB_ALREADY_APPLIED_WITHIN_5_DAYS" || string(business.Details) != `{"candidateCount":1}` {
+		t.Fatalf("got %#v", err)
+	}
+	list := Call{Method: "POST", Path: "/api/x"}.rejection(400, "/api/x", []byte(`{"message":"bad","details":["name"]}`))
+	if business := list.(*BusinessError); business.Details != nil || len(business.ValidationFields) != 1 {
+		t.Fatalf("got %#v", list)
+	}
+}
