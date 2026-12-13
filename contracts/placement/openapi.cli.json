@@ -3382,6 +3382,76 @@
         },
         "type": "object"
       },
+      "ChangeInterviewRegistrationStatusRequestDto": {
+        "properties": {
+          "attachmentFileName": {
+            "type": "string"
+          },
+          "attachmentType": {
+            "enum": [
+              "screenshot",
+              "document",
+              "external_url"
+            ],
+            "type": "string"
+          },
+          "attachmentUrl": {
+            "type": "string"
+          },
+          "businessOccurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "businessTimezone": {
+            "default": "America/Los_Angeles",
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Asia/Shanghai"
+            ],
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "interviewRound": {
+            "enum": [
+              "first_interview",
+              "second_interview",
+              "final_interview",
+              "other_interview"
+            ],
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "businessOccurredAt",
+          "businessTimezone"
+        ],
+        "type": "object"
+      },
       "ChangeMetadata": {
         "properties": {
           "attachmentFileName": {
@@ -3615,6 +3685,26 @@
         },
         "required": [
           "send"
+        ],
+        "type": "object"
+      },
+      "CorrectInterviewGridMilestoneDto": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "receiveInterviewTime",
+              "gotOfferAt"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "at"
         ],
         "type": "object"
       },
@@ -4159,6 +4249,27 @@
         ],
         "type": "object"
       },
+      "DeleteInterviewGridRegistrationsDto": {
+        "properties": {
+          "applicationIds": {
+            "description": "Ticked registrations (application ids); proxy and direct only",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "withApplications": {
+            "description": "Also soft-delete the applications (duplicates); by default only the registration is removed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "applicationIds"
+        ],
+        "type": "object"
+      },
       "DuplicateApplicationGroupDto": {
         "properties": {
           "candidate": {
@@ -4393,6 +4504,773 @@
             "type": "boolean"
           }
         },
+        "type": "object"
+      },
+      "InterviewGridCandidateResponseDto": {
+        "properties": {
+          "applicationType": {
+            "type": "string"
+          },
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contractId": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobLink": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobType": {
+            "description": "岗位类型 of the job, lowercased",
+            "enum": [
+              "full-time",
+              "internship",
+              "part-time",
+              "contract"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "location": {
+            "nullable": true,
+            "type": "string"
+          },
+          "match": {
+            "description": "How it matched: same link or job id, near title at the company, company, words",
+            "enum": [
+              "link",
+              "title",
+              "company",
+              "keyword",
+              "recent"
+            ],
+            "type": "string"
+          },
+          "proxyTeacher": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InterviewGridPersonResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "registered": {
+            "description": "Already on the 面试登记 list",
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "applicationType",
+          "status",
+          "createdAt",
+          "registered",
+          "match"
+        ],
+        "type": "object"
+      },
+      "InterviewGridColumnDto": {
+        "properties": {
+          "key": {
+            "description": "A built-in field (studentName, applicationType, companyName, jobTitle, jobLink, jobType, status, currentInterviewRound, submittedAt, receiveInterviewTime, attachmentCount, firstInterviewAt, firstParticipation, secondInterviewAt, secondParticipation, finalInterviewAt, finalParticipation, gotOfferAt, offerAccepted, proxyTeacher, registrant, counselor, counselorAssistant, studentGrade, interviewRemarks) or a team field key (cf_...)",
+            "type": "string"
+          },
+          "width": {
+            "maximum": 800,
+            "minimum": 60,
+            "type": "number"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      },
+      "InterviewGridCustomFieldDto": {
+        "properties": {
+          "key": {
+            "description": "cf_...; omit to create a new field",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 50,
+            "type": "string"
+          },
+          "options": {
+            "description": "Choices of an enum field",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "number",
+              "enum",
+              "date",
+              "boolean"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "type"
+        ],
+        "type": "object"
+      },
+      "InterviewGridDeleteResponseDto": {
+        "properties": {
+          "deleted": {
+            "description": "Registrations removed; ones already gone are not counted",
+            "type": "number"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "type": "object"
+      },
+      "InterviewGridFieldResponseDto": {
+        "properties": {
+          "editable": {
+            "description": "Whether the current user may edit this cell",
+            "type": "boolean"
+          },
+          "groupable": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of a team-created field",
+            "type": "string"
+          },
+          "options": {
+            "description": "Choices of an enum field",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "sortable": {
+            "type": "boolean"
+          },
+          "type": {
+            "enum": [
+              "text",
+              "url",
+              "enum",
+              "date",
+              "number",
+              "boolean",
+              "people"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "sortable",
+          "groupable",
+          "editable"
+        ],
+        "type": "object"
+      },
+      "InterviewGridFilterDto": {
+        "properties": {
+          "field": {
+            "description": "A built-in field (studentName, applicationType, companyName, jobTitle, jobLink, jobType, status, currentInterviewRound, submittedAt, receiveInterviewTime, attachmentCount, firstInterviewAt, firstParticipation, secondInterviewAt, secondParticipation, finalInterviewAt, finalParticipation, gotOfferAt, offerAccepted, proxyTeacher, registrant, counselor, counselorAssistant, studentGrade, interviewRemarks) or a team field key (cf_...)",
+            "type": "string"
+          },
+          "operator": {
+            "enum": [
+              "contains",
+              "in",
+              "notIn",
+              "before",
+              "after",
+              "onOrBefore",
+              "onOrAfter",
+              "between",
+              "eq",
+              "gt",
+              "lt",
+              "is",
+              "includesMe",
+              "notContains",
+              "neq",
+              "isEmpty",
+              "isNotEmpty"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "string for contains/before/after; string[] for in/notIn/between and people; number; boolean",
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "operator"
+        ],
+        "type": "object"
+      },
+      "InterviewGridGroupResponseDto": {
+        "properties": {
+          "count": {
+            "type": "number"
+          },
+          "values": {
+            "description": "Values of the outermost grouping fields, one per level",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "values",
+          "count"
+        ],
+        "type": "object"
+      },
+      "InterviewGridLayoutsResponseDto": {
+        "properties": {
+          "canEditTeam": {
+            "description": "Admins and 代投主管 change the team layout",
+            "type": "boolean"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridFieldResponseDto"
+            },
+            "type": "array"
+          },
+          "personal": {
+            "$ref": "#/components/schemas/InterviewGridPersonalLayoutResponseDto"
+          },
+          "team": {
+            "$ref": "#/components/schemas/InterviewGridTeamLayoutResponseDto"
+          }
+        },
+        "required": [
+          "team",
+          "personal",
+          "fields",
+          "canEditTeam"
+        ],
+        "type": "object"
+      },
+      "InterviewGridPersonResponseDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "English and Chinese names together, else the email; groups read it",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name; shown in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name; shown in Chinese",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "nameZh",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "InterviewGridPersonalLayoutResponseDto": {
+        "properties": {
+          "columnWidths": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "filterMatch": {
+            "enum": [
+              "and",
+              "or"
+            ],
+            "type": "string"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridFilterDto"
+            },
+            "type": "array"
+          },
+          "groupBy": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hiddenFields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "pageSize": {
+            "enum": [
+              20,
+              50,
+              100,
+              200
+            ],
+            "type": "number"
+          },
+          "sorts": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridSortDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "hiddenFields",
+          "columnWidths",
+          "filters",
+          "filterMatch",
+          "sorts",
+          "groupBy",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "InterviewGridResultResponseDto": {
+        "properties": {
+          "groups": {
+            "description": "Counts for every grouping level",
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridGroupResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridRowResponseDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rows",
+          "total",
+          "page",
+          "pageSize",
+          "groups"
+        ],
+        "type": "object"
+      },
+      "InterviewGridRoundStateResponseDto": {
+        "properties": {
+          "at": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "participation": {
+            "description": "pending (待确认) is used by the first round only",
+            "enum": [
+              "yes",
+              "no",
+              "pending"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Latest status recorded for the round",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InterviewGridRoundsResponseDto": {
+        "properties": {
+          "final_interview": {
+            "$ref": "#/components/schemas/InterviewGridRoundStateResponseDto"
+          },
+          "first_interview": {
+            "$ref": "#/components/schemas/InterviewGridRoundStateResponseDto"
+          },
+          "second_interview": {
+            "$ref": "#/components/schemas/InterviewGridRoundStateResponseDto"
+          }
+        },
+        "required": [
+          "first_interview",
+          "second_interview",
+          "final_interview"
+        ],
+        "type": "object"
+      },
+      "InterviewGridRowResponseDto": {
+        "properties": {
+          "groupPosition": {
+            "description": "1-based place within its innermost group across pages; null when not grouped",
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "item": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InterviewRegistrationQueryItemDto"
+              }
+            ],
+            "description": "The registration as the 面试登记 dialogs read it"
+          },
+          "rounds": {
+            "$ref": "#/components/schemas/InterviewGridRoundsResponseDto"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "values": {
+            "additionalProperties": true,
+            "description": "Cell values by field key; people cells are arrays of { id, name }",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "item",
+          "values",
+          "rounds",
+          "groupPosition"
+        ],
+        "type": "object"
+      },
+      "InterviewGridSortDto": {
+        "properties": {
+          "direction": {
+            "enum": [
+              "asc",
+              "desc"
+            ],
+            "type": "string"
+          },
+          "field": {
+            "description": "A built-in field (studentName, applicationType, companyName, jobTitle, jobLink, jobType, status, currentInterviewRound, submittedAt, receiveInterviewTime, attachmentCount, firstInterviewAt, firstParticipation, secondInterviewAt, secondParticipation, finalInterviewAt, finalParticipation, gotOfferAt, offerAccepted, proxyTeacher, registrant, counselor, counselorAssistant, studentGrade, interviewRemarks) or a team field key (cf_...)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "direction"
+        ],
+        "type": "object"
+      },
+      "InterviewGridStudentGradeResponseDto": {
+        "properties": {
+          "grade": {
+            "description": "学生定级 on the contract",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InterviewGridTeamLayoutResponseDto": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridColumnDto"
+            },
+            "type": "array"
+          },
+          "customFields": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridCustomFieldDto"
+            },
+            "type": "array"
+          },
+          "frozenCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "columns",
+          "frozenCount",
+          "customFields"
+        ],
+        "type": "object"
+      },
+      "InterviewRegistrationQueryItemDto": {
+        "properties": {
+          "applicationType": {
+            "enum": [
+              "direct",
+              "proxy",
+              "referral",
+              "bd"
+            ],
+            "type": "string"
+          },
+          "companyName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "consultantFilled": {
+            "description": "Whether the consultant filled this registration manually. [顾问填写：是/否，允许为空]",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InterviewRegistrationUserDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "currentInterviewRound": {
+            "nullable": true,
+            "type": "string"
+          },
+          "emailScreenshotCount": {
+            "type": "number"
+          },
+          "finalInterviewAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "finalInterviewScheduledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "firstInterviewAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "firstInterviewScheduledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "gotOfferAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "interviewDetailsUpdatedAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interviewDetailsUpdatedBy": {
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "interviewRemarks": {
+            "nullable": true,
+            "type": "string"
+          },
+          "interviewedAt": {
+            "description": "Earliest application_status_histories.occurred_at where new_status became interviewed (ISO 8601). [最早进入 interviewed 的业务发生时间 occurred_at(ISO 8601)]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobDescription": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobLink": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "jobType": {
+            "nullable": true,
+            "type": "string"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InterviewRegistrationUserDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "otherInterviewAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "otherInterviewScheduledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "primaryCounselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InterviewRegistrationUserDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "receiveInterviewTime": {
+            "description": "Earliest invitation time, falling back to the earliest scheduled or interviewed time.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "secondInterviewAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "secondInterviewScheduledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected"
+            ],
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/InterviewRegistrationUserDto"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Latest submitted status time. Direct applications fall back to their creation time. [最近一次进入 submitted 状态的时间；海投记录回退为创建时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "applicationType",
+          "status",
+          "emailScreenshotCount",
+          "student"
+        ],
+        "type": "object"
+      },
+      "InterviewRegistrationUserDto": {
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
         "type": "object"
       },
       "JobApplicationQueryItemDto": {
@@ -5886,6 +6764,41 @@
             "type": "number"
           },
           "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "PaginatedStudentCounselorViewResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Student list data",
+            "items": {
+              "$ref": "#/components/schemas/StudentCounselorViewResponseDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page number",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of records",
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total number of pages",
             "type": "number"
           }
         },
@@ -8711,6 +9624,76 @@
         ],
         "type": "object"
       },
+      "QueryInterviewGridDto": {
+        "properties": {
+          "filterMatch": {
+            "enum": [
+              "and",
+              "or"
+            ],
+            "type": "string"
+          },
+          "filters": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridFilterDto"
+            },
+            "type": "array"
+          },
+          "groupBy": {
+            "description": "Up to three grouping fields, outermost first",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "mine": {
+            "description": "Only rows where the viewer is the 代投 teacher or on the contract team",
+            "type": "boolean"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "enum": [
+              20,
+              50,
+              100,
+              200
+            ],
+            "type": "number"
+          },
+          "search": {
+            "description": "Student name, company or job title",
+            "type": "string"
+          },
+          "sorts": {
+            "items": {
+              "$ref": "#/components/schemas/InterviewGridSortDto"
+            },
+            "type": "array"
+          },
+          "tab": {
+            "description": "Status tab; all by default",
+            "enum": [
+              "all",
+              "interview",
+              "assessment",
+              "offer"
+            ],
+            "type": "string"
+          },
+          "timezone": {
+            "description": "Time zone times are shown and date filters count days in; US Eastern by default",
+            "enum": [
+              "America/New_York",
+              "Asia/Shanghai"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "QueryProxyStudentsGridDto": {
         "properties": {
           "filterMatch": {
@@ -9489,6 +10472,210 @@
         ],
         "type": "object"
       },
+      "RegisterExistingInterviewRegistrationRequestDto": {
+        "properties": {
+          "attachmentFileName": {
+            "type": "string"
+          },
+          "attachmentType": {
+            "enum": [
+              "screenshot",
+              "document",
+              "external_url"
+            ],
+            "type": "string"
+          },
+          "attachmentUrl": {
+            "type": "string"
+          },
+          "businessOccurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "businessTimezone": {
+            "default": "America/Los_Angeles",
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Asia/Shanghai"
+            ],
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "interviewRound": {
+            "enum": [
+              "first_interview",
+              "second_interview",
+              "final_interview",
+              "other_interview"
+            ],
+            "type": "string"
+          },
+          "interviewScheduledAt": {
+            "description": "The interview time when a round is registered",
+            "format": "date-time",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "stage": {
+            "description": "What is registered: the invitation, an OA, a scheduled round (with interviewScheduledAt) or an offer. businessOccurredAt is when the invitation, OA or offer came. Omitted: the invitation, or the scheduled round when interviewScheduledAt is sent.",
+            "enum": [
+              "interview_invitation",
+              "assessment_received",
+              "first_interview",
+              "second_interview",
+              "final_interview",
+              "got_offer"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessOccurredAt",
+          "businessTimezone",
+          "studentId"
+        ],
+        "type": "object"
+      },
+      "RegisterInterviewRegistrationRequestDto": {
+        "properties": {
+          "applicationType": {
+            "enum": [
+              "direct",
+              "proxy",
+              "referral",
+              "bd"
+            ],
+            "type": "string"
+          },
+          "assignedMentorId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "attachmentFileName": {
+            "type": "string"
+          },
+          "attachmentType": {
+            "enum": [
+              "screenshot",
+              "document",
+              "external_url"
+            ],
+            "type": "string"
+          },
+          "attachmentUrl": {
+            "type": "string"
+          },
+          "businessOccurredAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "businessTimezone": {
+            "default": "America/Los_Angeles",
+            "enum": [
+              "America/Los_Angeles",
+              "America/Denver",
+              "America/Chicago",
+              "America/New_York",
+              "Asia/Shanghai"
+            ],
+            "type": "string"
+          },
+          "comments": {
+            "type": "string"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "contractId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "interviewRound": {
+            "enum": [
+              "first_interview",
+              "second_interview",
+              "final_interview",
+              "other_interview"
+            ],
+            "type": "string"
+          },
+          "interviewScheduledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "jobDescription": {
+            "type": "string"
+          },
+          "jobLink": {
+            "type": "string"
+          },
+          "jobTitle": {
+            "type": "string"
+          },
+          "jobType": {
+            "enum": [
+              "full-time",
+              "part-time",
+              "internship",
+              "contract"
+            ],
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "proxyTeacherId": {
+            "description": "代投 teacher who applied for the job; defaults to the student's 代投 teacher for proxy jobs, never the registrant otherwise. [代投老师]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "stage": {
+            "description": "What is registered: the invitation, an OA, a scheduled round (with interviewScheduledAt) or an offer. businessOccurredAt is when the invitation, OA or offer came. Omitted: the invitation, or the scheduled round when interviewScheduledAt is sent.",
+            "enum": [
+              "interview_invitation",
+              "assessment_received",
+              "first_interview",
+              "second_interview",
+              "final_interview",
+              "got_offer"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessOccurredAt",
+          "businessTimezone",
+          "studentId",
+          "applicationType",
+          "companyName",
+          "jobTitle"
+        ],
+        "type": "object"
+      },
       "ResetCounselorPasswordDto": {
         "properties": {
           "password": {
@@ -9598,6 +10785,101 @@
         },
         "type": "object"
       },
+      "SaveInterviewGridOfferDto": {
+        "properties": {
+          "at": {
+            "description": "When the offer came",
+            "format": "date-time",
+            "type": "string"
+          },
+          "attachmentFileName": {
+            "type": "string"
+          },
+          "attachmentType": {
+            "description": "external_url, screenshot or document",
+            "type": "string"
+          },
+          "attachmentUrl": {
+            "description": "S3 key of an upload, or an external URL",
+            "type": "string"
+          },
+          "businessTimezone": {
+            "description": "IANA zone the time was entered in",
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "at",
+          "businessTimezone"
+        ],
+        "type": "object"
+      },
+      "SaveInterviewGridRoundDto": {
+        "properties": {
+          "attachmentFileName": {
+            "type": "string"
+          },
+          "attachmentType": {
+            "description": "external_url, screenshot or document",
+            "type": "string"
+          },
+          "attachmentUrl": {
+            "description": "S3 key of an upload, or an external URL",
+            "type": "string"
+          },
+          "businessTimezone": {
+            "description": "IANA zone the time was entered in",
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "interviewAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "participation": {
+            "description": "是否参与（顾问填写）, counselors and admins only; null clears it, omit to keep it. pending (待确认) is first round only; on an unregistered first round it can be saved without a status or time",
+            "enum": [
+              "yes",
+              "no",
+              "pending"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the interview ended; required for interview_terminated",
+            "type": "string"
+          },
+          "resultAt": {
+            "description": "When a rejection or ending happened; now when omitted",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "The round's status; omit to keep it and only correct the time or 是否参与",
+            "enum": [
+              "interview_scheduled",
+              "interviewed",
+              "rejected",
+              "got_offer",
+              "interview_terminated"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessTimezone"
+        ],
+        "type": "object"
+      },
       "SaveProxyQuestionnaireDraftRequestDto": {
         "properties": {
           "answers": {
@@ -9636,6 +10918,286 @@
           "selectedCountryCode",
           "answers",
           "touchedFields"
+        ],
+        "type": "object"
+      },
+      "StudentContractsWithStatsResponseDto": {
+        "properties": {
+          "data": {
+            "description": "All contracts for the student [该学生的全部合同]",
+            "items": {
+              "items": {
+                "type": "studentContractWithDatesItemDto"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "earliestSigningDate": {
+            "description": "Earliest contract signing date (最早合同签约日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latestContractEndDate": {
+            "description": "Latest contract end date (最晚合同结束日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StudentCounselorViewResponseDto": {
+        "properties": {
+          "aiResumeSummary": {
+            "description": "AI resume summary",
+            "type": "string"
+          },
+          "backgroundInfo": {
+            "description": "Background info",
+            "type": "string"
+          },
+          "counselorStatus": {
+            "description": "Counselor status",
+            "type": "string"
+          },
+          "counselorType": {
+            "description": "Counselor type",
+            "type": "string"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "customerImportance": {
+            "description": "Customer importance",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email address",
+            "type": "string"
+          },
+          "gender": {
+            "description": "Gender",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "grades": {
+            "description": "Grades",
+            "type": "string"
+          },
+          "graduateCollege": {
+            "description": "Graduate college ID",
+            "type": "string"
+          },
+          "graduateCollegeNameEn": {
+            "description": "Graduate college name in English",
+            "type": "string"
+          },
+          "graduateCollegeNameZh": {
+            "description": "Graduate college name in Chinese",
+            "type": "string"
+          },
+          "graduateGraduationDate": {
+            "description": "Graduate graduation date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "graduateMajor": {
+            "description": "Graduate major ID",
+            "type": "string"
+          },
+          "graduateMajorNameEn": {
+            "description": "Graduate major name in English",
+            "type": "string"
+          },
+          "graduateMajorNameZh": {
+            "description": "Graduate major name in Chinese",
+            "type": "string"
+          },
+          "hasMonthlyReport": {
+            "description": "Whether the student has a monthly service report for monthlyReportPeriod; only returned when that query parameter is set",
+            "type": "boolean"
+          },
+          "highSchool": {
+            "description": "High school ID",
+            "type": "string"
+          },
+          "highSchoolNameEn": {
+            "description": "High school name in English",
+            "type": "string"
+          },
+          "highSchoolNameZh": {
+            "description": "High school name in Chinese",
+            "type": "string"
+          },
+          "id": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "jobTitles": {
+            "description": "Job titles with id, nameZh, nameEn",
+            "items": {
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "nameZh": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "modifiedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "type": "string"
+          },
+          "placementType": {
+            "description": "Placement type (job search type: full_time, internship, part_time, contract)",
+            "type": "string"
+          },
+          "primaryCounselorId": {
+            "description": "Primary counselor ID (contract team role counselor)",
+            "nullable": true,
+            "type": "string"
+          },
+          "primaryCounselorNameEn": {
+            "description": "Primary counselor English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "primaryCounselorNameZh": {
+            "description": "Primary counselor Chinese name",
+            "nullable": true,
+            "type": "string"
+          },
+          "products": {
+            "description": "Target job titles for UI filtering",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "proxyStatus": {
+            "description": "Proxy status for daitou students (P0-Urgent, P1-Soon, P2-Normal, Paused, Completed)",
+            "type": "string"
+          },
+          "relationTypes": {
+            "description": "Relation types between current counselor and student",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Student status",
+            "type": "string"
+          },
+          "underCollege": {
+            "description": "Undergraduate college ID",
+            "type": "string"
+          },
+          "underCollegeNameEn": {
+            "description": "Undergraduate college name in English",
+            "type": "string"
+          },
+          "underCollegeNameZh": {
+            "description": "Undergraduate college name in Chinese",
+            "type": "string"
+          },
+          "underGraduationDate": {
+            "description": "Undergraduate graduation date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "underMajor": {
+            "description": "Undergraduate major ID",
+            "type": "string"
+          },
+          "underMajorNameEn": {
+            "description": "Undergraduate major name in English",
+            "type": "string"
+          },
+          "underMajorNameZh": {
+            "description": "Undergraduate major name in Chinese",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "underMajor",
+          "underCollege",
+          "graduateMajor",
+          "graduateCollege",
+          "highSchool",
+          "aiResumeSummary",
+          "customerImportance",
+          "underGraduationDate",
+          "graduateGraduationDate",
+          "backgroundInfo",
+          "grades",
+          "createdAt",
+          "modifiedAt",
+          "email",
+          "nameEn",
+          "nameZh",
+          "underCollegeNameZh",
+          "underCollegeNameEn",
+          "graduateCollegeNameZh",
+          "graduateCollegeNameEn",
+          "highSchoolNameZh",
+          "highSchoolNameEn",
+          "underMajorNameZh",
+          "underMajorNameEn",
+          "graduateMajorNameZh",
+          "graduateMajorNameEn",
+          "primaryCounselorId",
+          "primaryCounselorNameZh",
+          "primaryCounselorNameEn",
+          "counselorStatus",
+          "counselorType",
+          "jobTitles",
+          "products",
+          "relationTypes"
         ],
         "type": "object"
       },
@@ -9751,6 +11313,34 @@
           "recordsVisible",
           "changedCount",
           "unchargedCount"
+        ],
+        "type": "object"
+      },
+      "UpdateInterviewGridCellDto": {
+        "properties": {
+          "field": {
+            "description": "A built-in field (studentName, applicationType, companyName, jobTitle, jobLink, jobType, status, currentInterviewRound, submittedAt, receiveInterviewTime, attachmentCount, firstInterviewAt, firstParticipation, secondInterviewAt, secondParticipation, finalInterviewAt, finalParticipation, gotOfferAt, offerAccepted, proxyTeacher, registrant, counselor, counselorAssistant, studentGrade, interviewRemarks) or a team field key (cf_...)",
+            "type": "string"
+          },
+          "value": {
+            "description": "New value; null clears it. People fields take a user id.",
+            "nullable": true,
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "value"
         ],
         "type": "object"
       },
@@ -10361,6 +11951,50 @@
         ]
       }
     },
+    "/api/contracts/students/{studentId}/with-stats": {
+      "get": {
+        "description": "Retrieve all contracts for a student from contracts table, with earliest signing_date and latest contract_end_date. [按学生ID查询全部合同，并返回最早签约日与最晚结束日统计]",
+        "operationId": "ContractsController_getStudentContractsWithStats",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentContractsWithStatsResponseDto"
+                }
+              }
+            },
+            "description": "Student contracts with stats retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid student ID format"
+          },
+          "403": {
+            "description": "Not allowed to view this student's contracts"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all contracts for a student with date stats",
+        "tags": [
+          "Contracts"
+        ]
+      }
+    },
     "/api/dashboard/counselor/job-recommendation-reminders": {
       "get": {
         "operationId": "CounselorDashboardController_getJobRecommendationReminders",
@@ -10401,6 +12035,515 @@
         "summary": "Get counselor BD job recommendation reminders",
         "tags": [
           "Counselor Dashboard"
+        ]
+      }
+    },
+    "/api/files/upload": {
+      "post": {
+        "operationId": "S3FileController_uploadFile",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  },
+                  "folder": {
+                    "description": "S3 folder prefix (default: uploads)",
+                    "example": "resumes",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Upload file to S3",
+        "tags": [
+          "S3 Files"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/candidates": {
+      "get": {
+        "operationId": "InterviewRegistrationGridController_candidates",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Words that must all appear in the company or job title",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Search every application instead of the last 3 months",
+            "in": "query",
+            "name": "all",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "companyName",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jobTitle",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jobLink",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InterviewGridCandidateResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The student's applications for the register dialog, closest match first",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/delete": {
+      "post": {
+        "description": "By default the application stays and returns to its status before the interview; the removed histories are kept on the new history row. With withApplications the applications are soft-deleted like a 代投记录 (entitlement refunded, Feishu work item removed). Referral and BD applications are rejected.",
+        "operationId": "InterviewRegistrationGridController_deleteRegistrations",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteInterviewGridRegistrationsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewGridDeleteResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove ticked registrations from the list (admins and 代投主管)",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/layout": {
+      "get": {
+        "operationId": "InterviewRegistrationGridController_layout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewGridLayoutsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Team layout, the user's own hidden fields and last settings, and the fields",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/people-options": {
+      "get": {
+        "operationId": "InterviewRegistrationGridController_peopleOptions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "enum": [
+                "proxyTeacher",
+                "registrant",
+                "counselor",
+                "counselorAssistant"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InterviewGridPersonResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "People a people column can be filtered by or set to",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/query": {
+      "post": {
+        "operationId": "InterviewRegistrationGridController_query",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryInterviewGridDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewGridResultResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Registrations filtered, sorted, grouped and paged",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/student-grade": {
+      "get": {
+        "operationId": "InterviewRegistrationGridController_studentGrade",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The contract to read; the student's latest contract when omitted",
+            "in": "query",
+            "name": "contractId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewGridStudentGradeResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "学生定级 shown in the register dialog",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/{id}/cell": {
+      "patch": {
+        "operationId": "InterviewRegistrationGridController_updateCell",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateInterviewGridCellDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Cell updated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set one editable cell of a registration",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/{id}/milestone": {
+      "patch": {
+        "operationId": "InterviewRegistrationGridController_correctMilestone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectInterviewGridMilestoneDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Time corrected"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Correct when the invitation or the offer arrived",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/{id}/offer": {
+      "put": {
+        "description": "The first time adds an offer status (evidence required as in 代投记录); afterwards it corrects that row.",
+        "operationId": "InterviewRegistrationGridController_saveOffer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveInterviewGridOfferDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Offer saved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record the offer, or correct its time and attachment",
+        "tags": [
+          "Interview Registration Grid"
+        ]
+      }
+    },
+    "/api/interview-registration-grid/{id}/rounds/{round}": {
+      "put": {
+        "description": "A new status adds a history row (latest round only; same evidence rules as any status change); the time or 是否参与 alone corrects the round's latest row.",
+        "operationId": "InterviewRegistrationGridController_saveRound",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "round",
+            "required": true,
+            "schema": {
+              "enum": [
+                "first_interview",
+                "second_interview",
+                "final_interview"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveInterviewGridRoundDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InterviewGridRoundStateResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a round's time, 是否参与 and status",
+        "tags": [
+          "Interview Registration Grid"
         ]
       }
     },
@@ -11790,6 +13933,188 @@
           }
         ],
         "summary": "Query BD matching students",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/interview-registrations/{id}/register": {
+      "post": {
+        "operationId": "PlacementAdminController_registerInterviewRegistration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional idempotency key for safely retrying the registration.",
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterInterviewRegistrationRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Interview invitation registered"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a job application from a manual interview registration",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/interview-registrations/{id}/register-existing": {
+      "post": {
+        "description": "Keeps the application's 代投 teacher (recommended_by) instead of recording the registrant. [登记到已有投递,保留原代投老师]",
+        "operationId": "PlacementAdminController_registerExistingInterviewRegistration",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional idempotency key for safely retrying the registration.",
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterExistingInterviewRegistrationRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Interview registered on the existing application"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Register an interview on an application the student already has",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/interview-registrations/{id}/status": {
+      "post": {
+        "operationId": "PlacementAdminController_changeInterviewRegistrationStatus",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional idempotency key for safely retrying the status change.",
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeInterviewRegistrationStatusRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Interview registration status updated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Change interview registration application status",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
+    "/api/placement/interview-registrations/{id}/upload": {
+      "delete": {
+        "operationId": "PlacementAdminController_cleanupInterviewRegistrationUpload",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Upload deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an unreferenced interview registration upload",
         "tags": [
           "Placement"
         ]
@@ -14364,6 +16689,45 @@
         ]
       }
     },
+    "/api/query/placement/interview-registrations/{id}/history": {
+      "get": {
+        "operationId": "PlacementQueryController_getInterviewRegistrationHistory",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ApplicationStatusHistoryResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get interview registration status history",
+        "tags": [
+          "Placement"
+        ]
+      }
+    },
     "/api/query/placement/job-applications": {
       "get": {
         "description": "Queries job applications with filter/pagination/sort. Returns applications with student, mentor, and counselor information. [带筛选/分页/排序查询投递申请，返回包含学生、导师、顾问信息]",
@@ -16368,6 +18732,167 @@
         "summary": "Pre-check referral recommendation conflicts",
         "tags": [
           "Placement"
+        ]
+      }
+    },
+    "/api/students/listOfCounselorView": {
+      "get": {
+        "operationId": "StudentsController_listOfCounselorView",
+        "parameters": [
+          {
+            "description": "Search keyword (searches in both Chinese and English names)",
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by specific student ID",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by job title ID",
+            "in": "query",
+            "name": "jobTitle",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by student status. Supports a single value or CSV list, e.g. Urgent,In progress,Completed - placed",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by counselor-student relation type. Supports a single value or CSV list, e.g. counselor,daitou",
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort field. Supported values: gender, status",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order. Supported values: ascend, descend",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter students that have a monthly service report for monthlyReportPeriod",
+            "in": "query",
+            "name": "hasMonthlyReport",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Monthly service report period in YYYY-MM format; when set, each student includes hasMonthlyReport",
+            "in": "query",
+            "name": "monthlyReportPeriod",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (starting from 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Number of items per page (max 100)",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Exclude students with these proxy statuses. Supports a single value or CSV list. Supported values: P0-Urgent, P1-Soon, P2-Normal, Paused, Completed",
+            "in": "query",
+            "name": "excludeProxyStatuses",
+            "required": false,
+            "schema": {
+              "example": "Paused,Completed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Proxy student scope. scope=all is honored only for placement managers, support counselors, and admins.",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mine",
+                "all"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter scope=all proxy students by placement counselor ID.",
+            "in": "query",
+            "name": "counselorId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedStudentCounselorViewResponseDto"
+                }
+              }
+            },
+            "description": "Paginated student list for counselor view retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get paginated student list for counselor view with school and major names",
+        "tags": [
+          "Students"
         ]
       }
     },
