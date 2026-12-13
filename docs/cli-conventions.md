@@ -16,6 +16,8 @@
 
 `internal/modules/placement` 的 `referrals`、`bd`、`proxy`、`job-archive` 由操作表生成：每行声明 HTTP 方法、路径、是否写入、预览时回读的路径和影响说明，路径与查询参数及其类型、枚举取自 `contracts/placement` 快照，请求体经 `--input` 按快照校验字段。返回密码的接口在输出中隐藏密码字段，新密码只从标准输入读取。
 
+`internal/modules/students/records` 的 `students table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge` 按同样的方式由操作表生成，参数取自 `contracts/student-records` 快照。名称含糊的路径参数可在操作表中改用更清楚的选项名，例如飞书群绑定的 `{id}` 对应 `--binding-id`。预览回读需要请求体中的字段时（如月报月份），由操作表声明并作为查询参数发送。
+
 `app.Authenticated` 模式在校验参数后续期一次，`app.CredentialStore` 给登录和退出等命令提供凭据库，`app.Local` 用于离线操作。
 
 调用 `api.Client.Call` 时由模块提供方法、路径、参数和响应结构。GET 默认按读取处理，其他方法在超时、服务端异常或响应无法验证时按结果未知处理。预览接口和上传准备接口在调用处显式声明已有语义。HTTP 路由未部署、业务拒绝、提交结果未知分别沿用各命令的公开错误码。
