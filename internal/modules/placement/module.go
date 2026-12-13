@@ -23,7 +23,8 @@ const (
 var notDeployed = &api.BusinessError{Status: http.StatusNotFound, Code: "PLACEMENT_API_NOT_DEPLOYED",
 	Message: "The selected SA2 environment does not provide this job or application API."}
 
-// Module holds the hand-written jobs and applications commands and the groups
+// Module holds the hand-written jobs, applications and interview-registrations
+// commands and the groups
 // generated from the contract (referrals, bd, proxy and job-archive).
 var Module = app.Module{Commands: append([]app.Command{
 	{
@@ -57,6 +58,7 @@ var Module = app.Module{Commands: append([]app.Command{
 		},
 		Parser: app.ConfirmationParser(parseApplications),
 	},
+	interviewsCommand,
 }, generatedCommands()...)}
 
 const jobsHelp = `sa2 jobs list --type direct|proxy|referral|bd [--keyword TEXT] [--company NAME[,NAME...]]
@@ -96,4 +98,6 @@ status and rollback look up the application among the student's applications and
 change. Pass --from-status with the status shown in the preview so that the commit stops if the
 application changed in the meantime. --input adds other request fields; see applications schema.
 mentor_assigned has its own assignment flow and cannot be set with status.
+Interview results of a registration the user can open are recorded with interview-registrations;
+status refuses them with USE_INTERVIEW_REGISTRATIONS. BD and mentors keep recording them here.
 `

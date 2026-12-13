@@ -1,6 +1,6 @@
 ---
 name: sa2-mock-interviews
-description: 管理 SuperAcademy 模拟面试、已有录音评估、AI 面试链接与作答、面试类型，以及管理员面试记录。适用于这些面试业务操作，不用于普通课次预约或通用文件上传。
+description: 管理 SuperAcademy 模拟面试、已有录音评估、AI 面试链接与作答、面试类型，以及管理员面试记录。适用于这些面试业务操作，不用于普通课次预约或通用文件上传。学生在真实公司的面试（面邀、OA、各轮面试、Offer）登记使用 sa2-placement。
 ---
 
 # 模拟面试与 AI 面试

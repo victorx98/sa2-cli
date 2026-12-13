@@ -35,11 +35,13 @@ sa2 applications emails --id ID
 
 ## 修改状态
 
+面试阶段的结果（约面试、已面试、OA、Offer、面试后被拒）先看[面试登记](interviews.md)。顾问、代投老师、代投主管、支持顾问和管理员在那里改，这里会返回 `USE_INTERVIEW_REGISTRATIONS`；BD 和导师仍在这里改。预览带 `route` 时，把其中的原因告诉用户。
+
 1. 先用 `applications list` 确认学生和要改的那条投递。同一学生有多条相似投递时，列出岗位、公司和当前状态让用户选定。
 2. 预览：
 
    ```sh
-   sa2 applications status --id ID --student-id STUDENT_ID --status interviewed --time 2026-12-01T15:00:00+08:00
+   sa2 applications status --id ID --student-id STUDENT_ID --status interested --time 2026-12-01T15:00:00+08:00
    ```
 
    预览返回当前状态 `from`、目标状态 `to`、`mayConsumeEntitlement`（是否会扣投递权益）和 `contractRequired`（是否缺合同）。把学生、岗位、公司、类型、状态变化、发生时间和这两项影响整理成表格给用户看。
@@ -49,7 +51,7 @@ sa2 applications emails --id ID
 
 - `--time` 填事情实际发生的时间，带时区偏移；不填则为提交时刻。服务端不接受未来时间，也不接受过早的时间。
 - 内推改为 `submitted` 时必须加 `--contract-id`，合同用 `sa2 contracts list --student-id STUDENT_ID` 查找并请用户确认。代投和内推改为 `submitted` 会扣学生的投递权益，预览时说明。
-- 约面试时加 `--interview-at`（带偏移的 RFC3339）和 `--interview-timezone`（如 `Asia/Shanghai`），两者同时提供。
+- BD 或导师约面试时加 `--interview-at`（带偏移的 RFC3339）和 `--interview-timezone`（如 `Asia/Shanghai`），两者同时提供。
 - 其他字段（如附件 `attachmentUrl`、简历 `resumeId`）写进 JSON 文件，用 `--input` 传入；可用字段见 `sa2 applications schema`。同一个字段不能既写在文件里又用参数指定。
 
 ### 5 天内重复投递

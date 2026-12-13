@@ -239,11 +239,22 @@ func (c client) applications(ctx context.Context, o options, decision app.Decisi
 		err := c.get(ctx, applicationsQuery+"/"+o.id+"/emails", nil, &result)
 		return result, err
 	}
+	// Roles that see every registration are routed before the lookup, which only finds their own students.
+	if o.action == "status" && c.hasRole(interviewSeesAll) && slices.Contains(interviewStatuses, o.target) {
+		if err := c.routeInterviewStatus(ctx, o.studentID, o.id, o.target); err != nil {
+			return nil, err
+		}
+	}
 	application, err := c.findApplication(ctx, o.studentID, o.id)
 	if err != nil {
 		return nil, err
 	}
 	current, _ := application["status"].(string)
+	if o.action == "status" && !c.hasRole(interviewSeesAll) && interviewStageChange(current, o.target) {
+		if err = c.routeInterviewStatus(ctx, o.studentID, o.id, o.target); err != nil {
+			return nil, err
+		}
+	}
 	if o.fromStatus != "" && current != o.fromStatus {
 		problem := clierr.New("STALE_APPLICATION", "The application status changed after the preview. Preview again and ask for a new confirmation.", 1)
 		problem.LastStatus = current
@@ -264,6 +275,9 @@ func (c client) changeStatus(ctx context.Context, o options, application map[str
 		// Proxy and referral submissions draw on the student's entitlement.
 		"mayConsumeEntitlement": o.target == "submitted" && (kind == "proxy" || kind == "referral"),
 		"contractRequired":      o.target == "submitted" && kind == "referral" && !hasContract,
+	}
+	if interviewStageChange(current, o.target) && c.hasRole(interviewRoles) {
+		preview["route"] = "This interview is not among the registrations the signed-in user can open, so its status is changed on the application."
 	}
 	return decision.Apply(preview, func() (any, error) {
 		var result struct {
@@ -322,23 +336,39 @@ func (c client) history(ctx context.Context, id string) ([]map[string]any, error
 	return history, nil
 }
 
+// lookupTypes lists the application types to search. Placement managers and
+// support counselors see every student's proxy applications, but only when the
+// request names that type; without a counselor role they cannot omit it.
+func (c client) lookupTypes() []string {
+	if !c.hasRole([]string{"placementcounselormanager", "supportcounselor"}) || c.hasRole([]string{"admin"}) {
+		return []string{""}
+	}
+	if c.hasRole([]string{"counselor", "placementcounselor", "partnercounselor", "bd", "mentor"}) {
+		return []string{"", "proxy"}
+	}
+	return []string{"proxy"}
+}
+
 // findApplication reads the student's applications because the API has no
 // lookup by application ID. It also proves the record belongs to that student.
 func (c client) findApplication(ctx context.Context, studentID, id string) (map[string]any, error) {
-	for page := 1; page <= lookupPages; page++ {
-		query := url.Values{"studentId": {studentID}, "page": {strconv.Itoa(page)}, "pageSize": {"100"},
-			"sortField": {"updatedAt"}, "sortDirection": {"desc"}}
-		var result listPage
-		if err := c.get(ctx, applicationsQuery, query, &result); err != nil {
-			return nil, err
-		}
-		for _, item := range result.Data {
-			if item["id"] == id {
-				return item, nil
+	for _, kind := range c.lookupTypes() {
+		for page := 1; page <= lookupPages; page++ {
+			query := url.Values{"studentId": {studentID}, "page": {strconv.Itoa(page)}, "pageSize": {"100"},
+				"sortField": {"updatedAt"}, "sortDirection": {"desc"}}
+			setIf(query, "applicationType", kind)
+			var result listPage
+			if err := c.get(ctx, applicationsQuery, query, &result); err != nil {
+				return nil, err
 			}
-		}
-		if len(result.Data) == 0 || page >= result.TotalPages {
-			break
+			for _, item := range result.Data {
+				if item["id"] == id {
+					return item, nil
+				}
+			}
+			if len(result.Data) == 0 || page >= result.TotalPages {
+				break
+			}
 		}
 	}
 	return nil, clierr.New("APPLICATION_NOT_FOUND",
