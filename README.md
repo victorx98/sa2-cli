@@ -306,3 +306,17 @@ sa2 comm-sessions cancel --id "$SESSION_ID" --reason '学生要求取消'
 ```
 
 创建、编辑、取消默认输出预览，核对后用相同参数加 `--confirm` 提交。创建回执里的 `sessionId` 可直接用于等待建会。结果未知时按学生和时间或原 ID 回查。列表日期按 UTC 左闭右开。沟通课不扣合同权益。
+
+## 代投邮件
+
+顾问登录后用 `sa2 skills read sa2-email` 读取操作流程，`sa2 schema email` 列出本机命令和确认方式。默认使用名下学生视图。邮箱绑定及凭据维护请在网页完成。
+
+```sh
+sa2 email students
+sa2 email inbox list --tab source --is-read false
+sa2 email inbox get --id EMAIL_ID
+sa2 email schema --operation reply
+sa2 email reply --id EMAIL_ID --input reply.json --out reply.plan
+```
+
+回复输入至少提供 bodyText。完整展示预览并获得顾问对该封邮件的明确同意后才可执行 `sa2 email reply --plan reply.plan --confirm`。私有计划含邮件内容，15 分钟有效。提交异常先用 `sa2 email operations get --request-id REQUEST_ID` 核对原请求。用 `sa2 email sent get --id RECORD_ID` 确认实际状态。sending 表示已经入队。

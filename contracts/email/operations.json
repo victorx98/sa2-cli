@@ -1,0 +1,110 @@
+[
+  {
+    "method": "delete",
+    "path": "/api/email/emails/{id}/application-link"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/accounts/by-id/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/accounts/from-options"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/accounts/student-filter-options"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/categories"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails/tab-counts"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails/{id}/attachments"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails/{id}/attachments/{attachmentId}/download"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails/{id}/reply-context"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/emails/{id}/thread"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/operations/{requestId}"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/sent-records"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/sent-records/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/sent-records/{id}/thread"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/sync/jobs/{jobId}"
+  },
+  {
+    "method": "get",
+    "path": "/api/email/sync/students/{studentId}/latest"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/categories/emails/batch/category"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/emails/{id}/analyze"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/emails/{id}/application-link"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/operations/attachment"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/operations/commit"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/operations/preview"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/sent-records/{id}/delivery/reconcile"
+  },
+  {
+    "method": "post",
+    "path": "/api/email/sync/{studentId}"
+  },
+  {
+    "method": "put",
+    "path": "/api/email/operations/emails/{id}/{field}"
+  }
+]

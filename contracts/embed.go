@@ -19,3 +19,6 @@ var StudentDocumentsOpenAPI []byte
 
 //go:embed student-records/openapi.cli.json
 var StudentRecordsOpenAPI []byte
+
+//go:embed email/openapi.cli.json
+var EmailOpenAPI []byte

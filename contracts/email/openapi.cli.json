@@ -1,0 +1,3183 @@
+{
+  "components": {
+    "schemas": {
+      "AccountSyncResultDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "duplicates": {
+            "description": "Duplicate emails skipped",
+            "type": "number"
+          },
+          "durationMs": {
+            "description": "Sync duration in milliseconds",
+            "type": "number"
+          },
+          "emailAddress": {
+            "description": "Email address",
+            "type": "string"
+          },
+          "errors": {
+            "description": "Error messages",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lastSyncUid": {
+            "description": "Last synced UID",
+            "type": "number"
+          },
+          "newEmails": {
+            "description": "New emails inserted",
+            "type": "number"
+          },
+          "status": {
+            "description": "Sync status",
+            "enum": [
+              "success",
+              "partial_success",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "timings": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EmailSyncTimingsDto"
+              }
+            ],
+            "description": "Sync stage timings"
+          },
+          "totalFetched": {
+            "description": "Total emails fetched",
+            "type": "number"
+          }
+        },
+        "required": [
+          "accountId",
+          "studentId",
+          "emailAddress",
+          "status",
+          "totalFetched",
+          "newEmails",
+          "duplicates",
+          "errors",
+          "lastSyncUid",
+          "durationMs"
+        ],
+        "type": "object"
+      },
+      "AttachmentDownloadUrlResponseDto": {
+        "properties": {
+          "expiresAt": {
+            "description": "URL expiration timestamp (ISO 8601)",
+            "type": "string"
+          },
+          "expiresIn": {
+            "description": "URL expiration in seconds",
+            "type": "number"
+          },
+          "url": {
+            "description": "Presigned S3 download URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expiresIn",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "AttachmentManifest": {
+        "properties": {
+          "fileSize": {
+            "type": "number"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "fileSize",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "BatchSetEmailCategoryRequestDto": {
+        "properties": {
+          "categoryId": {
+            "description": "null = 全部移到未分类",
+            "nullable": true,
+            "type": "string"
+          },
+          "emailIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "emailIds"
+        ],
+        "type": "object"
+      },
+      "BatchSetEmailCategoryResponseDto": {
+        "properties": {
+          "notFoundIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "updatedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "success",
+          "updatedCount",
+          "notFoundIds"
+        ],
+        "type": "object"
+      },
+      "BindApplicationLinkRequestDto": {
+        "properties": {
+          "jobApplicationId": {
+            "description": "Proxy job application ID to bind the email to",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobApplicationId"
+        ],
+        "type": "object"
+      },
+      "EmailAccountResponseDto": {
+        "properties": {
+          "appPassword": {
+            "description": "Saved app password when explicitly requested by the account configuration form; otherwise null.",
+            "nullable": true,
+            "type": "string"
+          },
+          "authMode": {
+            "enum": [
+              "app_password",
+              "gmail_api",
+              "custom_server"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "emailAddress": {
+            "type": "string"
+          },
+          "gmailTokenExpiresAt": {
+            "description": "OAuth access token expiry (ISO 8601), null for App-Password",
+            "format": "date-time",
+            "type": "string"
+          },
+          "gmailUserId": {
+            "description": "Gmail OAuth user id (sub), null for App-Password",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "incomingProtocol": {
+            "enum": [
+              "imap",
+              "pop3"
+            ],
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "lastSyncAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "lastSyncUid": {
+            "type": "number"
+          },
+          "studentId": {
+            "type": "string"
+          },
+          "supportsSentSync": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "emailAddress",
+          "appPassword",
+          "isActive",
+          "authMode",
+          "lastSyncUid",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "EmailAttachmentDto": {
+        "properties": {
+          "cached": {
+            "description": "Whether bytes are cached in S3 already",
+            "type": "boolean"
+          },
+          "contentId": {
+            "description": "Content-ID for inline (cid:) parts",
+            "nullable": true,
+            "type": "string"
+          },
+          "emailId": {
+            "description": "Email ID this attachment belongs to",
+            "type": "string"
+          },
+          "fileSize": {
+            "description": "File size in bytes",
+            "nullable": true,
+            "type": "number"
+          },
+          "filename": {
+            "description": "Attachment filename",
+            "type": "string"
+          },
+          "id": {
+            "description": "Attachment ID",
+            "type": "string"
+          },
+          "mimeType": {
+            "description": "MIME type",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "emailId",
+          "filename",
+          "mimeType",
+          "fileSize",
+          "contentId",
+          "cached"
+        ],
+        "type": "object"
+      },
+      "EmailCategoryItemDto": {
+        "properties": {
+          "emailCount": {
+            "type": "number"
+          },
+          "icon": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "system",
+              "user"
+            ],
+            "type": "string"
+          },
+          "shapeFill": {
+            "enum": [
+              "circle",
+              "square",
+              "triangle",
+              "diamond"
+            ],
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "studentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "scope",
+          "key",
+          "name",
+          "shapeFill",
+          "sortOrder",
+          "emailCount"
+        ],
+        "type": "object"
+      },
+      "EmailCategoryListResponseDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EmailCategoryItemDto"
+            },
+            "type": "array"
+          },
+          "uncategorizedCount": {
+            "description": "未分类邮件数 (category_id IS NULL AND is_deleted=false)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "uncategorizedCount"
+        ],
+        "type": "object"
+      },
+      "EmailDeliveryResolutionResponseDto": {
+        "properties": {
+          "deliveryCheckStatus": {
+            "description": "Latest Sent-mailbox reconciliation result",
+            "enum": [
+              "sent_found",
+              "not_found",
+              "check_failed"
+            ],
+            "type": "string"
+          },
+          "deliveryCheckedAt": {
+            "description": "Time of the latest Sent-mailbox check",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Sent record ID",
+            "type": "string"
+          },
+          "status": {
+            "description": "Current delivery status",
+            "enum": [
+              "sending",
+              "sent",
+              "delivery_unknown"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object"
+      },
+      "EmailDetailResponseDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "aiAnalysisDetails": {
+            "description": "AI analysis details (JSONB)",
+            "type": "object"
+          },
+          "analysisStatus": {
+            "description": "Analysis status",
+            "enum": [
+              "pending",
+              "analyzing",
+              "analyzed",
+              "failed",
+              "ignored"
+            ],
+            "type": "string"
+          },
+          "analyzedAt": {
+            "description": "Analyzed at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "bodyHtml": {
+            "description": "HTML body",
+            "type": "string"
+          },
+          "bodyText": {
+            "description": "Plain text body",
+            "type": "string"
+          },
+          "categoryId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Company name (AI result)",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deletedAt": {
+            "description": "Deleted at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "emailType": {
+            "description": "Email type (AI result)",
+            "type": "string"
+          },
+          "gmailUid": {
+            "description": "Gmail UID",
+            "type": "number"
+          },
+          "id": {
+            "description": "Email ID",
+            "type": "string"
+          },
+          "isDeleted": {
+            "description": "Is deleted",
+            "type": "boolean"
+          },
+          "isFlagged": {
+            "description": "Is flagged",
+            "type": "boolean"
+          },
+          "isRead": {
+            "description": "Is read",
+            "type": "boolean"
+          },
+          "matchStatus": {
+            "description": "Reply-match status: unmatched / matched / no_reference / manual; NULL = not attempted",
+            "type": "string"
+          },
+          "matchedSentRecordId": {
+            "description": "Matched sent record ID (reply traceability)",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "Gmail Message-ID",
+            "type": "string"
+          },
+          "positionTitle": {
+            "description": "Position title (AI result)",
+            "type": "string"
+          },
+          "receivedAt": {
+            "description": "Received at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "receiver": {
+            "description": "Receiver email",
+            "type": "string"
+          },
+          "references": {
+            "description": "RFC 5322 References 头拆分后的 Message-ID 列表",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "rfcMessageId": {
+            "description": "RFC 5322 Message-ID 头（独立于 X-GM-MSGID）",
+            "type": "string"
+          },
+          "sender": {
+            "description": "Sender name",
+            "type": "string"
+          },
+          "senderEmail": {
+            "description": "Sender email",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject",
+            "type": "string"
+          },
+          "suggestedStatus": {
+            "description": "Suggested application status (AI, requires human adoption)",
+            "type": "string"
+          },
+          "suggestedStatusConfidence": {
+            "description": "Confidence of the suggested status (0-1)",
+            "type": "number"
+          },
+          "summary": {
+            "description": "Summary (AI result)",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoryId",
+          "id",
+          "accountId",
+          "messageId",
+          "isDeleted",
+          "isRead",
+          "isFlagged",
+          "analysisStatus",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "EmailListItemDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "analysisStatus": {
+            "description": "Analysis status",
+            "enum": [
+              "pending",
+              "analyzing",
+              "analyzed",
+              "failed",
+              "ignored"
+            ],
+            "type": "string"
+          },
+          "categoryId": {
+            "description": "Category ID (C14: 1=1, null = 未分类)",
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Company name (AI result)",
+            "type": "string"
+          },
+          "emailType": {
+            "description": "Email type (AI result)",
+            "type": "string"
+          },
+          "id": {
+            "description": "Email ID",
+            "type": "string"
+          },
+          "isDeleted": {
+            "description": "Is deleted",
+            "type": "boolean"
+          },
+          "isFlagged": {
+            "description": "Is flagged",
+            "type": "boolean"
+          },
+          "isRead": {
+            "description": "Is read",
+            "type": "boolean"
+          },
+          "matchStatus": {
+            "description": "Reply-match status: unmatched / matched / no_reference / manual; NULL = not attempted",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "Gmail Message-ID",
+            "type": "string"
+          },
+          "positionTitle": {
+            "description": "Position title (AI result)",
+            "type": "string"
+          },
+          "receivedAt": {
+            "description": "Received at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "relatedCount": {
+            "default": 1,
+            "description": "Number of emails in the same thread (\u003e= 1). When \u003e 1, render a count tag in the UI.",
+            "minimum": 1,
+            "type": "number"
+          },
+          "sender": {
+            "description": "Sender name",
+            "type": "string"
+          },
+          "senderEmail": {
+            "description": "Sender email",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "studentNameEn": {
+            "description": "Student English name",
+            "type": "string"
+          },
+          "studentNameZh": {
+            "description": "Student Chinese name",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject",
+            "type": "string"
+          },
+          "suggestedStatus": {
+            "description": "Suggested application status from AI analysis (human adoption required)",
+            "type": "string"
+          },
+          "summary": {
+            "description": "Summary (AI result)",
+            "type": "string"
+          },
+          "threadKey": {
+            "description": "Thread identifier (shared by all emails in the same conversation)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "messageId",
+          "analysisStatus",
+          "isDeleted",
+          "isRead",
+          "isFlagged"
+        ],
+        "type": "object"
+      },
+      "EmailListResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Email items",
+            "items": {
+              "$ref": "#/components/schemas/EmailListItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "EmailOperationDto": {
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "acknowledgeDuplicateRisk": {
+            "type": "boolean"
+          },
+          "action": {
+            "enum": [
+              "compose",
+              "reply",
+              "drafts save",
+              "drafts update",
+              "drafts send",
+              "schedule update",
+              "schedule cancel",
+              "schedule send-now",
+              "delivery retry",
+              "inbox delete"
+            ],
+            "type": "string"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentManifest"
+            },
+            "type": "array"
+          },
+          "bodyText": {
+            "type": "string"
+          },
+          "ccAddress": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobApplicationId": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "scheduledSendAt": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "toAddress": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "requestId"
+        ],
+        "type": "object"
+      },
+      "EmailSentRecordListResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Sent records",
+            "items": {
+              "$ref": "#/components/schemas/SentRecordItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ],
+        "type": "object"
+      },
+      "EmailSentRecordResponseDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "accountIsActive": {
+            "description": "Whether this record's original mailbox can send",
+            "type": "boolean"
+          },
+          "attachments": {
+            "description": "Attachments",
+            "items": {
+              "$ref": "#/components/schemas/SentRecordAttachmentDto"
+            },
+            "type": "array"
+          },
+          "bodyHtml": {
+            "description": "HTML body",
+            "type": "string"
+          },
+          "bodyText": {
+            "description": "Plain text body",
+            "type": "string"
+          },
+          "ccAddress": {
+            "description": "CC",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deliveryCheckStatus": {
+            "description": "Latest Sent-mailbox reconciliation result",
+            "enum": [
+              "sent_found",
+              "not_found",
+              "check_failed"
+            ],
+            "type": "string"
+          },
+          "deliveryCheckedAt": {
+            "description": "Time of the latest Sent-mailbox check",
+            "format": "date-time",
+            "type": "string"
+          },
+          "errorMessage": {
+            "description": "Error message when failed",
+            "type": "string"
+          },
+          "fromAddress": {
+            "description": "Original sending mailbox address",
+            "nullable": true,
+            "type": "string"
+          },
+          "gmailMessageId": {
+            "description": "Gmail Message-ID",
+            "type": "string"
+          },
+          "gmailSentAt": {
+            "description": "Gmail sent at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Record ID",
+            "type": "string"
+          },
+          "inReplyToId": {
+            "description": "In-reply-to email ID",
+            "type": "string"
+          },
+          "jobApplicationId": {
+            "description": "Linked proxy job application ID (if this send was linked to one)",
+            "type": "string"
+          },
+          "references": {
+            "description": "发送时写入 SMTP References 头的 Message-ID 列表",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "relatedCount": {
+            "default": 1,
+            "description": "Number of emails in the same thread (\u003e= 1). When \u003e 1, render a count tag in the UI.",
+            "minimum": 1,
+            "type": "number"
+          },
+          "rfcMessageId": {
+            "description": "RFC 5322 Message-ID",
+            "type": "string"
+          },
+          "scheduledSendAt": {
+            "description": "Scheduled send time (UTC, only set when status='scheduled')",
+            "format": "date-time",
+            "type": "string"
+          },
+          "sentBy": {
+            "description": "Sent by (operator ID)",
+            "type": "string"
+          },
+          "sentByType": {
+            "description": "Sent by type",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status",
+            "enum": [
+              "draft",
+              "scheduled",
+              "sending",
+              "sent",
+              "failed",
+              "delivery_unknown"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID (from associated email account)",
+            "type": "string"
+          },
+          "studentNameEn": {
+            "description": "Student name (English)",
+            "type": "string"
+          },
+          "studentNameZh": {
+            "description": "Student name (Chinese)",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject",
+            "type": "string"
+          },
+          "threadKey": {
+            "description": "Thread identifier (shared by all emails in the same conversation)",
+            "type": "string"
+          },
+          "toAddress": {
+            "description": "Recipient",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "toAddress",
+          "subject",
+          "sentBy",
+          "sentByType",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "EmailStateDto": {
+        "properties": {
+          "value": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
+      "EmailSyncTimingsDto": {
+        "properties": {
+          "analysisEnqueueMs": {
+            "description": "Analysis enqueue time in milliseconds",
+            "type": "number"
+          },
+          "dedupMs": {
+            "description": "Deduplication time in milliseconds",
+            "type": "number"
+          },
+          "finalizeMs": {
+            "description": "Finalization time in milliseconds",
+            "type": "number"
+          },
+          "insertMs": {
+            "description": "Email insertion time in milliseconds",
+            "type": "number"
+          },
+          "providerFetchMs": {
+            "description": "Provider fetch time in milliseconds",
+            "type": "number"
+          },
+          "queueWaitMs": {
+            "description": "Queue wait time in milliseconds",
+            "type": "number"
+          },
+          "replyMatchMs": {
+            "description": "Reply matching time in milliseconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "providerFetchMs",
+          "dedupMs",
+          "insertMs",
+          "replyMatchMs",
+          "analysisEnqueueMs",
+          "finalizeMs"
+        ],
+        "type": "object"
+      },
+      "EmailTabCountsResponseDto": {
+        "properties": {
+          "aiResult": {
+            "description": "AI分析结果 Tab 数量 (analysis_status = analyzed)",
+            "type": "number"
+          },
+          "analyzed": {
+            "description": "已分析数量 (analysis_status = analyzed)",
+            "type": "number"
+          },
+          "analyzing": {
+            "description": "分析中数量 (analysis_status = analyzing)",
+            "type": "number"
+          },
+          "failed": {
+            "description": "分析失败数量 (analysis_status = failed)",
+            "type": "number"
+          },
+          "ignored": {
+            "description": "已忽略数量 (analysis_status = ignored)",
+            "type": "number"
+          },
+          "pending": {
+            "description": "待分析数量 (analysis_status = pending)",
+            "type": "number"
+          },
+          "source": {
+            "description": "源邮件 Tab 数量 (全部邮件)",
+            "type": "number"
+          },
+          "unread": {
+            "description": "未读邮件数量 (is_read = false)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "aiResult",
+          "source",
+          "unread",
+          "pending",
+          "analyzing",
+          "analyzed",
+          "failed",
+          "ignored"
+        ],
+        "type": "object"
+      },
+      "EmailThreadMemberDto": {
+        "properties": {
+          "hasAttachments": {
+            "description": "Whether the email carries attachments (heuristic for inbox rows)",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Member email or sent record ID",
+            "type": "string"
+          },
+          "isRead": {
+            "description": "Read state (null for sent records)",
+            "type": "boolean"
+          },
+          "kind": {
+            "description": "Whether the member is an inbox email or a sent record (reply from the current user).",
+            "enum": [
+              "inbox",
+              "sent"
+            ],
+            "type": "string"
+          },
+          "preview": {
+            "description": "Short preview snippet of the body",
+            "type": "string"
+          },
+          "sender": {
+            "description": "Sender display name",
+            "type": "string"
+          },
+          "senderEmail": {
+            "description": "For inbox rows: the original sender email. For sent rows: the recipient email (render as 'Me' on the frontend).",
+            "type": "string"
+          },
+          "sentAt": {
+            "description": "Time the email was sent or received.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Email subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "hasAttachments"
+        ],
+        "type": "object"
+      },
+      "EmailThreadResponseDto": {
+        "properties": {
+          "currentEmailId": {
+            "description": "The current email ID the thread was resolved from.",
+            "type": "string"
+          },
+          "members": {
+            "description": "Thread members ordered by sent time desc.",
+            "items": {
+              "$ref": "#/components/schemas/EmailThreadMemberDto"
+            },
+            "type": "array"
+          },
+          "threadKey": {
+            "description": "Thread identifier shared by all members (priority: references[0] \u003e rfcMessageId \u003e '\u003cno-thread\u003e:\u003cid\u003e').",
+            "type": "string"
+          }
+        },
+        "required": [
+          "threadKey",
+          "currentEmailId",
+          "members"
+        ],
+        "type": "object"
+      },
+      "FromEmailOptionDto": {
+        "properties": {
+          "emailAddress": {
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name (nullable for CJK-only records)",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name (nullable for EN-only records)",
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID (account owner)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "studentId",
+          "nameEn",
+          "nameZh",
+          "emailAddress"
+        ],
+        "type": "object"
+      },
+      "FromEmailOptionResponseDto": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FromEmailOptionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "ReplyContextResponseDto": {
+        "properties": {
+          "sourceBodyHtml": {
+            "description": "原邮件 HTML 正文",
+            "type": "string"
+          },
+          "sourceBodyText": {
+            "description": "原邮件纯文本正文",
+            "type": "string"
+          },
+          "sourceEmailId": {
+            "description": "原邮件 ID",
+            "type": "string"
+          },
+          "sourceRfcMessageId": {
+            "description": "原邮件 RFC 5322 Message-ID（用于 SMTP 头）",
+            "type": "string"
+          },
+          "sourceSenderEmail": {
+            "description": "原邮件发件人邮箱",
+            "type": "string"
+          },
+          "sourceSenderName": {
+            "description": "原邮件发件人姓名",
+            "type": "string"
+          },
+          "sourceSentAt": {
+            "description": "原邮件接收时间",
+            "format": "date-time",
+            "type": "string"
+          },
+          "sourceSubject": {
+            "description": "原邮件主题",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceEmailId"
+        ],
+        "type": "object"
+      },
+      "SentRecordAttachmentDto": {
+        "properties": {
+          "fileSize": {
+            "description": "File size (bytes)",
+            "type": "number"
+          },
+          "fileUrl": {
+            "description": "File URL",
+            "type": "string"
+          },
+          "filename": {
+            "description": "Filename",
+            "type": "string"
+          },
+          "mimeType": {
+            "description": "MIME type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "filename",
+          "fileUrl",
+          "fileSize"
+        ],
+        "type": "object"
+      },
+      "SentRecordItemDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "accountIsActive": {
+            "description": "Whether this record's original mailbox can send",
+            "type": "boolean"
+          },
+          "ccAddress": {
+            "description": "CC",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "deliveryCheckStatus": {
+            "description": "Latest Sent-mailbox reconciliation result",
+            "enum": [
+              "sent_found",
+              "not_found",
+              "check_failed"
+            ],
+            "type": "string"
+          },
+          "deliveryCheckedAt": {
+            "description": "Time of the latest Sent-mailbox check",
+            "format": "date-time",
+            "type": "string"
+          },
+          "errorMessage": {
+            "description": "Error message when failed",
+            "type": "string"
+          },
+          "fromAddress": {
+            "description": "Original sending mailbox address",
+            "nullable": true,
+            "type": "string"
+          },
+          "gmailMessageId": {
+            "description": "Gmail Message-ID",
+            "type": "string"
+          },
+          "gmailSentAt": {
+            "description": "Gmail sent at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Record ID",
+            "type": "string"
+          },
+          "inReplyToId": {
+            "description": "In-reply-to email ID",
+            "type": "string"
+          },
+          "jobApplicationId": {
+            "description": "Linked proxy job application ID (if this send was linked to one)",
+            "type": "string"
+          },
+          "references": {
+            "description": "发送时写入 SMTP References 头的 Message-ID 列表",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "relatedCount": {
+            "default": 1,
+            "description": "Number of emails in the same thread (\u003e= 1). When \u003e 1, render a count tag in the UI.",
+            "minimum": 1,
+            "type": "number"
+          },
+          "rfcMessageId": {
+            "description": "RFC 5322 Message-ID",
+            "type": "string"
+          },
+          "scheduledSendAt": {
+            "description": "Scheduled send time (UTC, only set when status='scheduled')",
+            "format": "date-time",
+            "type": "string"
+          },
+          "sentBy": {
+            "description": "Sent by (operator ID)",
+            "type": "string"
+          },
+          "sentByType": {
+            "description": "Sent by type",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status",
+            "enum": [
+              "draft",
+              "scheduled",
+              "sending",
+              "sent",
+              "failed",
+              "delivery_unknown"
+            ],
+            "type": "string"
+          },
+          "studentNameEn": {
+            "description": "Student name (English)",
+            "type": "string"
+          },
+          "studentNameZh": {
+            "description": "Student name (Chinese)",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject",
+            "type": "string"
+          },
+          "threadKey": {
+            "description": "Thread identifier (shared by all emails in the same conversation)",
+            "type": "string"
+          },
+          "toAddress": {
+            "description": "Recipient",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "accountId",
+          "toAddress",
+          "subject",
+          "sentBy",
+          "sentByType",
+          "status",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "StudentFilterOptionDto": {
+        "properties": {
+          "count": {
+            "description": "Email count for this student, scoped by the active tab",
+            "type": "number"
+          },
+          "id": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Student English name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Student Chinese name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "count"
+        ],
+        "type": "object"
+      },
+      "StudentFilterOptionResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Student filter options",
+            "items": {
+              "$ref": "#/components/schemas/StudentFilterOptionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "SyncJobProgressDto": {
+        "properties": {
+          "processedCount": {
+            "description": "Number of emails inserted so far",
+            "type": "number"
+          },
+          "stage": {
+            "description": "Current sync stage",
+            "enum": [
+              "fetching",
+              "inserting",
+              "analyzing",
+              "done"
+            ],
+            "type": "string"
+          },
+          "totalCount": {
+            "description": "Total emails to process",
+            "type": "number"
+          }
+        },
+        "required": [
+          "stage",
+          "processedCount",
+          "totalCount"
+        ],
+        "type": "object"
+      },
+      "SyncJobStatusResponseDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "attemptCount": {
+            "description": "Attempt count",
+            "type": "number"
+          },
+          "createdAt": {
+            "description": "Job creation time",
+            "type": "string"
+          },
+          "finishedAt": {
+            "description": "Processing finish time",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobId": {
+            "description": "Sync job ID",
+            "type": "string"
+          },
+          "lastError": {
+            "description": "Last error message",
+            "nullable": true,
+            "type": "string"
+          },
+          "progress": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SyncJobProgressDto"
+              }
+            ],
+            "description": "Intermediate sync progress (null before first batch and after completion)",
+            "nullable": true,
+            "type": "object"
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountSyncResultDto"
+              }
+            ],
+            "description": "Completed sync result",
+            "nullable": true,
+            "type": "object"
+          },
+          "startedAt": {
+            "description": "Processing start time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Queued sync job status",
+            "enum": [
+              "pending",
+              "processing",
+              "succeeded",
+              "partial_success",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "syncScope": {
+            "description": "Sync scope",
+            "enum": [
+              "inbox",
+              "sent"
+            ],
+            "type": "string"
+          },
+          "triggeredBy": {
+            "description": "Trigger source",
+            "enum": [
+              "cron",
+              "manual"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "accountId",
+          "studentId",
+          "syncScope",
+          "status",
+          "triggeredBy",
+          "attemptCount",
+          "createdAt",
+          "startedAt",
+          "finishedAt",
+          "lastError",
+          "result",
+          "progress"
+        ],
+        "type": "object"
+      },
+      "SyncTriggerJobDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "Sync job ID",
+            "type": "string"
+          },
+          "jobStatus": {
+            "description": "Current queued sync job status",
+            "enum": [
+              "pending",
+              "processing",
+              "succeeded",
+              "partial_success",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "description": "Status message",
+            "type": "string"
+          },
+          "status": {
+            "description": "Sync status",
+            "enum": [
+              "queued",
+              "already_running"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "syncScope": {
+            "description": "Sync scope",
+            "enum": [
+              "inbox",
+              "sent"
+            ],
+            "type": "string"
+          },
+          "wasExisting": {
+            "description": "Whether this request reused an existing active job",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "jobId",
+          "accountId",
+          "syncScope",
+          "status",
+          "jobStatus",
+          "message"
+        ],
+        "type": "object"
+      },
+      "SyncTriggerResponseDto": {
+        "properties": {
+          "accountId": {
+            "description": "Account ID",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "Sync job ID",
+            "type": "string"
+          },
+          "jobStatus": {
+            "description": "Current queued sync job status",
+            "enum": [
+              "pending",
+              "processing",
+              "succeeded",
+              "partial_success",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "jobs": {
+            "description": "Queued or reused sync jobs for the requested scope",
+            "items": {
+              "$ref": "#/components/schemas/SyncTriggerJobDto"
+            },
+            "type": "array"
+          },
+          "message": {
+            "description": "Status message",
+            "type": "string"
+          },
+          "status": {
+            "description": "Sync status",
+            "enum": [
+              "queued",
+              "already_running"
+            ],
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "syncScope": {
+            "description": "Sync scope",
+            "enum": [
+              "inbox",
+              "sent"
+            ],
+            "type": "string"
+          },
+          "wasExisting": {
+            "description": "Whether this request reused an existing active job",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "jobId",
+          "accountId",
+          "syncScope",
+          "status",
+          "jobStatus",
+          "message",
+          "jobs"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/email/accounts/by-id/{id}": {
+      "get": {
+        "description": "Returns the bound email account by account ID, null if not found",
+        "operationId": "EmailAccountController_getAccountById",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailAccountResponseDto"
+                }
+              }
+            },
+            "description": "Email account info"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get email account by account ID",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/accounts/from-options": {
+      "get": {
+        "description": "Returns active proxy email accounts with the owner's bilingual name and email address, sourced directly from email.proxy_email_accounts. Scoped like email reads/sends: viewMode=my_students and ownership-only roles (Placement/Partner/ProxyPartner counselors) only see their own students; roles with global all-students access see every active account unless viewMode=my_students is requested.",
+        "operationId": "EmailAccountController_getFromEmailOptions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "viewMode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FromEmailOptionResponseDto"
+                }
+              }
+            },
+            "description": "From-account options"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get From-account options for the compose page",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/accounts/student-filter-options": {
+      "get": {
+        "description": "Returns list of students (with nameZh and nameEn) that can be used to filter emails by student. The `count` field reflects the active tab: inbox=unread, draft=number of drafts, sent=sent+failed.",
+        "operationId": "EmailAccountController_getStudentFilterOptions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "viewMode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tab",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateFrom",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateTo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentFilterOptionResponseDto"
+                }
+              }
+            },
+            "description": "Student filter options"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student filter options for email list filtering",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/categories": {
+      "get": {
+        "operationId": "EmailCategoryController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateFrom",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateTo",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "readOnly",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailCategoryListResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List categories for a student (lazy seeds system 4 if absent)",
+        "tags": [
+          "Email Category"
+        ]
+      }
+    },
+    "/api/email/categories/emails/batch/category": {
+      "post": {
+        "operationId": "EmailCategoryController_batchSetEmailCategory",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchSetEmailCategoryRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchSetEmailCategoryResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Batch set emails' category",
+        "tags": [
+          "Email Category"
+        ]
+      }
+    },
+    "/api/email/emails": {
+      "get": {
+        "description": "List emails with filtering, pagination, and Tab switching (AI result / source)",
+        "operationId": "EmailController_getList",
+        "parameters": [
+          {
+            "description": "Student ID filter",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Account ID filter",
+            "in": "query",
+            "name": "accountId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Company name filter (fuzzy)",
+            "in": "query",
+            "name": "companyName",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Position title filter (fuzzy)",
+            "in": "query",
+            "name": "positionTitle",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date range start (ISO8601)",
+            "in": "query",
+            "name": "dateFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date range end (ISO8601)",
+            "in": "query",
+            "name": "dateTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Email type filter",
+            "in": "query",
+            "name": "emailType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "interview_invitation",
+                "offer_notification",
+                "rejection",
+                "application_confirmation",
+                "interview_feedback",
+                "salary_negotiation",
+                "other"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Is read filter",
+            "in": "query",
+            "name": "isRead",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "AI analysis status filter",
+            "in": "query",
+            "name": "analysisStatus",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pending",
+                "analyzing",
+                "analyzed",
+                "failed",
+                "ignored"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keyword search (sender/subject)",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sender filter (fuzzy)",
+            "in": "query",
+            "name": "sender",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Category ID filter. Pass a UUID to filter by category. Pass literal 'null' string to filter uncategorized emails.",
+            "in": "query",
+            "name": "categoryId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Tab type: ai_result or source",
+            "in": "query",
+            "name": "tab",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ai_result",
+                "source"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode: self (student own), my_students (counselor/admin own students), all_students (admin all students)",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort by field",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "receivedAt",
+              "enum": [
+                "receivedAt",
+                "companyName",
+                "emailType",
+                "sender",
+                "subject",
+                "studentName"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailListResponseDto"
+                }
+              }
+            },
+            "description": "Email list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get email list",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/tab-counts": {
+      "get": {
+        "description": "Get counts for each tab (AI result / source) and analysis status distribution",
+        "operationId": "EmailController_getTabCounts",
+        "parameters": [
+          {
+            "description": "Account ID filter",
+            "in": "query",
+            "name": "accountId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode: self, my_students, all_students",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date range start (ISO8601)",
+            "in": "query",
+            "name": "dateFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date range end (ISO8601)",
+            "in": "query",
+            "name": "dateTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailTabCountsResponseDto"
+                }
+              }
+            },
+            "description": "Tab counts"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get email tab counts",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}": {
+      "get": {
+        "description": "Get full email content and AI analysis result",
+        "operationId": "EmailController_getDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "viewMode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailDetailResponseDto"
+                }
+              }
+            },
+            "description": "Email detail"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get email detail",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}/analyze": {
+      "post": {
+        "description": "Requeue a proxy email for AI analysis after permission check.",
+        "operationId": "EmailController_triggerAnalysis",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode used to scope email permission checks",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email analysis queued"
+          },
+          "503": {
+            "description": "Email analysis queue unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trigger email AI analysis",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}/application-link": {
+      "delete": {
+        "description": "Clear a wrong match (automated or manual) and drop any AI status suggestion derived from it. The email becomes eligible for automated matching again.",
+        "operationId": "EmailMatchController_unbindApplicationLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Application link removed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove an email's application link",
+        "tags": [
+          "Email"
+        ]
+      },
+      "post": {
+        "description": "Attach an inbox email to a proxy job application by anchoring on the application's latest outgoing send. Used when the sender's reply lacks References headers so automated matching cannot resolve it.",
+        "operationId": "EmailMatchController_bindApplicationLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindApplicationLinkRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Email bound to the application (match_status=manual)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Manually bind an email to a job application",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}/attachments": {
+      "get": {
+        "description": "Returns attachment metadata. For emails synced before attachment capture, metadata is resolved from the mail server on first call and cached.",
+        "operationId": "EmailController_listAttachments",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode used to scope permission checks",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EmailAttachmentDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Attachment metadata list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List attachments of an inbox email",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}/attachments/{attachmentId}/download": {
+      "get": {
+        "description": "On first download the bytes are fetched from the mail server and cached in S3; subsequent downloads are served from the cache.",
+        "operationId": "EmailController_downloadAttachment",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "attachmentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode used to scope permission checks",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentDownloadUrlResponseDto"
+                }
+              }
+            },
+            "description": "Presigned download URL"
+          },
+          "404": {
+            "description": "Email or attachment no longer exists"
+          },
+          "503": {
+            "description": "Mailbox temporarily unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a presigned download URL for an inbox email attachment",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}/reply-context": {
+      "get": {
+        "description": "Retrieve original email context (sender, subject, body, RFC Message-ID) for building a Gmail-style quote block in the reply compose UI.",
+        "operationId": "EmailComposeController_getReplyContext",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyContextResponseDto"
+                }
+              }
+            },
+            "description": "Reply context"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get reply context",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/emails/{id}/thread": {
+      "get": {
+        "description": "Returns inbox emails + sent records sharing the same thread key, scoped to the operator's data isolation.",
+        "operationId": "EmailController_getThread",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode used to scope thread permission checks",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailThreadResponseDto"
+                }
+              }
+            },
+            "description": "Thread members combining inbox + sent records"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all emails in the same thread (conversation)",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/operations/attachment": {
+      "post": {
+        "operationId": "EmailOperationsController_upload",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/operations/commit": {
+      "post": {
+        "operationId": "EmailOperationsController_commit",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-idempotency-key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOperationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/operations/emails/{id}/{field}": {
+      "put": {
+        "operationId": "EmailOperationsController_state",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "field",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailStateDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/operations/preview": {
+      "post": {
+        "operationId": "EmailOperationsController_preview",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailOperationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/operations/{requestId}": {
+      "get": {
+        "operationId": "EmailOperationsController_lookup",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "requestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/sent-records": {
+      "get": {
+        "description": "List sent/draft email records",
+        "operationId": "EmailSentRecordController_getList",
+        "parameters": [
+          {
+            "description": "Account ID filter",
+            "in": "query",
+            "name": "accountId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sent by user ID filter",
+            "in": "query",
+            "name": "sentBy",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID filter (queries via email_accounts)",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Status filter. Draft is isolated from scheduled/sent records; sent-tab statuses support comma-separated values.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "draft",
+                "scheduled",
+                "sending",
+                "sent",
+                "failed",
+                "delivery_unknown",
+                "scheduled,sending,sent,failed,delivery_unknown"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Sort field",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "enum": [
+                "createdAt",
+                "sentAt",
+                "subject",
+                "toAddress",
+                "studentName",
+                "status"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort order",
+            "in": "query",
+            "name": "sortOrder",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date range start (yyyy-MM-dd). Filters by gmailSentAt (sent/failed) or createdAt (draft).",
+            "in": "query",
+            "name": "dateFrom",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date range end (yyyy-MM-dd). Filters by gmailSentAt (sent/failed) or createdAt (draft).",
+            "in": "query",
+            "name": "dateTo",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "View mode used to scope sent records when no explicit studentId / accountId / sentBy is supplied. 'all_students' returns every record on the platform; 'self' and 'my_students' both return only records sent by the current user (代投场景下两者一致).",
+            "in": "query",
+            "name": "viewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "self",
+                "my_students",
+                "all_students"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailSentRecordListResponseDto"
+                }
+              }
+            },
+            "description": "Sent records list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get sent records list",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/sent-records/{id}": {
+      "get": {
+        "description": "Get full sent record with attachments",
+        "operationId": "EmailSentRecordController_getDetail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailSentRecordResponseDto"
+                }
+              }
+            },
+            "description": "Sent record detail"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get sent record detail",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/sent-records/{id}/delivery/reconcile": {
+      "post": {
+        "operationId": "EmailSentRecordController_reconcileDelivery",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailDeliveryResolutionResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reconcile an uncertain delivery against the Sent mailbox",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/sent-records/{id}/thread": {
+      "get": {
+        "description": "Returns inbox emails + sent records sharing the same thread key, scoped to the operator's data isolation.",
+        "operationId": "EmailSentRecordController_getThread",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmailThreadResponseDto"
+                }
+              }
+            },
+            "description": "Thread members combining inbox + sent records"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all emails in the same thread (conversation) for a sent record",
+        "tags": [
+          "Email"
+        ]
+      }
+    },
+    "/api/email/sync/jobs/{jobId}": {
+      "get": {
+        "operationId": "EmailSyncController_getSyncJob",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jobId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobStatusResponseDto"
+                }
+              }
+            },
+            "description": "Sync job status"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get email sync job status",
+        "tags": [
+          "email-sync"
+        ]
+      }
+    },
+    "/api/email/sync/students/{studentId}/latest": {
+      "get": {
+        "operationId": "EmailSyncController_getLatestSyncJobForStudent",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncJobStatusResponseDto"
+                }
+              }
+            },
+            "description": "Latest sync job status"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get latest email sync job for a student",
+        "tags": [
+          "email-sync"
+        ]
+      }
+    },
+    "/api/email/sync/{studentId}": {
+      "post": {
+        "operationId": "EmailSyncController_triggerSyncByStudentId",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sync scope to enqueue. Defaults to all.",
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "inbox",
+                "sent",
+                "all"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncTriggerResponseDto"
+                }
+              }
+            },
+            "description": "Sync job queued successfully"
+          },
+          "400": {
+            "description": "Email account not active"
+          },
+          "404": {
+            "description": "Email account not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trigger email sync for a student",
+        "tags": [
+          "email-sync"
+        ]
+      }
+    }
+  }
+}
