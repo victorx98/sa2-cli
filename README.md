@@ -138,7 +138,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 业务 | 命令入口 | 技能 |
 | --- | --- | --- |
 | 登录与身份 | `login`、`whoami`、`logout` | [sa2-shared](skills/sa2-shared/SKILL.md) |
-| 名下学生与长期导师 | `students`、`students mentors` | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
+| 学生档案、服务记录、飞书群与长期导师 | `students`（`table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge`、`mentors`） | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
 | 一对一预约与跟进 | `sessions` | [sa2-sessions](skills/sa2-sessions/SKILL.md) |
 | 班课运营 | `classes` | [sa2-classes](skills/sa2-classes/SKILL.md) |
 | 顾问沟通课 | `comm-sessions` | [sa2-comm-sessions](skills/sa2-comm-sessions/SKILL.md) |

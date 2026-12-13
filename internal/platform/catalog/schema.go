@@ -183,10 +183,28 @@ func PlacementParameters(method, path string) ([]Parameter, error) {
 	return parameters(paths, method, path)
 }
 
-// The placement commands read many operations when the registry is built, so
-// the document is decoded once per process rather than once per operation.
+// StudentRecordsRequestBody includes the nested components referenced by the root schema.
+func StudentRecordsRequestBody(method, path string) (map[string]json.RawMessage, error) {
+	return requestBodyWithComponents(contracts.StudentRecordsOpenAPI, method, path)
+}
+
+// StudentRecordsParameters lists the path-level and operation-level parameters.
+func StudentRecordsParameters(method, path string) ([]Parameter, error) {
+	paths, err := studentRecordsPaths()
+	if err != nil {
+		return nil, err
+	}
+	return parameters(paths, method, path)
+}
+
+// The generated commands read many operations when the registry is built, so
+// each document is decoded once per process rather than once per operation.
 var placementPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
 	return decodePaths(contracts.PlacementOpenAPI)
+})
+
+var studentRecordsPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
+	return decodePaths(contracts.StudentRecordsOpenAPI)
 })
 
 func decodePaths(raw []byte) (map[string]map[string]json.RawMessage, error) {

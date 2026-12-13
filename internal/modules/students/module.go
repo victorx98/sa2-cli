@@ -4,14 +4,15 @@ import (
 	"context"
 
 	"github.com/victorx98/sa2-cli/internal/app"
+	"github.com/victorx98/sa2-cli/internal/modules/students/records"
 	"github.com/victorx98/sa2-cli/internal/platform/api"
 )
 
-var Module = app.Module{Commands: []app.Command{
+var Module = app.Module{Commands: append([]app.Command{
 	mentorAdminCommand,
 	{
 		Path:     "students",
-		Overview: "  students                              List assigned students and manage their mentors",
+		Overview: "  students                              Students: lists, profiles, service records, offers, Feishu groups",
 		Help:     studentsHelp,
 		Operations: map[string]app.Confirmation{
 			"list": app.Direct,
@@ -30,7 +31,7 @@ var Module = app.Module{Commands: []app.Command{
 			return o.confirm, ""
 		}, mentors),
 	},
-}}
+}, records.Commands()...)}
 
 type client struct{ API api.Client }
 

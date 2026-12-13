@@ -115,6 +115,7 @@ jobs:
           - { bundle: student-contracts, directory: contracts/student-contracts }
           - { bundle: gap-analysis, directory: contracts/gap-analysis }
           - { bundle: student-documents, directory: contracts/student-documents }
+          - { bundle: student-records, directory: contracts/student-records }
     env:
       CONTRACT_BUNDLE: ${{ matrix.bundle }}
       CONTRACT_DIR: ${{ matrix.directory }}
