@@ -16,3 +16,6 @@ var PlacementOpenAPI []byte
 
 //go:embed student-documents/openapi.cli.json
 var StudentDocumentsOpenAPI []byte
+
+//go:embed student-records/openapi.cli.json
+var StudentRecordsOpenAPI []byte

@@ -17,6 +17,14 @@ const studentsHelp = `sa2 students list [--page N] [--page-size 1-100]
 Lists students assigned to the signed-in user. Defaults to page 1, with 20 students per page.
 
 sa2 students mentors --help
+sa2 students table --help        My-students table: columns, filtered rows and saved views
+sa2 students profile --help      Profile: names, education, target job titles, job-seeking countries
+sa2 students records --help      Service records: basic info, login email, passport, job preferences, stats
+sa2 students offers --help       Internship and full-time offers
+sa2 students incentives --help   Service incentive applications of one contract
+sa2 students feishu --help       Student Feishu groups and the reports Mira posts there
+sa2 students ai-profile --help   AI profile, radar chart and snapshots
+sa2 students merge --help        Merge a duplicate student into another (administrators)
 `
 
 type studentListOptions struct {
