@@ -112,6 +112,7 @@ jobs:
           - { bundle: legacy, directory: contracts }
           - { bundle: classes, directory: contracts/classes }
           - { bundle: placement, directory: contracts/placement }
+          - { bundle: email, directory: contracts/email }
           - { bundle: student-contracts, directory: contracts/student-contracts }
           - { bundle: gap-analysis, directory: contracts/gap-analysis }
           - { bundle: student-documents, directory: contracts/student-documents }

@@ -38,3 +38,5 @@ GAP 分析快照使用 `contracts/gap-analysis/source.json` 和 `-bundle gap-ana
 简历、推荐信和服务文档快照使用 `contracts/student-documents/source.json` 和 `-bundle student-documents`。`sa2 resumes`、`sa2 recomm-letters` 和 `sa2 student-files` 的单元测试据此核对每个调用的路由都已固定。
 
 学生档案与服务记录快照使用 `contracts/student-records/source.json` 和 `-bundle student-records`。`sa2 students` 下 `table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge` 各组的路径和查询参数直接取自该快照，`schema --operation NAME` 离线读取请求结构。新增接口时先加入 `operations.json` 并重新生成快照。合同服务设置、团队和权益仍在 `student-contracts` 快照中。
+
+邮件快照使用 `-bundle email`。更新时将 email/source.json 的 commit 固定到包含对应 OpenAPI blob 的 sa2-api 提交。使用 `go run ./tools/contract -bundle email -check -source ../sa2-api/docs/openapi.json` 核对工作区契约。

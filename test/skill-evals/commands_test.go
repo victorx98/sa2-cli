@@ -22,6 +22,8 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-shared", "whoami", app.CredentialStore},
 		{"sa2-shared", "login --feishu", app.CredentialStore},
 		{"sa2-shared", "schema sessions plan create", app.Local},
+		{"sa2-email", "email inbox list --is-read false", app.Authenticated},
+		{"sa2-email", "email reply --plan reply.plan --confirm", app.Authenticated},
 		{"sa2-shared", "skills read sa2-sessions references/errors.md", app.Local},
 		{"sa2-talent-pool", "talents list --keyword Example", app.Authenticated},
 		{"sa2-mentor-management", "mentors leaderboard --months 3", app.Authenticated},
