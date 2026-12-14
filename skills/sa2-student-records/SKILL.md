@@ -44,7 +44,7 @@ description: 使用 SuperAcademy sa2 CLI 查询和维护学生档案：找学生
 
 | 学生详情页 | 命令 |
 | --- | --- |
-| 基本信息 | `students records basic-info`、`students records email`、`students records identity`、`students profile update`（姓名、性别、状态、教育经历） |
+| 基本信息 | `students records basic-info`、`students records email`、`students records identity`、`students profile update`（性别、状态、教育经历；改姓名见管理员操作） |
 | 学生档案 | `students offers`、`students incentives`、`students records costs`、`students records closing-surveys`、`students records basic-info`（第三人称介绍）、`students profile update`（合作机构）；合同卡片上的设置和团队用 `sa2-contracts` |
 | 求职设置 | `students records job-preferences`、`students profile countries`、`students profile update`（目标岗位、求职身份）；代投和内推设置用 `sa2-placement` |
 | 投递统计 | `students records application-stats`、`students records application-records` |
@@ -66,7 +66,8 @@ description: 使用 SuperAcademy sa2 CLI 查询和维护学生档案：找学生
 | 申请或撤回服务激励 | 该合同的顾问、管理员 |
 | 我的学生多维表 | 顾问、代投老师、代投管理员、支持顾问、职规师、市场、BD、管理员 |
 | 查看学生资料、AI 画像 | 顾问、代投老师、代投管理员、支持顾问、职规师、市场、BD、管理员 |
-| 改学生资料（姓名、状态、教育经历、目标岗位、合作机构） | 顾问、代投老师、职规师、BD（市场以查询为主；管理员不能用这个接口改资料） |
+| 改学生资料（状态、教育经历、目标岗位、合作机构） | 顾问、管理员 |
+| 只改自己那一类服务人员 | 代投老师、职规师、BD |
 | 求职国家、飞书群和推送 | 顾问、代投老师、管理员 |
 | 改中英文名、合并学生 | 管理员 |
 
