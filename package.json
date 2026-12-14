@@ -1,0 +1,17 @@
+{
+  "name": "@mentorx/sa2-cli",
+  "version": "0.1.0-rc.2",
+  "description": "SuperAcademy command line client and Agent skills",
+  "bin": {
+    "sa2": "npm/run.js",
+    "sa2-skills": "npm/skills.js"
+  },
+  "scripts": {
+    "postinstall": "node npm/install.js",
+    "test:npm": "node --test npm/*.test.js"
+  },
+  "engines": { "node": ">=20" },
+  "publishConfig": { "registry": "https://registry.npmjs.org/" },
+  "files": ["npm/", "skills/", "README.md"],
+  "license": "UNLICENSED"
+}

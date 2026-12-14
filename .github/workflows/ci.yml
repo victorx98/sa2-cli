@@ -3,6 +3,7 @@ name: CLI checks
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -10,6 +11,18 @@ permissions:
   contents: read
 
 jobs:
+  npm-package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:npm
+      - run: npm pack --dry-run
+
   test:
     name: Test (${{ matrix.platform }})
     strategy:
@@ -18,6 +31,7 @@ jobs:
         include:
           - { runner: ubuntu-24.04, platform: linux-amd64, cgo: '0' }
           - { runner: macos-15-intel, platform: darwin-amd64, cgo: '1' }
+          - { runner: macos-15, platform: darwin-arm64, cgo: '1' }
           - { runner: windows-2025, platform: windows-amd64, cgo: '0', suffix: .exe }
     runs-on: ${{ matrix.runner }}
     steps:
@@ -87,7 +101,7 @@ jobs:
           test "$(./dist/"$SA2_BINARY" --version | tr -d '\r')" = "$SA2_VERSION"
           ./dist/"$SA2_BINARY" --help
       - name: Package release executable
-        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
+        if: github.ref_type == 'tag'
         shell: bash
         env:
           SA2_BINARY: sa2${{ matrix.suffix }}
@@ -95,12 +109,39 @@ jobs:
           SA2_PLATFORM: ${{ matrix.platform }}
         run: tar -czf "dist/sa2_${SA2_VERSION}_${SA2_PLATFORM}.tar.gz" -C dist "$SA2_BINARY"
       - name: Upload release archive
-        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
+        if: github.ref_type == 'tag'
         uses: actions/upload-artifact@v4
         with:
           name: sa2-${{ matrix.platform }}
           path: dist/sa2_${{ github.ref_name }}_${{ matrix.platform }}.tar.gz
           if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: [test, npm-package]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sa2-*
+          path: dist
+          merge-multiple: true
+      - name: Verify package version and prepare checksums
+        shell: bash
+        run: |
+          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          test "$(find dist -name 'sa2_*.tar.gz' | wc -l | tr -d ' ')" = 4
+          git archive --format=zip --output=dist/agent-cli-usage.zip HEAD:skills
+          (cd dist && sha256sum sa2_*.tar.gz agent-cli-usage.zip > checksums.txt)
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/agent-cli-usage.zip dist/checksums.txt --verify-tag --prerelease --generate-notes
 
   upstream-contract:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'

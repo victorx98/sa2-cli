@@ -4,9 +4,17 @@
 
 ## 安装与运行
 
-从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。也可以用 Go 1.27.4 从源码构建。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
+从 GitHub Release 下载对应平台归档，无需 npm 账号。其他项目也可以通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布；安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256。安装 Skills 需显式指定 Agent 的技能目录，不会由 `postinstall` 自动写入。
 
-发行归档支持 Linux、macOS 和 Windows 的 amd64（x86-64）版本。
+```sh
+npm install --save-dev github:victorx98/sa2-cli#v0.1.0-rc.2
+npx sa2 --help
+npx sa2-skills install --target .agents/skills
+```
+
+也可从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。源码构建使用 `go.mod` 指定的 Go 版本。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
+
+发行归档支持 Linux、Windows 的 amd64（x86-64），以及 macOS 的 amd64 和 arm64（Apple Silicon）。
 
 ```sh
 go build -trimpath -o sa2 ./cmd/sa2
@@ -135,6 +143,8 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 
 按业务安装下表中的目录，每个目录可以单独复制或链接到 Agent 宿主。使用与可执行文件相同版本的技能包。
 
+npm 包包含完整 `skills/` 目录，可用 `npx sa2-skills install --target <目录>` 安装到项目，已存在的技能需要显式加 `--force` 才会覆盖。这个步骤与 CLI 安装分开；仅运行 `npm install` 不会改变任何 Agent 宿主的技能目录。
+
 | 业务 | 命令入口 | 技能 |
 | --- | --- | --- |
 | 登录与身份 | `login`、`whoami`、`logout` | [sa2-shared](skills/sa2-shared/SKILL.md) |
@@ -191,18 +201,26 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
 
 主分支 CI 默认校验仓库内的 OpenAPI 快照。可配置 `SA2_API_READ_TOKEN` 核对私有 API 仓库的固定提交。 [OpenAPI 契约与凭据配置](./contracts/README.md)
 
-## 手动发布
+## 发布
+
+将 `package.json` 版本与发行 tag 对齐并推送 `v<version>` tag 后，CI 会在四个平台运行测试、构建发行归档，并在全部任务通过后创建 GitHub Release 和 `checksums.txt`。GitHub tag 安装不需要 npmjs.com 发布账号。将来如需在 npm registry 发布，拥有 `@mentorx` scope 权限的维护者可在检查 Release 附件后运行 `npm publish --access public`。
+
+### 手动发布备选流程
 
 发布前从仓库根目录运行 `go run ./tools/contract -runtime https://sa2.mentorx.org`（本地改用 `http://localhost:8094`）。检查只读取公开的 `/api/docs-json`，逐项比较 CLI 使用的操作、参数与关联数据结构，同时报告全部缺失和差异。源码快照仍用 `go run ./tools/contract -check` 验证。
 
 1. 确认目标提交的 CI 已通过，在预发布验证目标宿主的认证链路和峰值续期负载，再由维护者创建发行 tag。
-2. 在 GitHub Actions 对该 tag 手动运行 `CLI checks`，通过后下载三平台的 `sa2-*` 构建产物并将归档放入 `dist/`。也可在 Linux、macOS 和 Windows 的 amd64 环境中检出同一 tag，从仓库根目录用 Bash 生成归档。
+2. 确认 `package.json` 的版本与 tag 去掉前缀 `v` 后一致。在 GitHub Actions 对该 tag 手动运行 `CLI checks`，通过后下载四个平台的 `sa2-*` 构建产物并将归档放入 `dist/`。也可在对应平台环境中检出同一 tag，从仓库根目录用 Bash 生成归档。
 
    ```bash
    set -e
    sa2_version=$(git describe --tags --exact-match)
    sa2_os=$(go env GOOS)
-   test "$(go env GOARCH)" = amd64
+   sa2_arch=$(go env GOARCH)
+   case "$sa2_os-$sa2_arch" in
+     darwin-amd64|darwin-arm64|linux-amd64|windows-amd64) ;;
+     *) exit 1 ;;
+   esac
    sa2_binary=sa2
    sa2_cgo=0
    case "$sa2_os" in
@@ -215,10 +233,10 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    CGO_ENABLED="$sa2_cgo" go build -trimpath -ldflags "-X main.version=$sa2_version" -o "dist/$sa2_binary" ./cmd/sa2
    test "$(./dist/"$sa2_binary" --version | tr -d '\r')" = "$sa2_version"
    ./dist/"$sa2_binary" --help
-   tar -czf "dist/sa2_${sa2_version}_${sa2_os}-amd64.tar.gz" -C dist "$sa2_binary"
+   tar -czf "dist/sa2_${sa2_version}_${sa2_os}-${sa2_arch}.tar.gz" -C dist "$sa2_binary"
    ```
 
-3. 将三个归档汇总到同一 tag 的 `dist/`，从仓库根目录生成 Skill 归档和校验和。
+3. 将四个归档汇总到同一 tag 的 `dist/`，从仓库根目录生成 Skill 归档和校验和。
 
    ```bash
    set -e
@@ -229,10 +247,10 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
      unzip -p dist/agent-cli-usage.zip "$skill/SKILL.md" | cmp - <(git show "HEAD:skills/$skill/SKILL.md")
    done
    cd dist
-   sha256sum "sa2_${sa2_version}_"{linux,darwin,windows}-amd64.tar.gz agent-cli-usage.zip > checksums.txt
+   sha256sum "sa2_${sa2_version}_"{linux-amd64,darwin-amd64,darwin-arm64,windows-amd64}.tar.gz agent-cli-usage.zip > checksums.txt
    ```
 
-   macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传三个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。
+   macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传四个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。若还要发布 npm registry，先确认 `@mentorx` scope 的发布权限，再运行 `npm publish --access public`。
 
 ## 一对一约课
 
