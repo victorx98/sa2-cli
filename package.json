@@ -12,6 +12,6 @@
   },
   "engines": { "node": ">=20" },
   "publishConfig": { "registry": "https://registry.npmjs.org/" },
-  "files": ["npm/", "skills/", "README.md"],
+  "files": ["npm/*.js", "skills/", "README.md"],
   "license": "UNLICENSED"
 }

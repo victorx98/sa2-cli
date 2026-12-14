@@ -28,6 +28,15 @@ async function install() {
   const asset = releaseAsset(version);
   const binaryName = process.platform === 'win32' ? 'sa2.exe' : 'sa2';
   const binDir = path.join(__dirname, 'bin');
+  const bundled = path.join(binDir, binaryName);
+  if (fs.existsSync(bundled)) {
+    try {
+      const installedVersion = execFileSync(bundled, ['--version'], { encoding: 'utf8' }).trim();
+      if (installedVersion === `v${version}`) return;
+    } catch {
+      // A binary bundled for another platform cannot run here.
+    }
+  }
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sa2-cli-'));
   try {
     const [checksums, archive] = await Promise.all([

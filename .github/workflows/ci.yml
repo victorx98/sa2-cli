@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm run test:npm
+      - run: bash scripts/test-install.sh
+      - run: test "v$(node -p 'require("./package.json").version')" = "$(sed -n 's/^version=${SA2_VERSION:-\(v[^}]*\)}$/\1/p' install.sh)"
       - run: npm pack --dry-run
 
   test:

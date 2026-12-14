@@ -13,6 +13,7 @@ import (
 )
 
 var Module = app.Module{Commands: []app.Command{
+	setupCommand,
 	{
 		Path:       "login",
 		Overview:   "  login --email EMAIL [--password-stdin]  Sign in using an email and password\n  login --feishu                         Scan with Feishu in a browser on this computer",

@@ -9,7 +9,10 @@ package session
 #include <string.h>
 
 static OSStatus open_keychain(SecKeychainRef *keychain) {
-	OSStatus status = SecKeychainSetUserInteractionAllowed(false);
+	// A newly installed binary may need the user's approval to access an
+	// existing keychain item. Suppressing the system prompt makes that access
+	// fail with errSecInteractionNotAllowed.
+	OSStatus status = SecKeychainSetUserInteractionAllowed(true);
 	if (status != errSecSuccess) {
 		return status;
 	}
@@ -18,16 +21,7 @@ static OSStatus open_keychain(SecKeychainRef *keychain) {
 		return status;
 	}
 
-	SecKeychainStatus flags = 0;
-	status = SecKeychainGetStatus(*keychain, &flags);
-	if (status == errSecSuccess && !(flags & kSecUnlockStateStatus)) {
-		status = errSecInteractionNotAllowed;
-	}
-	if (status != errSecSuccess) {
-		CFRelease(*keychain);
-		*keychain = NULL;
-	}
-	return status;
+	return errSecSuccess;
 }
 
 static OSStatus read_item(SecKeychainRef keychain, const char *service, const char *account,

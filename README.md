@@ -6,15 +6,22 @@
 
 本地 API 的启动、8080 登录和 Agent 对话用法见[本地安装与使用指南](docs/local-install-and-use.md)。
 
-在 macOS 或 Linux x86-64 上，可以直接安装 GitHub Release 的二进制。
+在 macOS（Intel 或 Apple Silicon）或 Linux x86-64 上，可以直接安装 GitHub Release 的二进制。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash
 ```
 
-脚本校验 SHA-256 后将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。当前终端按提示更新 `PATH`，或打开一个新终端后运行 `sa2 --version`。如需固定版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.1` 或 `-s -- --no-modify-path`。
+脚本会识别平台、校验 SHA-256，并将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。当前终端按提示更新 `PATH`，或打开一个新终端后运行 `sa2 --version`。如需固定版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.1` 或 `-s -- --no-modify-path`。安装后可使用 `sa2 login --feishu` 或邮箱登录；安装方式不改变凭证保存流程。
 
-从 GitHub Release 下载对应平台归档，无需 npm 账号。其他项目也可以通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布；安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。
+另有固定安装 `v0.1.1` 的 POSIX shell 脚本，适合不希望安装器修改 shell 配置的情况；可设置 `SA2_INSTALL_DIR` 指定安装目录，并自行将该目录加入 `PATH`。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install.sh | sh
+sa2 --version
+```
+
+项目内仍可通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布。npm 安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。直接安装可执行文件不会自动复制 Skills；可在项目目录运行 `sa2 config create-app --save` 完成飞书登录和 Skills 初始化。
 
 ```sh
 npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
@@ -81,6 +88,14 @@ sa2 login --email 'you@example.com' --password-stdin < "$SA2_PASSWORD_FILE"
 ```sh
 sa2 login --feishu
 ```
+
+在新项目根目录，可用一条命令完成飞书授权登录、保存 SA2 会话，并把内置 Skills 安装到 `.agents/skills`：
+
+```sh
+sa2 config create-app --save
+```
+
+此命令不会在飞书开放平台创建新应用；`create-app` 是便于记忆的项目初始化入口。已有同名 Skill 不会被覆盖。SA2 会话仍保存在系统凭证库中；如果凭证库不可用，该命令也会失败。
 
 飞书登录需要 HTTPS。CLI 打开同一域名上由 sa2-ui 提供的 `/auth/cli` 扫码页，收到授权码后向 sa2-api 的 `/api/auth/feishu/login` 换取会话。也可以在运行 CLI 的电脑上手动打开终端显示的链接。链接五分钟内有效，按 Ctrl+C 可取消。飞书登录沿用网页的员工账号检查。本地 HTTP 开发请使用 `sa2 --dev login --email EMAIL`。
 
