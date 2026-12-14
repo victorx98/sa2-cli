@@ -4,13 +4,15 @@
 
 `internal/platform/catalog` 从内嵌快照读取请求结构。`sa2 reports monthly milestone schema` 据此输出当前版本的里程碑更新契约，离线即可使用。
 
+月报权限使用独立的 `monthly-reports/` 快照，固定包含权限元数据的 API 提交，不改变其他业务域已有的固定版本。`sa2 schema list --service reports` 和 `sa2 schema reports.monthly.get --role student` 可离线查看接口与角色视图。
+
 从 `sa2-cli` 运行本地检查。
 
 ```sh
 go run ./tools/contract -check
 ```
 
-默认检查全部快照。使用 `-bundle classes`、`-bundle student-contracts`、`-bundle gap-analysis`、`-bundle placement`、`-bundle student-documents` 或 `-bundle student-records` 单独检查对应快照或部署。
+默认检查全部快照。使用 `-bundle classes`、`-bundle student-contracts`、`-bundle gap-analysis`、`-bundle placement`、`-bundle student-documents`、`-bundle student-records` 或 `-bundle monthly-reports` 单独检查对应快照或部署。
 
 同步时先更新 `source.json` 的提交和 blob，然后导出该提交中的契约。以下命令使用仓库内的 API checkout 和临时文件。
 

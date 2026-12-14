@@ -46,6 +46,12 @@ func publicError(err error) *clierr.Error {
 		if len(server.Details) > 0 {
 			problem.Details = map[string]any{"details": server.Details}
 		}
+		if len(server.RestrictedFields) > 0 {
+			if problem.Details == nil {
+				problem.Details = make(map[string]any)
+			}
+			problem.Details["restrictedFields"] = server.RestrictedFields
+		}
 		return problem
 	}
 	switch {

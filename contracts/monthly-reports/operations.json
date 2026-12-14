@@ -1,0 +1,8 @@
+[
+  { "method": "get", "path": "/api/reports/students/{studentId}/monthly-service-reports" },
+  { "method": "post", "path": "/api/reports/students/{studentId}/monthly-service-reports/generate" },
+  { "method": "post", "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/refresh-auto-sections" },
+  { "method": "put", "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}" },
+  { "method": "patch", "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/milestones/{milestoneKey}" },
+  { "method": "post", "path": "/api/reports/students/{studentId}/monthly-service-reports/{reportId}/milestones" }
+]

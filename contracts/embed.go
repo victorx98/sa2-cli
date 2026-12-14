@@ -22,3 +22,9 @@ var StudentRecordsOpenAPI []byte
 
 //go:embed email/openapi.cli.json
 var EmailOpenAPI []byte
+
+//go:embed financial/openapi.cli.json
+var FinancialOpenAPI []byte
+
+//go:embed monthly-reports/openapi.cli.json
+var MonthlyReportsOpenAPI []byte

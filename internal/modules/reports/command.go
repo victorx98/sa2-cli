@@ -224,7 +224,11 @@ func (c Client) Run(ctx context.Context, cmd Command) (any, error) {
 			if !ok {
 				return nil, api.ErrInvalidResponse
 			}
-			report = map[string]any{"id": id, "studentId": report["studentId"], "reportPeriod": report["reportPeriod"], "updatedAt": report["updatedAt"], "monthlyMilestonesSnapshot": items}
+			selected := map[string]any{"id": id, "studentId": report["studentId"], "reportPeriod": report["reportPeriod"], "updatedAt": report["updatedAt"], "monthlyMilestonesSnapshot": items}
+			if meta, ok := report["meta"]; ok {
+				selected["meta"] = meta
+			}
+			report = selected
 		}
 		if cmd.Action == "latest" {
 			return map[string]any{"report": report, "search": map[string]any{"through": period, "from": through.AddDate(0, -(count - 1), 0).Format("2006-01"), "checkedMonths": i + 1}}, nil

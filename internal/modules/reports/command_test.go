@@ -55,7 +55,7 @@ func TestLatestSkipsTemplatesAndProjectsMilestones(t *testing.T) {
 		if month == "1" {
 			period = r.URL.Query().Get("year") + "-01"
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"id": id, "studentId": studentID, "reportPeriod": period, "monthlySummary": map[string]any{"private": "not requested"}, "monthlyMilestonesSnapshot": []any{map[string]any{"key": "first_mentor_session", "status": "done", "notes": "已完成\n第一课"}}})
+		_ = json.NewEncoder(w).Encode(map[string]any{"id": id, "studentId": studentID, "reportPeriod": period, "monthlySummary": map[string]any{"private": "not requested"}, "monthlyMilestonesSnapshot": []any{map[string]any{"key": "first_mentor_session", "status": "done", "notes": "已完成\n第一课"}}, "meta": map[string]any{"restrictedFields": []string{"/createdBy"}}})
 	}))
 	defer server.Close()
 	client := Client{API: api.Client{HTTP: server.Client()}, Origin: server.URL, Token: []byte("synthetic")}
@@ -70,6 +70,9 @@ func TestLatestSkipsTemplatesAndProjectsMilestones(t *testing.T) {
 	report := data["report"].(map[string]any)
 	if report["reportPeriod"] != "2025-12" || report["monthlySummary"] != nil {
 		t.Fatalf("unexpected projection: %v", report)
+	}
+	if paths := report["meta"].(map[string]any)["restrictedFields"].([]any); len(paths) != 1 || paths[0] != "/createdBy" {
+		t.Fatalf("restricted fields lost: %v", report)
 	}
 	search := data["search"].(map[string]any)
 	if search["from"] != "2025-11" || search["checkedMonths"] != 2 {

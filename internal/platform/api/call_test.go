@@ -71,6 +71,14 @@ func TestCallKeepsServerStatusAndMessage(t *testing.T) {
 	}
 }
 
+func TestRejectionKeepsRestrictedFields(t *testing.T) {
+	err := (Call{Method: "PUT", Path: "/api/report"}).rejection(403, "/api/report", []byte(`{"code":"FIELD_WRITE_FORBIDDEN","message":"Restricted fields in request","restrictedFields":["/sectionVisibility"]}`))
+	var server *BusinessError
+	if !errors.As(err, &server) || server.Code != "FIELD_WRITE_FORBIDDEN" || len(server.RestrictedFields) != 1 || server.RestrictedFields[0] != "/sectionVisibility" {
+		t.Fatalf("restricted fields lost: %#v", err)
+	}
+}
+
 func TestRejectionKeepsObjectDetails(t *testing.T) {
 	raw := []byte(`{"statusCode":409,"code":"JOB_ALREADY_APPLIED_WITHIN_5_DAYS","message":"Review","details":{"candidateCount":1}}`)
 	err := Call{Method: "PATCH", Path: "/api/x"}.rejection(409, "/api/x", raw)

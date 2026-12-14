@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/victorx98/sa2-cli/internal/platform/catalog"
 	"github.com/victorx98/sa2-cli/internal/platform/clierr"
 )
 
@@ -29,6 +30,61 @@ sa2 records notes export --id ID --format pdf
 				"create": PlanConfirmation, "notes export": Direct, "files export": Direct, "files get": Direct},
 			Parser: parse}}},
 	)
+}
+
+func TestSchemaListsPinnedAPIOperations(t *testing.T) {
+	r := schemaRegistry()
+	cmd, rest, ok := r.Lookup([]string{"schema", "list", "--service", "reports"})
+	if !ok {
+		t.Fatal("schema command missing")
+	}
+	inv, err := cmd.Parse(rest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if inv.Access != Local {
+		t.Fatal("API schema inspection must be offline")
+	}
+	result, err := inv.Run(t.Context(), Env{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	operations := result.(map[string]any)["operations"].([]catalog.AccessOperation)
+	if len(operations) == 0 {
+		t.Fatal("expected pinned report operations")
+	}
+	for _, operation := range operations {
+		if operation.Service != "reports" {
+			t.Fatalf("unexpected service %q", operation.Service)
+		}
+	}
+}
+
+func TestSchemaShowsRoleViewForMonthlyReport(t *testing.T) {
+	r := schemaRegistry()
+	cmd, rest, ok := r.Lookup([]string{"schema", "reports.monthly.get", "--role", "student"})
+	if !ok {
+		t.Fatal("schema command missing")
+	}
+	inv, err := cmd.Parse(rest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := inv.Run(t.Context(), Env{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	view := result.(map[string]any)
+	if view["role"] != "student" {
+		t.Fatalf("unexpected role view: %#v", view)
+	}
+	operation := view["operation"].(catalog.AccessOperation)
+	if operation.Key != "reports.monthly.get" {
+		t.Fatalf("unexpected operation: %#v", operation)
+	}
+	if fields := view["fields"].(map[string]string); fields["/createdBy"] != "restricted" {
+		t.Fatalf("student field view is wrong: %#v", fields)
+	}
 }
 
 func describeQuery(t *testing.T, r Registry, argv ...string) []groupSchema {

@@ -17,6 +17,7 @@ type BusinessError struct {
 	Code             string
 	Message          string
 	ValidationFields []string
+	RestrictedFields []string
 	// Details keeps a structured "details" object from the server, such as the
 	// matching postings of a duplicate review, for commands that report it.
 	Details json.RawMessage
@@ -147,12 +148,13 @@ func (c Client) Stream(ctx context.Context, origin string, access []byte, call C
 
 func (call Call) rejection(status int, requestURI string, raw []byte) error {
 	var detail struct {
-		Code      string          `json:"code"`
-		ErrorCode string          `json:"errorCode"`
-		Message   json.RawMessage `json:"message"`
-		Error     json.RawMessage `json:"error"`
-		Details   json.RawMessage `json:"details"`
-		Missing   json.RawMessage `json:"missingFields"`
+		Code       string          `json:"code"`
+		ErrorCode  string          `json:"errorCode"`
+		Message    json.RawMessage `json:"message"`
+		Error      json.RawMessage `json:"error"`
+		Details    json.RawMessage `json:"details"`
+		Missing    json.RawMessage `json:"missingFields"`
+		Restricted json.RawMessage `json:"restrictedFields"`
 	}
 	_ = json.Unmarshal(raw, &detail)
 	message := serverMessage(detail.Message)
@@ -215,6 +217,7 @@ func (call Call) rejection(status int, requestURI string, raw []byte) error {
 		}
 	}
 	problem := &BusinessError{Status: status, Code: code, Message: message, ValidationFields: fields}
+	_ = json.Unmarshal(detail.Restricted, &problem.RestrictedFields)
 	if trimmed := bytes.TrimSpace(detail.Details); len(trimmed) > 0 && trimmed[0] == '{' {
 		problem.Details = append(json.RawMessage(nil), trimmed...)
 	}
