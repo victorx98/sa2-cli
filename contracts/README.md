@@ -42,3 +42,5 @@ GAP 分析快照使用 `contracts/gap-analysis/source.json` 和 `-bundle gap-ana
 邮件快照使用 `-bundle email`。更新时将 email/source.json 的 commit 固定到包含对应 OpenAPI blob 的 sa2-api 提交。使用 `go run ./tools/contract -bundle email -check -source ../sa2-api/docs/openapi.json` 核对工作区契约。
 
 财务与申诉使用 `-bundle financial`。计费异常的两个响应和批量已付的逐笔结果在上游文档中没有完整结构，更新快照时同时核对业务命令的响应校验与模拟测试。
+
+笔试题库快照使用 `contracts/written-tests/source.json` 和 `-bundle written-tests`。`sa2 written-tests` 及其 `folders`、`files` 两组的单元测试核对每个调用的路由都已固定。上游文档没有描述上传 PDF 的 multipart 请求体，上传字段（`file`，类型 `application/pdf`；可选 `folderId`）以 sa2-api 控制器为准。

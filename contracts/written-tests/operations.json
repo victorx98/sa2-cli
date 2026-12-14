@@ -1,0 +1,50 @@
+[
+  {
+    "method": "get",
+    "path": "/api/written-test-library/contents"
+  },
+  {
+    "method": "post",
+    "path": "/api/written-test-library/files"
+  },
+  {
+    "method": "delete",
+    "path": "/api/written-test-library/files/{id}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/written-test-library/files/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/written-test-library/files/{id}/download-url"
+  },
+  {
+    "method": "patch",
+    "path": "/api/written-test-library/files/{id}/move"
+  },
+  {
+    "method": "post",
+    "path": "/api/written-test-library/folders"
+  },
+  {
+    "method": "get",
+    "path": "/api/written-test-library/folders/tree"
+  },
+  {
+    "method": "delete",
+    "path": "/api/written-test-library/folders/{id}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/written-test-library/folders/{id}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/written-test-library/folders/{id}/move"
+  },
+  {
+    "method": "get",
+    "path": "/api/written-test-library/search"
+  }
+]
