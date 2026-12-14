@@ -6,7 +6,7 @@
 
 月报权限使用独立的 `monthly-reports/` 快照，固定包含权限元数据的 API 提交，不改变其他业务域已有的固定版本。`sa2 schema list --service reports` 和 `sa2 schema reports.monthly.get --role student` 可离线查看接口与角色视图。
 
-学生档案、导师关联、学生合同和岗位投递查询的权限元数据使用独立的 `permissions/` 快照。`sa2 schema list --service students` 或 `sa2 schema list --service contracts` 可浏览这些接口；字段权限包含数组及嵌套数组中的字段路径。
+学生档案、导师关联和学生合同的权限元数据使用独立的 `permissions/` 快照。`sa2 schema list --service students` 或 `sa2 schema list --service contracts` 可浏览这些接口；字段权限包含数组及嵌套数组中的字段路径。
 
 从 `sa2-cli` 运行本地检查。
 
