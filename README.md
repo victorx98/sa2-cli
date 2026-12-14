@@ -23,11 +23,37 @@ env HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 \
 
 需要固定版本时，可用 `v0.1.4/install.sh`；它默认安装 `v0.1.4`，不会修改 shell 配置，支持用 `SA2_INSTALL_DIR` 指定安装目录。
 
-**第二步：确认运行的是新版本。**安装器会为 zsh、bash 或 fish 配置后续终端的 `PATH`，当前终端先执行以下命令。如果系统中已有另一份 `sa2`，可使用 `sa2-cli` 避免选到旧版本。
+Windows x64 不运行上面的 shell 安装脚本。在 PowerShell 中通过 npm 安装：
+
+```powershell
+npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.4.tar.gz
+```
+
+**第二步：确认运行的是新版本。**macOS/Linux 安装器会为后续启动的 zsh、bash 或 fish 配置 `PATH`。当前终端按所用 shell 运行对应命令；Windows 则使用 npm 的全局命令入口。如果系统中已有另一份 `sa2`，可用 `sa2-cli` 避免选到旧版本。
+
+macOS/Linux 的 bash 或 zsh：
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 command -v sa2-cli
+sa2-cli --version
+```
+
+macOS/Linux 的 fish：
+
+```fish
+fish_add_path --prepend $HOME/.local/bin
+which sa2-cli
+sa2-cli --version
+```
+
+Windows PowerShell：
+
+```powershell
+sa2-cli --version
+# 如提示找不到命令，先在当前 PowerShell 会话加入 npm 全局目录：
+$npmPrefix = npm prefix -g
+$env:Path = "$npmPrefix;$env:Path"
 sa2-cli --version
 ```
 
