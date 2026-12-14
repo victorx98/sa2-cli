@@ -1,7 +1,9 @@
-# SA2 CLI v0.1.1
+# SA2 CLI v0.1.2
 
-自动安装sa2-cli中的skills
+新增 macOS 和 Linux 一条命令安装入口。安装器会识别平台，下载 GitHub Release 归档并校验 SHA-256。
 
-Installing the GitHub source archive with npm now copies missing SA2 skills into the project's `.agents/skills` directory. Existing skills with the same names are preserved. The `sa2` executable is available for macOS Intel, macOS Apple Silicon, Linux x64, and Windows x64. This release is distributed on GitHub, not the npm registry.
+新增 `sa2 config create-app --save`：通过飞书登录 SA2，将会话保存到系统凭证库，并把内置 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 保持原样。此命令不会创建飞书开放平台应用。
 
-The CLI contract is ahead of the API currently deployed at `https://sa2.mentorx.org`. File direct-upload and school reference operations are missing there, and several other deployed schemas differ. Those commands may fail until the API deployment catches up. Use `--api-url` to connect to a compatible deployment.
+npm 项目安装方式继续可用，打包时不再包含本机下载的二进制文件。
+
+CLI 的部分业务命令可能领先于 `https://sa2.mentorx.org` 当前部署的 API；可用 `--api-url` 连接兼容的部署。

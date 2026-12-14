@@ -9,22 +9,22 @@
 在 macOS（Intel 或 Apple Silicon）或 Linux x86-64 上，可以直接安装 GitHub Release 的二进制。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.2/install | bash
 ```
 
-脚本会识别平台、校验 SHA-256，并将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。当前终端按提示更新 `PATH`，或打开一个新终端后运行 `sa2 --version`。如需固定版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.1` 或 `-s -- --no-modify-path`。安装后可使用 `sa2 login --feishu` 或邮箱登录；安装方式不改变凭证保存流程。
+脚本会识别平台、校验 SHA-256，并将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。当前终端按提示更新 `PATH`，或打开一个新终端后运行 `sa2 --version`。如需固定版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.2` 或 `-s -- --no-modify-path`。安装后可使用 `sa2 login --feishu` 或邮箱登录；安装方式不改变凭证保存流程。
 
-另有固定安装 `v0.1.1` 的 POSIX shell 脚本，适合不希望安装器修改 shell 配置的情况；可设置 `SA2_INSTALL_DIR` 指定安装目录，并自行将该目录加入 `PATH`。
+另有固定安装 `v0.1.2` 的 POSIX shell 脚本，适合不希望安装器修改 shell 配置的情况；可设置 `SA2_INSTALL_DIR` 指定安装目录，并自行将该目录加入 `PATH`。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.2/install.sh | sh
 sa2 --version
 ```
 
 项目内仍可通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布。npm 安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。直接安装可执行文件不会自动复制 Skills；可在项目目录运行 `sa2 config create-app --save` 完成飞书登录和 Skills 初始化。
 
 ```sh
-npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
+npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.2.tar.gz
 npm exec -- sa2 --help
 # npx sa2 --api-url http://localhost:8080 login --email '你的邮箱'
 ```
@@ -32,7 +32,7 @@ npm exec -- sa2 --help
 项目内安装后，从项目目录用 `npm exec -- sa2` 运行。全局安装可以让你在任意目录直接运行 `sa2`。
 
 ```sh
-npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
+npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.2.tar.gz
 sa2 --help
 ```
 

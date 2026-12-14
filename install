@@ -58,7 +58,7 @@ main() {
         ;;
       --no-modify-path) modify_path=false; shift ;;
       -h|--help)
-        printf 'Install the SA2 CLI in ~/.local/bin.\nUsage: bash install [--version v0.1.1] [--no-modify-path]\n'
+        printf 'Install the SA2 CLI in ~/.local/bin.\nUsage: bash install [--version v0.1.2] [--no-modify-path]\n'
         return 0
         ;;
       *) fail "unknown argument $1" ;;
