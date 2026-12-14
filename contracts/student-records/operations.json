@@ -1,4 +1,5 @@
 [
+  { "method": "post", "path": "/api/admin/measure-views/query" },
   { "method": "get", "path": "/api/students/listOfCounselorView/statusSummary" },
   { "method": "get", "path": "/api/my-students/fields" },
   { "method": "get", "path": "/api/my-students/people-options" },

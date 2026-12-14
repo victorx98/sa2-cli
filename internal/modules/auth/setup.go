@@ -24,7 +24,7 @@ var setupCommand = app.Command{
 }
 
 func parseSetup(argv []string) (app.Invocation, error) {
-	inv := app.Invocation{Access: app.CredentialStore}
+	inv := app.Invocation{Access: app.CredentialStore, InteractiveLogin: true}
 	if len(argv) == 1 && (argv[0] == "--help" || argv[0] == "-h") {
 		return inv, flag.ErrHelp
 	}

@@ -9,6 +9,8 @@ import (
 	"os"
 	"strings"
 
+	"golang.org/x/term"
+
 	"github.com/victorx98/sa2-cli/internal/platform/api"
 	"github.com/victorx98/sa2-cli/internal/platform/clierr"
 	"github.com/victorx98/sa2-cli/internal/platform/config"
@@ -72,6 +74,9 @@ func (a App) Run(ctx context.Context, argv []string) int {
 		if err := execution.ValidateOrigin(env.Origin); err != nil {
 			return a.failure(err)
 		}
+	}
+	if execution.InteractiveLogin && a.Err != nil && term.IsTerminal(int(a.Err.Fd())) {
+		ctx = session.WithUserInteraction(ctx)
 	}
 	vault, locks, err := a.OpenSession(ctx)
 	if err != nil {

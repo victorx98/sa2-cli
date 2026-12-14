@@ -34,7 +34,7 @@ func (s Service) SignIn(ctx context.Context, origin string, exchange func() (api
 	existing, err := s.Vault.Read(ctx, key)
 	clear(existing)
 	if err != nil && !errors.Is(err, session.ErrNotFound) {
-		return api.Identity{}, session.ErrUnavailable
+		return api.Identity{}, err
 	}
 
 	result, err := exchange()
@@ -68,14 +68,17 @@ func (s Service) Renew(ctx context.Context, origin string) (api.Result, error) {
 	if errors.Is(err, session.ErrNotFound) || err == nil && bytes.Equal(current, pending) {
 		return api.Result{}, ErrLoginRequired
 	}
-	if err != nil || len(current) < 3 || current[0] != credentialVersion || current[1] != stateReady {
+	if err != nil {
+		return api.Result{}, err
+	}
+	if len(current) < 3 || current[0] != credentialVersion || current[1] != stateReady {
 		return api.Result{}, session.ErrUnavailable
 	}
 	if err := ctx.Err(); err != nil {
 		return api.Result{}, err
 	}
 	if err := s.Vault.Write(ctx, key, pending); err != nil {
-		return api.Result{}, session.ErrUnavailable
+		return api.Result{}, err
 	}
 
 	// Once pending is committed, an ambiguous result must not restore the used token.
@@ -103,7 +106,7 @@ func (s Service) Logout(ctx context.Context, origin string) error {
 	}
 	defer unlock()
 	if err := s.Vault.Delete(ctx, key); err != nil && !errors.Is(err, session.ErrNotFound) {
-		return session.ErrUnavailable
+		return err
 	}
 	return nil
 }
@@ -115,7 +118,7 @@ func (s Service) save(ctx context.Context, key string, result api.Result) (api.I
 	copy(record[2:], result.RefreshToken)
 	defer clear(record)
 	if err := s.Vault.Write(ctx, key, record); err != nil {
-		return api.Identity{}, session.ErrUnavailable
+		return api.Identity{}, err
 	}
 	return result.Identity, nil
 }

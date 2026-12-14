@@ -89,6 +89,7 @@ func parseLogin(argv []string) (app.Invocation, error) {
 			return inv, clierr.Argument
 		}
 	}
+	inv.InteractiveLogin = !*stdin
 	inv.Run = func(ctx context.Context, e app.Env) (any, error) {
 		return e.Credentials.SignIn(ctx, e.Origin, func() (api.Result, error) {
 			if *feishu {

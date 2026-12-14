@@ -1,4 +1,6 @@
-# SA2 CLI v0.1.2
+# SA2 CLI v0.1.3-rc.1
+
+macOS 本机终端主动登录时可接受钥匙串授权。钥匙串错误返回操作和 OSStatus。新增 `sa2 students count`，统计 SA 合同数据中的去重学生数。
 
 新增 macOS 和 Linux 一条命令安装入口。安装器会识别平台，下载 GitHub Release 归档并校验 SHA-256。
 

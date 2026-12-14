@@ -8,11 +8,8 @@ package session
 #include <stdlib.h>
 #include <string.h>
 
-static OSStatus open_keychain(SecKeychainRef *keychain) {
-	// A newly installed binary may need the user's approval to access an
-	// existing keychain item. Suppressing the system prompt makes that access
-	// fail with errSecInteractionNotAllowed.
-	OSStatus status = SecKeychainSetUserInteractionAllowed(true);
+static OSStatus open_keychain(SecKeychainRef *keychain, bool interactive) {
+	OSStatus status = SecKeychainSetUserInteractionAllowed(interactive);
 	if (status != errSecSuccess) {
 		return status;
 	}
@@ -21,7 +18,16 @@ static OSStatus open_keychain(SecKeychainRef *keychain) {
 		return status;
 	}
 
-	return errSecSuccess;
+	SecKeychainStatus flags = 0;
+	status = SecKeychainGetStatus(*keychain, &flags);
+	if (status == errSecSuccess && !interactive && !(flags & kSecUnlockStateStatus)) {
+		status = errSecInteractionNotAllowed;
+	}
+	if (status != errSecSuccess) {
+		CFRelease(*keychain);
+		*keychain = NULL;
+	}
+	return status;
 }
 
 static OSStatus read_item(SecKeychainRef keychain, const char *service, const char *account,
@@ -74,10 +80,11 @@ type darwinVault struct {
 	keychain C.SecKeychainRef
 }
 
-func openNative(context.Context) (Vault, error) {
+func openNative(ctx context.Context) (Vault, error) {
 	var keychain C.SecKeychainRef
-	if C.open_keychain(&keychain) != C.errSecSuccess {
-		return nil, ErrUnavailable
+	interactive, _ := ctx.Value(userInteractionKey{}).(bool)
+	if status := C.open_keychain(&keychain, C.bool(interactive)); status != C.errSecSuccess {
+		return nil, &KeychainError{Operation: "open", Status: int(status)}
 	}
 	return darwinVault{keychain: keychain}, nil
 }
@@ -88,7 +95,7 @@ func (v darwinVault) Read(_ context.Context, key string) ([]byte, error) {
 	var length C.UInt32
 	var data unsafe.Pointer
 	status := C.read_item(v.keychain, service, account, &length, &data)
-	if err := keychainError(status); err != nil {
+	if err := keychainError("read", status); err != nil {
 		return nil, err
 	}
 	defer C.SecKeychainItemFreeContent(nil, data)
@@ -105,13 +112,13 @@ func (v darwinVault) Write(_ context.Context, key string, value []byte) error {
 	}
 	service, account, release := keychainNames(key)
 	defer release()
-	return keychainError(C.write_item(v.keychain, service, account, C.UInt32(len(value)), unsafe.Pointer(unsafe.SliceData(value))))
+	return keychainError("write", C.write_item(v.keychain, service, account, C.UInt32(len(value)), unsafe.Pointer(unsafe.SliceData(value))))
 }
 
 func (v darwinVault) Delete(_ context.Context, key string) error {
 	service, account, release := keychainNames(key)
 	defer release()
-	return keychainError(C.delete_item(v.keychain, service, account))
+	return keychainError("delete", C.delete_item(v.keychain, service, account))
 }
 
 func (v darwinVault) Close() {
@@ -127,13 +134,13 @@ func keychainNames(key string) (*C.char, *C.char, func()) {
 	}
 }
 
-func keychainError(status C.OSStatus) error {
+func keychainError(operation string, status C.OSStatus) error {
 	switch status {
 	case C.errSecSuccess:
 		return nil
 	case C.errSecItemNotFound:
 		return ErrNotFound
 	default:
-		return ErrUnavailable
+		return &KeychainError{Operation: operation, Status: int(status)}
 	}
 }

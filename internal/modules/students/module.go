@@ -15,9 +15,10 @@ var Module = app.Module{Commands: append([]app.Command{
 		Overview: "  students                              Students: lists, profiles, service records, offers, Feishu groups",
 		Help:     studentsHelp,
 		Operations: map[string]app.Confirmation{
-			"list": app.Direct,
+			"list":  app.Direct,
+			"count": app.Direct,
 		},
-		Parser: app.SignedIn(parseStudentList, list),
+		Parser: app.SignedIn(parseStudentList, students),
 	},
 	{
 		Path: "students mentors",
@@ -35,8 +36,12 @@ var Module = app.Module{Commands: append([]app.Command{
 
 type client struct{ API api.Client }
 
-func list(ctx context.Context, e app.Env, o studentListOptions) (any, error) {
-	return (client{e.API}).listStudents(ctx, e.Origin, e.Token, o)
+func students(ctx context.Context, e app.Env, o studentListOptions) (any, error) {
+	studentAPI := client{e.API}
+	if o.count {
+		return studentAPI.countStudents(ctx, e.Origin, e.Token)
+	}
+	return studentAPI.listStudents(ctx, e.Origin, e.Token, o)
 }
 
 func mentors(ctx context.Context, e app.Env, o studentMentorOptions, decision app.Decision) (any, error) {

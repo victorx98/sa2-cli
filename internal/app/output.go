@@ -60,12 +60,16 @@ func publicError(err error) *clierr.Error {
 	case errors.Is(err, api.ErrInvalidRequest):
 		return clierr.New("INVALID_ARGUMENT", "SA2 rejected the supplied parameters.", 2)
 	case errors.Is(err, credential.ErrLoginRequired):
-		return clierr.New("LOGIN_REQUIRED", "Run sa2 login to start a new session.", 3)
+		return clierr.New("LOGIN_REQUIRED", "Run sa2 login --feishu in a local terminal, or use sa2 login --email EMAIL to start a new session.", 3)
 	case errors.Is(err, api.ErrRejected):
 		return clierr.New("AUTH_REJECTED", "SA2 rejected authentication.", 3)
 	case errors.Is(err, context.DeadlineExceeded):
 		return clierr.New("AUTH_TIMEOUT", "Feishu authorization timed out. Run sa2 login --feishu to try again.", 1)
 	case errors.Is(err, session.ErrUnavailable):
+		var keychain *session.KeychainError
+		if errors.As(err, &keychain) {
+			return clierr.New("CREDENTIAL_STORE_UNAVAILABLE", keychain.Error()+". Unlock the login keychain and run sa2 login --feishu in a local terminal to authorize access.", 1)
+		}
 		return clierr.New("CREDENTIAL_STORE_UNAVAILABLE", "The operating system credential store could not complete the operation.", 1)
 	case errors.Is(err, session.ErrUnsafeLock):
 		return clierr.New("SESSION_STORAGE_ERROR", "Could not access the protected session lock.", 1)
