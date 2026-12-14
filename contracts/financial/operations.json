@@ -1,0 +1,70 @@
+[
+  {
+    "method": "get",
+    "path": "/api/financial/mentor-appeals"
+  },
+  {
+    "method": "patch",
+    "path": "/api/financial/mentor-appeals/{id}/approve"
+  },
+  {
+    "method": "patch",
+    "path": "/api/financial/mentor-appeals/{id}/reject"
+  },
+  {
+    "method": "patch",
+    "path": "/api/financial/mentor-appeals/{id}/reopen"
+  },
+  {
+    "method": "post",
+    "path": "/api/financial/mentor-appeals/{appealId}/approval-preview"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/mentor-appeals/{appealId}"
+  },
+  {
+    "method": "patch",
+    "path": "/api/financial/settlements/batch/paid"
+  },
+  {
+    "method": "patch",
+    "path": "/api/financial/settlements/{settlementId}/paid"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/mentor-confirm/details"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/billing-blocked-records"
+  },
+  {
+    "method": "post",
+    "path": "/api/financial/billing-blocked-records/{id}/retry"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/payment-params/{currency}/{settlementMonth}"
+  },
+  {
+    "method": "put",
+    "path": "/api/financial/payment-params/{currency}/{settlementMonth}"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/wait-mentor-confirm"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/ready-to-pay"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/paid"
+  },
+  {
+    "method": "get",
+    "path": "/api/financial/settlement-summary"
+  }
+]
