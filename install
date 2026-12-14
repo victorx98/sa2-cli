@@ -58,7 +58,7 @@ main() {
         ;;
       --no-modify-path) modify_path=false; shift ;;
       -h|--help)
-        printf 'Install the SA2 CLI in ~/.local/bin.\nUsage: bash install [--version v0.1.3] [--no-modify-path]\n'
+        printf 'Install the SA2 CLI in ~/.local/bin.\nUsage: bash install [--version v0.1.4] [--no-modify-path]\n'
         return 0
         ;;
       *) fail "unknown argument $1" ;;
@@ -99,13 +99,17 @@ main() {
   install_dir=$HOME/.local/bin
   mkdir -p "$install_dir"
   [[ ! -d "$install_dir/sa2" ]] || fail "$install_dir/sa2 is a directory"
+  if [[ -e "$install_dir/sa2-cli" || -L "$install_dir/sa2-cli" ]]; then
+    [[ -L "$install_dir/sa2-cli" && $(readlink "$install_dir/sa2-cli") == sa2 ]] || fail "$install_dir/sa2-cli already exists and is not the SA2 alias"
+  fi
   staged_binary=$(mktemp "$install_dir/.sa2.XXXXXX")
   tar -xOzf "$work_dir/$asset" sa2 > "$staged_binary"
   [[ -s "$staged_binary" ]] || fail "$asset does not contain a usable sa2 binary"
   chmod 755 "$staged_binary"
   mv -f "$staged_binary" "$install_dir/sa2"
   staged_binary=''
-  printf 'Installed sa2 %s to %s/sa2.\n' "$version" "$install_dir"
+  if [[ ! -L "$install_dir/sa2-cli" ]]; then ln -s sa2 "$install_dir/sa2-cli"; fi
+  printf 'Installed sa2 %s to %s/sa2 (also available as sa2-cli).\n' "$version" "$install_dir"
 
   if [[ ":$PATH:" != *":$install_dir:"* ]]; then
     shell_name=${SHELL:-sh}

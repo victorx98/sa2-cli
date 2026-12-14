@@ -9,38 +9,39 @@
 在 macOS（Intel 或 Apple Silicon）或 Linux x86-64 上，可以直接安装 GitHub Release 的二进制。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install | bash
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.4/install | bash
 ```
 
-脚本会识别平台、校验 SHA-256，并将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。先用完整路径确认新版本；若系统中已有另一份 `sa2`，`command -v sa2` 可显示终端实际运行的路径。
+脚本会识别平台、校验 SHA-256，并将 `sa2` 和同版本命令别名 `sa2-cli` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。`sa2-cli` 与 `sa2` 运行同一个 CLI；若系统中已有另一份 `sa2`，可优先使用 `sa2-cli`。
 
 ```sh
-~/.local/bin/sa2 --version
-command -v sa2
+~/.local/bin/sa2-cli --version
+command -v sa2-cli
 ```
 
-若 `command -v sa2` 未指向 `~/.local/bin/sa2`，可在当前终端执行 `export PATH="$HOME/.local/bin:$PATH"`，然后再检查 `sa2 --version`。打开新终端后也应确认版本。需要固定安装版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.3` 或 `-s -- --no-modify-path`。安装方式不改变凭证保存流程。
+若 `command -v sa2-cli` 未指向 `~/.local/bin/sa2-cli`，可在当前终端执行 `export PATH="$HOME/.local/bin:$PATH"`，然后再检查 `sa2-cli --version`。打开新终端后也应确认版本。需要固定安装版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.4` 或 `-s -- --no-modify-path`。安装方式不改变凭证保存流程。
 
 ### 使用 `install.sh` 安装并初始化新项目
 
-**第一步：安装 CLI。**此脚本安装固定版本 `v0.1.3` 到 `~/.local/bin`，不会修改 shell 配置；可设置 `SA2_INSTALL_DIR` 指定其他安装目录。
+**第一步：安装 CLI。**此脚本安装固定版本 `v0.1.4` 到 `~/.local/bin`，不会修改 shell 配置；可设置 `SA2_INSTALL_DIR` 指定其他安装目录。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.4/install.sh | sh
 ```
 
 如果访问 GitHub 需要本地 7897 HTTP 代理，使用下面这条命令，让脚本和发行包下载都走代理：
 
 ```sh
 env HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 \
-  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install.sh | sh'
+  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.4/install.sh | sh'
 ```
 
-**第二步：确认运行的是新版本。**如果 `command -v sa2` 指向其他路径，下文继续使用完整路径 `~/.local/bin/sa2`。
+**第二步：把安装目录加入当前终端的 `PATH`，确认运行的是新版本。**`install.sh` 不会替你修改 shell 配置；重新打开终端后如需直接使用 `sa2-cli`，也要将 `~/.local/bin` 加入该终端的 `PATH`。
 
 ```sh
-~/.local/bin/sa2 --version
-command -v sa2
+export PATH="$HOME/.local/bin:$PATH"
+command -v sa2-cli
+sa2-cli --version
 ```
 
 **第三步：进入要使用 SA2 的项目目录。**已有项目直接 `cd` 到其根目录；新项目可这样创建：
@@ -54,25 +55,25 @@ cd my-project
 
 ```sh
 # 线上 HTTPS：飞书登录
-~/.local/bin/sa2 --api-url https://sa2.mentorx.org config create-app --save --auth feishu
+sa2-cli --api-url https://sa2.mentorx.org config create-app --save --auth feishu
 
 # 线上 HTTPS：邮箱和密码登录
-~/.local/bin/sa2 --api-url https://sa2.mentorx.org config create-app --save --auth email
+sa2-cli --api-url https://sa2.mentorx.org config create-app --save --auth email
 
 # 本地 8080：邮箱和密码登录（本地 HTTP 不支持飞书登录）
-~/.local/bin/sa2 --api-url http://localhost:8080 config create-app --save --auth email
+sa2-cli --api-url http://localhost:8080 config create-app --save --auth email
 ```
 
 **第五步：验证。**`whoami` 只运行与第四步相同 API 地址的那一条；`ls` 会列出已安装到项目中的 Skills。
 
 ```sh
 # 第四步使用线上 HTTPS 时
-~/.local/bin/sa2 --api-url https://sa2.mentorx.org whoami
+sa2-cli --api-url https://sa2.mentorx.org whoami
 ```
 
 ```sh
 # 第四步使用本地 8080 时
-~/.local/bin/sa2 --api-url http://localhost:8080 whoami
+sa2-cli --api-url http://localhost:8080 whoami
 ```
 
 ```sh
@@ -82,7 +83,7 @@ ls .agents/skills
 项目内仍可通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布。npm 安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。直接安装可执行文件不会自动复制 Skills；可在项目目录运行 `sa2 config create-app --save` 完成登录和 Skills 初始化。
 
 ```sh
-npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.3.tar.gz
+npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.4.tar.gz
 npm exec -- sa2 --help
 # npx sa2 --api-url http://localhost:8080 login --email '你的邮箱'
 ```
@@ -90,7 +91,7 @@ npm exec -- sa2 --help
 项目内安装后，从项目目录用 `npm exec -- sa2` 运行。全局安装可以让你在任意目录直接运行 `sa2`。
 
 ```sh
-npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.3.tar.gz
+npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.4.tar.gz
 sa2 --help
 ```
 

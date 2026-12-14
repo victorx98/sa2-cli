@@ -29,6 +29,7 @@ fi
 printf '%s  %s\n' "$hash" "$asset" > "$tmp/release/checksums.txt"
 SA2_RELEASE_BASE="file://$tmp/release" SA2_INSTALL_DIR="$tmp/bin" sh "$root/install.sh"
 test "$("$tmp/bin/sa2" --version)" = "$version"
+test "$("$tmp/bin/sa2-cli" --version)" = "$version"
 
 printf '%064d  %s\n' 0 "$asset" > "$tmp/release/checksums.txt"
 if SA2_RELEASE_BASE="file://$tmp/release" SA2_INSTALL_DIR="$tmp/bin" sh "$root/install.sh" >"$tmp/out" 2>&1; then
@@ -37,3 +38,4 @@ if SA2_RELEASE_BASE="file://$tmp/release" SA2_INSTALL_DIR="$tmp/bin" sh "$root/i
 fi
 grep -q 'SHA-256 mismatch' "$tmp/out"
 test "$("$tmp/bin/sa2" --version)" = "$version"
+test "$("$tmp/bin/sa2-cli" --version)" = "$version"

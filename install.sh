@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-version=${SA2_VERSION:-v0.1.3}
+version=${SA2_VERSION:-v0.1.4}
 release_base=${SA2_RELEASE_BASE:-https://github.com/victorx98/sa2-cli/releases/download/$version}
 install_dir=${SA2_INSTALL_DIR:-${HOME}/.local/bin}
 
@@ -46,10 +46,17 @@ chmod 755 "$tmp_dir/sa2"
 [ "$("$tmp_dir/sa2" --version)" = "$version" ] || { echo 'Binary version mismatch' >&2; exit 1; }
 
 mkdir -p "$install_dir"
+if [ -e "$install_dir/sa2-cli" ] || [ -L "$install_dir/sa2-cli" ]; then
+  [ -L "$install_dir/sa2-cli" ] && [ "$(readlink "$install_dir/sa2-cli")" = sa2 ] || {
+    echo "$install_dir/sa2-cli already exists and is not the SA2 alias" >&2
+    exit 1
+  }
+fi
 cp "$tmp_dir/sa2" "$install_dir/.sa2-install-$$"
 mv -f "$install_dir/.sa2-install-$$" "$install_dir/sa2"
-printf 'Installed %s to %s/sa2\n' "$version" "$install_dir"
+if [ ! -L "$install_dir/sa2-cli" ]; then ln -s sa2 "$install_dir/sa2-cli"; fi
+printf 'Installed %s to %s/sa2 (also available as sa2-cli)\n' "$version" "$install_dir"
 case ":$PATH:" in
   *":$install_dir:"*) ;;
-  *) printf 'Add %s to PATH to run sa2 directly.\n' "$install_dir" ;;
+  *) printf 'Add %s to PATH to run sa2 or sa2-cli directly.\n' "$install_dir" ;;
 esac
