@@ -358,6 +358,8 @@ func TestProcessFeishuSessionLifecycle(t *testing.T) {
 	h.expect(h.command("", "", "login", "--feishu", "--password-stdin"), 2, "INVALID_ARGUMENT")
 	h.expect(h.command("", "", "login", "--feishu", "--email", "243099926@qq.com"), 2, "INVALID_ARGUMENT")
 
+	h.expect(h.command("", "", "login", "--email", "243099926@qq.com", "--open-browser"), 2, "INVALID_ARGUMENT")
+	h.expect(h.command("", "", "--dev", "login", "--feishu", "--open-browser"), 2, "INVALID_ARGUMENT")
 	cmd := h.command("", "", "login", "--feishu")
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout

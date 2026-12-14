@@ -44,7 +44,7 @@ if (code && proof) {
 }
 `
 
-func waitForFeishuCode(ctx context.Context, origin string, out io.Writer) (string, error) {
+func waitForFeishuCode(ctx context.Context, origin string, out io.Writer, openBrowser bool) (string, error) {
 	var entropy [32]byte
 	rand.Read(entropy[:])
 	proof := base64.RawURLEncoding.EncodeToString(entropy[:])
@@ -120,10 +120,24 @@ func waitForFeishuCode(ctx context.Context, origin string, out io.Writer) (strin
 			server.Close()
 		}
 	}()
-	if _, err := fmt.Fprintf(out, "Open this URL in a browser on this computer, then scan with Feishu:\n%s\n", loginURL); err != nil {
-		return "", err
+	var launchFailed <-chan struct{}
+	if openBrowser {
+		// Agent hosts often capture stderr. Never print the callback proof here.
+		var err error
+		launchFailed, err = openFeishuBrowser(loginURL.String())
+		if err != nil {
+			return "", err
+		}
+		fmt.Fprintln(out, "Scan the QR code in your browser with Feishu within five minutes.")
+	} else {
+		if _, err := fmt.Fprintf(out, "Open this URL in a browser on this computer, then scan with Feishu:\n%s\n", loginURL); err != nil {
+			return "", err
+		}
+		if file, ok := out.(*os.File); ok && term.IsTerminal(int(file.Fd())) {
+			// The printed URL remains usable if automatic launch fails.
+			_, _ = openFeishuBrowser(loginURL.String())
+		}
 	}
-	openFeishuBrowser(out, loginURL.String())
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
 	select {
@@ -131,22 +145,22 @@ func waitForFeishuCode(ctx context.Context, origin string, out io.Writer) (strin
 		return received, ctx.Err()
 	case <-ctx.Done():
 		return "", ctx.Err()
+	case <-launchFailed:
+		return "", errBrowserLaunch
 	case <-serveDone:
 		return "", ErrFeishuCallbackUnavailable
 	}
 }
 
-func openFeishuBrowser(out io.Writer, loginURL string) {
-	file, ok := out.(*os.File)
-	if !ok || !term.IsTerminal(int(file.Fd())) {
-		return
-	}
+var errBrowserLaunch = clierr.New("BROWSER_UNAVAILABLE", "Could not open the default browser. Check the local desktop and browser settings, or run sa2 login --feishu in your own terminal.", 1)
 
+// Some desktop launchers stay alive until the browser closes. Only signal failure.
+func openFeishuBrowser(loginURL string) (<-chan struct{}, error) {
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "linux":
 		if os.Getenv("DISPLAY") == "" && os.Getenv("WAYLAND_DISPLAY") == "" {
-			return
+			return nil, clierr.New("BROWSER_UNAVAILABLE", "Feishu browser login needs a graphical desktop. Run from a local desktop session.", 1)
 		}
 		cmd = exec.Command("xdg-open", loginURL)
 	case "darwin":
@@ -154,9 +168,16 @@ func openFeishuBrowser(out io.Writer, loginURL string) {
 	case "windows":
 		cmd = exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", loginURL)
 	default:
-		return
+		return nil, errBrowserLaunch
 	}
-	if cmd.Start() == nil {
-		go func() { _ = cmd.Wait() }()
+	if err := cmd.Start(); err != nil {
+		return nil, errBrowserLaunch
 	}
+	failed := make(chan struct{})
+	go func() {
+		if cmd.Wait() != nil {
+			close(failed)
+		}
+	}()
+	return failed, nil
 }

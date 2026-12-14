@@ -44,6 +44,10 @@ Windows 源码构建使用 `go build -trimpath -o sa2.exe ./cmd/sa2`。
 
 ## 命令示例
 
+### 通过 Agent 登录
+
+安装技能后，刷新宿主的技能列表或新开会话。对 Agent 说“帮我登录 SA”即可请求飞书扫码。指定邮箱时，Agent 会保留邮箱并引导你通过隐藏输入提供密码。宿主支持安全输入通道且已提供完整凭据时，可直接使用邮箱密码登录。请勿在聊天中粘贴密码。说“查看当前 SA 账号”或“退出 SA 登录”可以查询身份或退出。
+
 ### 邮箱登录
 
 ```sh
@@ -61,6 +65,8 @@ sa2 login --email 'you@example.com' --password-stdin < "$SA2_PASSWORD_FILE"
 ```sh
 sa2 login --feishu
 ```
+
+本机 Agent 使用 `sa2 login --feishu --open-browser`。此选项在非交互终端也请求打开默认浏览器，并从命令输出中隐藏临时链接。启动失败返回 `BROWSER_UNAVAILABLE`，退出码为 1。Linux 需要图形桌面及 `xdg-open`。该选项仅适用于飞书登录。
 
 飞书登录需要 HTTPS。CLI 打开同一域名上由 sa2-ui 提供的 `/auth/cli` 扫码页，收到授权码后向 sa2-api 的 `/api/auth/feishu/login` 换取会话。也可以在运行 CLI 的电脑上手动打开终端显示的链接。链接五分钟内有效，按 Ctrl+C 可取消。飞书登录沿用网页的员工账号检查。本地 HTTP 开发请使用 `sa2 --dev login --email EMAIL`。
 

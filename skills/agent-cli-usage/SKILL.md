@@ -1,6 +1,6 @@
 ---
 name: agent-cli-usage
-description: 使用 SuperAcademy sa2 CLI 的通用规则，执行任何 sa2 命令前先读：选择 API 环境，登录、查看身份或退出（login、whoami、logout），读取 JSON 输出和退出码，处理通用错误，写操作先预览、经用户明确同意后再提交，以及用 sa2 schema 和 sa2 skills 查询命令和业务技能。具体业务流程和业务专属错误码使用对应的 sa2-<业务> 技能。
+description: 登录 SA、登录sa、登录 SA2 或登录 SuperAcademy 时使用本技能，支持账号密码登录、飞书扫码、查看当前账号和退出登录。即使用户没提 CLI，也调用本机 sa2。执行任何 sa2 命令前先读，涵盖环境选择、JSON 和退出码、错误处理、写操作预览与确认、命令及业务技能查询。
 ---
 
 <!-- Generated from sa2-shared. Update the business guide and run go run ./tools/skillcheck -sync-legacy. -->
@@ -25,12 +25,19 @@ description: 使用 SuperAcademy sa2 CLI 的通用规则，执行任何 sa2 命�
 - 本地开发使用 `sa2 --dev <命令>` 直连 `http://localhost:8094`，登录及后续命令都使用这个全局选项。它与 `--api-url` 互斥，本地 HTTP 使用邮箱登录。飞书扫码需要支持 `/auth/cli` 的 HTTPS 站点。
 - 使用当前 OS 账户可访问的系统凭据库。Linux 无桌面宿主需要预配持久加密、已解锁的 Secret Service。
 
+## 登录、查询身份和退出
+
+用户要求登录 SA、SA2 或 SuperAcademy（不区分大小写）时，直接调用本机 `sa2`，无需用户指定 CLI。沿用指定或已配置的环境。只询问操作方法、讨论示例或开发登录功能时不要发起登录。
+
+- **邮箱和密码齐全**（如“使用账号 <邮箱> / <密码> 登录sa”）：用指定邮箱执行 `sa2 login --email "$SA2_ACCOUNT_EMAIL" --password-stdin`。仅通过宿主保护且不记录内容的非终端 stdin 传递密码，写完关闭输入流。不要用 Shell 拼接、命令行参数、环境变量或临时文件传递密码，不要复述密码。无法安全传递时使用下方隐藏输入。
+- **只有邮箱**：保留指定邮箱，在用户能操作的终端启动 `sa2 login --email "$SA2_ACCOUNT_EMAIL"`，请用户在隐藏提示中输入密码。若宿主无法提供可交互终端，给出填好邮箱的命令让用户在本机终端完成。不要要求在聊天里补发密码或自行改用扫码。
+- **没有提供账号密码**（如“帮我登录 SA”“登录 sa2”）或明确要求飞书扫码：执行 `sa2 login --feishu --open-browser`，保持进程运行，提示用户在本机浏览器用飞书扫码，等待结果，最长五分钟。不要转发临时链接。HTTP 开发环境不支持扫码，说明限制并保留原环境。
+- **登录结果**：仅在命令成功后依据返回的 `data` 简述邮箱和角色，无需追加身份查询。失败时说明原因，不自动切换账号、登录方式或环境，不展示原始凭据或令牌。
+- **查看当前账号**：执行 `sa2 whoami`。每次调用都会刷新并轮换令牌，只在需要查看身份时执行。
+- **退出登录**：执行 `sa2 logout`，只删除所选环境的本地凭据，重复运行仍成功。
+
 ## 执行任务
 
-- 用 `sa2 whoami` 查看当前身份的 `id`、`email` 和 `roles`。每次调用都会刷新并轮换令牌。只在任务确实需要身份检查时执行。
-- 邮箱登录使用 `sa2 login --email "$SA2_ACCOUNT_EMAIL"`。有终端时由用户通过隐藏输入完成。自动化加上 `--password-stdin`，由宿主的秘密管理器把密码直接送到子进程的 stdin 并关闭该流。密码只经隐藏输入或 stdin 提供。
-- 飞书登录使用 `sa2 login --feishu`。由用户在运行 CLI 的电脑上打开终端显示的链接，再用飞书 App 扫描 `sa2-ui` 页面上的二维码。完成授权后在终端查看结果。引导用户在自己的终端读取链接，避免把临时链接复制到聊天或日志。
-- 用户要求结束 CLI 会话时执行 `sa2 logout`。它只删除所选环境的本地凭据，重复运行仍成功。
 - 业务操作使用对应的业务技能。不确定该用哪一个时运行 `sa2 skills list`，按描述选择；描述都不适用时说明缺少的能力，不要用相近的命令代替。
 
 ## 写操作的通用规则
@@ -55,7 +62,7 @@ description: 使用 SuperAcademy sa2 CLI 的通用规则，执行任何 sa2 命�
 | --- | --- |
 | `0` | 登录和身份查询返回身份信息，退出返回 `{"loggedOut":true}`。 |
 | `1` | `CONFIG_ERROR` 时检查配置文件的 JSON 格式和访问权限。 `CREDENTIAL_STORE_UNAVAILABLE` 时检查宿主凭据库及当前运行身份。 `SESSION_BUSY` 时等当前命令结束后再尝试。 `API_UNAVAILABLE` 时检查 API 连通性。 `SESSION_STORAGE_ERROR`、`INVALID_API_RESPONSE` 或 `INTERNAL_ERROR` 时报告命令名、错误码及退出码。 |
-| `1` | `AUTH_TIMEOUT` 时重新运行飞书登录命令。 `CALLBACK_UNAVAILABLE` 时检查本机环回接口能否监听。 |
+| `1` | `AUTH_TIMEOUT` 时告知扫码已超时。`BROWSER_UNAVAILABLE` 时检查桌面和默认浏览器，可由用户在本机终端手动运行 `sa2 login --feishu`。 `CALLBACK_UNAVAILABLE` 时检查本机环回接口能否监听。 |
 | `2` | `INVALID_ARGUMENT` 时核对 API origin、参数及密码输入模式。 |
 | `3` | `LOGIN_REQUIRED` 表示会话缺失或无法确认续期结果。任务已授权且凭据可用时重新登录。 `AUTH_REJECTED` 时核对账号权限及登录方式。 |
 | `130` | `CANCELLED`，结束当前操作。 |
