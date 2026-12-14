@@ -86,14 +86,38 @@ jobs:
           go build -trimpath -ldflags "-X main.version=$SA2_VERSION" -o "dist/$SA2_BINARY" ./cmd/sa2
           test "$(./dist/"$SA2_BINARY" --version | tr -d '\r')" = "$SA2_VERSION"
           ./dist/"$SA2_BINARY" --help
-      - name: Package release executable
-        if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
+      - name: Package and extract the release archive
         shell: bash
         env:
-          SA2_BINARY: sa2${{ matrix.suffix }}
-          SA2_VERSION: ${{ github.ref_name }}
+          SA2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
           SA2_PLATFORM: ${{ matrix.platform }}
-        run: tar -czf "dist/sa2_${SA2_VERSION}_${SA2_PLATFORM}.tar.gz" -C dist "$SA2_BINARY"
+        run: |
+          sh scripts/package.sh
+          mkdir dist/unpacked
+          tar -xzf "dist/sa2_${SA2_VERSION}_${SA2_PLATFORM}.tar.gz" -C dist/unpacked
+      - name: Test the Unix installer
+        if: runner.os != 'Windows'
+        shell: bash
+        working-directory: dist/unpacked
+        run: |
+          export HOME="$(mktemp -d)"
+          sh install.sh --no-skills
+          test ! -e "$HOME/.agents"
+          sh install.sh
+          test -f "$HOME/.agents/skills/sa2-shared/SKILL.md"
+          "$HOME/.local/bin/sa2" skills status | jq -e '.data.skills | length > 0 and all(.state == "current")'
+      - name: Test the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: dist/unpacked
+        run: |
+          $env:USERPROFILE = Join-Path $env:RUNNER_TEMP 'sa2 profile'
+          .\install.ps1 --no-skills
+          if (Test-Path "$env:USERPROFILE\.agents") { throw 'Unexpected skills' }
+          .\install.ps1
+          if (!(Test-Path "$env:USERPROFILE\.agents\skills\sa2-shared\SKILL.md")) { throw 'Missing skill' }
+          $status = & "$env:USERPROFILE\.local\bin\sa2.exe" skills status | ConvertFrom-Json
+          if (!$status.data.skills -or ($status.data.skills | Where-Object state -ne current)) { throw 'Unexpected status' }
       - name: Upload release archive
         if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag'
         uses: actions/upload-artifact@v4

@@ -38,6 +38,7 @@ const (
 )
 
 type Env struct {
+	Version     string
 	API         api.Client
 	Origin      string
 	Identity    api.Identity

@@ -49,7 +49,7 @@ func (a App) Run(ctx context.Context, argv []string) int {
 		return 0
 	}
 	execution := opts.invocation
-	env := Env{In: a.In, Err: a.Err, API: a.API}
+	env := Env{Version: a.Version, In: a.In, Err: a.Err, API: a.API}
 	if execution.Access == Local {
 		return a.result(execution.Run(ctx, env))
 	}
