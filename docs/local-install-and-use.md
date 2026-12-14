@@ -1,17 +1,17 @@
 # 在本地项目安装和使用 sa2-cli
 
-本文以 GitHub 正式版 `v0.1.0` 和本地 `sa2-api` 的 `8080` 端口为例。CLI、API 和 Agent 是三个部分：API 提供业务接口，CLI 调用接口，Agent 可通过技能理解并调用 CLI。
+本文以 GitHub 正式版 `v0.1.1` 和本地 `sa2-api` 的 `8080` 端口为例。CLI、API 和 Agent 是三个部分：API 提供业务接口，CLI 调用接口，Agent 可通过技能理解并调用 CLI。
 
 ## 1. 在项目中安装 CLI
 
 在要使用 CLI 的项目根目录执行：
 
 ```sh
-npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.0.tar.gz
+npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
 npx sa2 --version
 ```
 
-预期版本为 `v0.1.0`。此安装方式从公开 GitHub tag 获取 npm 包装层，并从同版本 GitHub Release 下载对应系统的可执行文件；无需 npmjs.com 账号。发行页提供 macOS Intel、macOS Apple Silicon、Linux x64 和 Windows x64 的归档及校验和。
+预期版本为 `v0.1.1`。此安装方式从公开 GitHub tag 获取 npm 包装层，并从同版本 GitHub Release 下载对应系统的可执行文件；无需 npmjs.com 账号。安装脚本会将缺少的 SA2 skills 复制到当前项目的 `.agents/skills`，已有同名技能保持原样。发行页提供 macOS Intel、macOS Apple Silicon、Linux x64 和 Windows x64 的归档及校验和。
 
 ## 2. 启动和登录：本地 8080 与默认线上环境
 
@@ -67,13 +67,13 @@ npx sa2 --api-url http://localhost:8080 mentors --help
 
 ## 4. 让 Agent 通过对话使用 CLI
 
-CLI 本身不是聊天程序。若项目使用 Codex 等支持工具调用的 Agent，可显式安装与 CLI 同版本的技能：
+CLI 本身不是聊天程序。项目内安装时，SA2 skills 已自动复制到 `.agents/skills`。如需安装到其他目录，可运行：
 
 ```sh
 npx sa2-skills install --target .agents/skills
 ```
 
-如目标目录已有同名技能，安装命令会停止；确认要替换后才加 `--force`。让 Agent 加载项目技能后，可以直接说：“使用本地 `http://localhost:8080` 的 SA2，先查询我当前的身份”，或提出具体业务查询。安装 npm 包不会自动修改 Agent 的技能目录。有关通用操作规则，先读 [sa2-shared](../skills/sa2-shared/SKILL.md)。
+如目标目录已有同名技能，手动安装命令会停止；确认要替换后才加 `--force`。让 Agent 加载项目技能后，可以直接说：“使用本地 `http://localhost:8080` 的 SA2，先查询我当前的身份”，或提出具体业务查询。全局安装或使用 `--ignore-scripts` 时不会自动复制技能。有关通用操作规则，先读 [sa2-shared](../skills/sa2-shared/SKILL.md)。
 
 ## 常见问题
 

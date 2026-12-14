@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { releaseAsset } = require('./platform');
+const { installMissing } = require('./skills');
 
 const { version } = require('../package.json');
 const releaseBase = `https://github.com/victorx98/sa2-cli/releases/download/v${version}`;
@@ -51,7 +52,11 @@ async function install() {
 }
 
 if (require.main === module) {
-  install().catch((error) => {
+  install().then(() => {
+    if (process.env.INIT_CWD && process.env.npm_config_global !== 'true') {
+      installMissing(path.join(process.env.INIT_CWD, '.agents', 'skills'));
+    }
+  }).catch((error) => {
     console.error(`Unable to install sa2: ${error.message}`);
     process.exitCode = 1;
   });

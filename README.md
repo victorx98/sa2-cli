@@ -6,12 +6,11 @@
 
 本地 API 的启动、8080 登录和 Agent 对话用法见[本地安装与使用指南](docs/local-install-and-use.md)。
 
-从 GitHub Release 下载对应平台归档，无需 npm 账号。其他项目也可以通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布；安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256。安装 Skills 需显式指定 Agent 的技能目录，不会由 `postinstall` 自动写入。
+从 GitHub Release 下载对应平台归档，无需 npm 账号。其他项目也可以通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布；安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。
 
 ```sh
-npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.0.tar.gz
+npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
 npx sa2 --help
-npx sa2-skills install --target .agents/skills
 ```
 
 也可从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。源码构建使用 `go.mod` 指定的 Go 版本。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
@@ -145,7 +144,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 
 按业务安装下表中的目录，每个目录可以单独复制或链接到 Agent 宿主。使用与可执行文件相同版本的技能包。
 
-npm 包包含完整 `skills/` 目录，可用 `npx sa2-skills install --target <目录>` 安装到项目，已存在的技能需要显式加 `--force` 才会覆盖。这个步骤与 CLI 安装分开；仅运行 `npm install` 不会改变任何 Agent 宿主的技能目录。
+npm 包包含完整 `skills/` 目录。项目内安装时自动把缺少的技能复制到 `.agents/skills`，保留已有同名技能。其他目标目录可用 `npx sa2-skills install --target <目录>` 手动安装；只有显式添加 `--force` 才会覆盖已有技能。全局安装或禁用 npm 安装脚本时不会自动复制技能。
 
 | 业务 | 命令入口 | 技能 |
 | --- | --- | --- |
