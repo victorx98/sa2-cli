@@ -21,11 +21,62 @@ command -v sa2
 
 若 `command -v sa2` 未指向 `~/.local/bin/sa2`，可在当前终端执行 `export PATH="$HOME/.local/bin:$PATH"`，然后再检查 `sa2 --version`。打开新终端后也应确认版本。需要固定安装版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.3` 或 `-s -- --no-modify-path`。安装方式不改变凭证保存流程。
 
-另有固定安装 `v0.1.3` 的 POSIX shell 脚本，适合不希望安装器修改 shell 配置的情况；可设置 `SA2_INSTALL_DIR` 指定安装目录，并自行将该目录加入 `PATH`。
+### 使用 `install.sh` 安装并初始化新项目
+
+**第一步：安装 CLI。**此脚本安装固定版本 `v0.1.3` 到 `~/.local/bin`，不会修改 shell 配置；可设置 `SA2_INSTALL_DIR` 指定其他安装目录。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install.sh | sh
+```
+
+如果访问 GitHub 需要本地 7897 HTTP 代理，使用下面这条命令，让脚本和发行包下载都走代理：
+
+```sh
+env HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 \
+  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install.sh | sh'
+```
+
+**第二步：确认运行的是新版本。**如果 `command -v sa2` 指向其他路径，下文继续使用完整路径 `~/.local/bin/sa2`。
+
+```sh
 ~/.local/bin/sa2 --version
+command -v sa2
+```
+
+**第三步：进入要使用 SA2 的项目目录。**已有项目直接 `cd` 到其根目录；新项目可这样创建：
+
+```sh
+mkdir my-project
+cd my-project
+```
+
+**第四步：选择一种登录方式，并安装项目 Skills。**以下三条命令只执行符合你目标环境和登录方式的一条。邮箱登录会提示输入邮箱和密码，密码输入不会显示；飞书登录会打开授权页面。
+
+```sh
+# 线上 HTTPS：飞书登录
+~/.local/bin/sa2 --api-url https://sa2.mentorx.org config create-app --save --auth feishu
+
+# 线上 HTTPS：邮箱和密码登录
+~/.local/bin/sa2 --api-url https://sa2.mentorx.org config create-app --save --auth email
+
+# 本地 8080：邮箱和密码登录（本地 HTTP 不支持飞书登录）
+~/.local/bin/sa2 --api-url http://localhost:8080 config create-app --save --auth email
+```
+
+**第五步：验证。**`whoami` 只运行与第四步相同 API 地址的那一条；`ls` 会列出已安装到项目中的 Skills。
+
+```sh
+# 第四步使用线上 HTTPS 时
+~/.local/bin/sa2 --api-url https://sa2.mentorx.org whoami
+```
+
+```sh
+# 第四步使用本地 8080 时
+~/.local/bin/sa2 --api-url http://localhost:8080 whoami
+```
+
+```sh
+ls .agents/skills
 ```
 
 项目内仍可通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布。npm 安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。直接安装可执行文件不会自动复制 Skills；可在项目目录运行 `sa2 config create-app --save` 完成登录和 Skills 初始化。
