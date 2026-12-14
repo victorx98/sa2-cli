@@ -4,7 +4,14 @@
 
 ## 安装与运行
 
-从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。也可以用 Go 1.27.4 从源码构建。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
+从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。在解压目录运行以下安装脚本，升级时重复执行即可。
+
+- Linux / macOS 运行 `sh install.sh`。
+- Windows PowerShell 运行 `.\install.ps1`。
+
+脚本把 CLI 安装到当前用户的 `~/.local/bin`，默认同步内置技能到 `~/.agents/skills`。只安装 CLI 可追加 `--no-skills`，已有技能会保持原样。若命令目录不在 PATH 中，请按脚本提示添加。单独复制二进制文件不会安装技能。
+
+也可以用 Go 1.27.4 从源码构建。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
 
 发行归档支持 Linux、macOS 和 Windows 的 amd64（x86-64）版本。
 
@@ -153,13 +160,16 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 学生推荐信 | `recomm-letters` | [sa2-recomm-letters](skills/sa2-recomm-letters/SKILL.md) |
 | 学生文件与服务文档 | `student-files` | [sa2-student-files](skills/sa2-student-files/SKILL.md) |
 
-在 macOS 或 Linux 上，可从仓库根目录把所需目录链接到本地 Codex。例如，安装一对一课与身份工作流可以执行以下命令。
+已单独安装 CLI 时，使用以下离线命令管理当前用户的技能。安装后按宿主要求刷新技能列表或开启新会话。
 
 ```sh
-mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/sa2-shared" "$HOME/.agents/skills/sa2-shared"
-ln -s "$PWD/skills/sa2-sessions" "$HOME/.agents/skills/sa2-sessions"
+sa2 skills install     # 安装或同步全部内置业务技能
+sa2 skills status      # 只读，显示 CLI 版本、安装版本和各目录状态
+sa2 skills update      # 与 install 相同，使用当前二进制内置版本
+sa2 skills uninstall   # 仅卸载本工具管理且内容未改动的技能
 ```
+
+每个受管目录用 `.sa2-cli.json` 记录版本与 SHA-256 摘要。同步会补齐缺失项（missing）、更新版本或内容过期项（outdated）、清理已下架项（retired），保留最新项（current）。手动新增、删除或修改文件的目录（modified）以及符号链接、无有效管理记录的目录（unmanaged）会跳过。请核对返回的状态，若要改为 CLI 管理，先将冲突目录备份并移出技能目录，再执行安装。旧版兼容名称不会重复安装。独立 ZIP 供需要手动部署的宿主使用。
 
 可执行文件也内置了同版本的技能和命令说明，两者都离线运行，不需要登录。宿主不能安装技能目录时，Agent 可以直接读取。
 
@@ -210,7 +220,7 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    CGO_ENABLED="$sa2_cgo" go build -trimpath -ldflags "-X main.version=$sa2_version" -o "dist/$sa2_binary" ./cmd/sa2
    test "$(./dist/"$sa2_binary" --version | tr -d '\r')" = "$sa2_version"
    ./dist/"$sa2_binary" --help
-   tar -czf "dist/sa2_${sa2_version}_${sa2_os}-amd64.tar.gz" -C dist "$sa2_binary"
+   SA2_VERSION="$sa2_version" SA2_PLATFORM="$sa2_os-amd64" sh scripts/package.sh
    ```
 
 3. 将三个归档汇总到同一 tag 的 `dist/`，从仓库根目录生成 Skill 归档和校验和。
