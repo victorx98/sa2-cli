@@ -14,8 +14,15 @@ import (
 
 var Module = app.Module{Commands: []app.Command{
 	{
-		Path:       "login",
-		Overview:   "  login --email EMAIL [--password-stdin]  Sign in using an email and password\n  login --feishu                         Scan with Feishu in a browser on this computer",
+		Path:     "login",
+		Overview: "  login --email EMAIL [--password-stdin]  Sign in using an email and password\n  login --feishu [--open-browser]        Scan with Feishu on this computer",
+		Help: `sa2 login --email EMAIL [--password-stdin]
+sa2 login --feishu [--open-browser]
+
+Enter the password at the hidden prompt or supply it via non-terminal stdin.
+Feishu requires HTTPS. Use --open-browser to launch the local browser even
+without a terminal and keep the temporary URL out of command output.
+`,
 		Operations: map[string]app.Confirmation{"": app.Direct},
 		Parser:     app.Parser{Parse: parseLogin},
 	},
@@ -65,10 +72,11 @@ func parseLogin(argv []string) (app.Invocation, error) {
 	email := f.String("email", "", "")
 	stdin := f.Bool("password-stdin", false, "")
 	feishu := f.Bool("feishu", false, "")
+	openBrowser := f.Bool("open-browser", false, "")
 	if err := f.Parse(argv); err != nil {
 		return inv, err
 	}
-	if f.NArg() != 0 {
+	if f.NArg() != 0 || (*openBrowser && !*feishu) {
 		return inv, clierr.Argument
 	}
 	if *feishu {
@@ -91,7 +99,7 @@ func parseLogin(argv []string) (app.Invocation, error) {
 	inv.Run = func(ctx context.Context, e app.Env) (any, error) {
 		return e.Credentials.SignIn(ctx, e.Origin, func() (api.Result, error) {
 			if *feishu {
-				code, err := waitForFeishuCode(ctx, e.Origin, e.Err)
+				code, err := waitForFeishuCode(ctx, e.Origin, e.Err, *openBrowser)
 				if err != nil {
 					return api.Result{}, err
 				}
