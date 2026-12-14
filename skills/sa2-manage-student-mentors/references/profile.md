@@ -14,21 +14,27 @@ sa2 students profile get --student-id STUDENT_ID
 
 | 分区 | 内容 |
 | --- | --- |
-| `basic` | `nameZh`、`nameEn`、`gender`、`country`、`status`（学生状态）、`placementType`、`customerImportance`、`grades`（学生分级）、`serviceTags`、`graduateDate`、`reportLanguage`、`jobSeekingIdentity`（求职身份） |
+| `basic` | `nameZh`、`nameEn`（仅管理员）、`gender`、`country`、`status`（学生状态）、`placementType`、`customerImportance`、`grades`（学生分级）、`serviceTags`、`graduateDate`、`reportLanguage`、`jobSeekingIdentity`（求职身份） |
 | `educations` | `add` 新增、`update` 修改（带教育经历 `id`）、`remove` 删除（教育经历 ID 数组） |
 | `jobTitles` | `add`、`delete`：岗位库 ID 数组 |
 | `counselorRoles` | 主顾问、助理顾问、代投老师、合作顾问、BD、职规师、外部代投机构 |
 
-示例：只改英文名和报告语言：
+示例：把学生状态改成 At risk，报告语言改成英文：
 
 ```json
-{"basic": {"nameEn": "Alex Chen", "reportLanguage": "en"}}
+{"basic": {"status": "At risk", "reportLanguage": "en"}}
 ```
+
+能改哪些内容看身份：
+
+- 顾问、管理员可以改所有分区。
+- 代投老师、职规师、BD 只能改 `counselorRoles` 里自己那一类人员：代投老师改 `placementCounselorIds`，职规师改 `salesRepCounselorIds`，BD 改 `bdCounselorId`。带上其他分区或字段会收到 `FORBIDDEN`。
+- 市场只查询，不改资料。
 
 - 学校和专业用 ID：`sa2 reference schools list --search 'Columbia'`、`sa2 reference majors list --search 'Statistics'`。修改或删除教育经历时，先从 `profile get` 里取教育经历 `id`。
 - 岗位用岗位库 ID：`sa2 reference job-titles list --search 'Data Analyst'`。找不到合适岗位时请用户确认，不要自造名称，也不要换成相近岗位。只加一个岗位时也可以用 `sa2 students profile add-job-title --student-id STUDENT_ID --job-title-id ID`。
 - **`counselorRoles` 会改学生合同上的服务人员**，对应网页「学生档案」里的合作机构和人员。预览时列出每个角色改前改后的人。只换某一个合同的团队成员时用 `sa2-contracts` 的 `contracts team replace`。
-- 只有管理员能用的改名命令见[管理员操作](admin.md)。其他角色改中英文名用 `basic.nameZh`、`basic.nameEn`。
+- **中英文名只有管理员能改**，用[管理员操作](admin.md)里的 `students profile rename`。其他身份提交改过的名字会收到 `FORBIDDEN`；名字原样不变时不受影响。
 
 ## 求职国家
 
