@@ -7,7 +7,7 @@
 从 GitHub Release 下载对应平台归档，无需 npm 账号。其他项目也可以通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布；安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256。安装 Skills 需显式指定 Agent 的技能目录，不会由 `postinstall` 自动写入。
 
 ```sh
-npm install --save-dev github:victorx98/sa2-cli#v0.1.0-rc.2
+npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.0-rc.2.tar.gz
 npx sa2 --help
 npx sa2-skills install --target .agents/skills
 ```
