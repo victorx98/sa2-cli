@@ -12,13 +12,20 @@
 curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install | bash
 ```
 
-脚本会识别平台、校验 SHA-256，并将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。当前终端按提示更新 `PATH`，或打开一个新终端后运行 `sa2 --version`。如需固定版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.3` 或 `-s -- --no-modify-path`。安装后可使用 `sa2 login --feishu` 或邮箱登录；安装方式不改变凭证保存流程。
+脚本会识别平台、校验 SHA-256，并将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。先用完整路径确认新版本；若系统中已有另一份 `sa2`，`command -v sa2` 可显示终端实际运行的路径。
+
+```sh
+~/.local/bin/sa2 --version
+command -v sa2
+```
+
+若 `command -v sa2` 未指向 `~/.local/bin/sa2`，可在当前终端执行 `export PATH="$HOME/.local/bin:$PATH"`，然后再检查 `sa2 --version`。打开新终端后也应确认版本。需要固定安装版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.3` 或 `-s -- --no-modify-path`。安装方式不改变凭证保存流程。
 
 另有固定安装 `v0.1.3` 的 POSIX shell 脚本，适合不希望安装器修改 shell 配置的情况；可设置 `SA2_INSTALL_DIR` 指定安装目录，并自行将该目录加入 `PATH`。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.3/install.sh | sh
-sa2 --version
+~/.local/bin/sa2 --version
 ```
 
 项目内仍可通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布。npm 安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。直接安装可执行文件不会自动复制 Skills；可在项目目录运行 `sa2 config create-app --save` 完成登录和 Skills 初始化。
