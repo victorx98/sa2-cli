@@ -320,3 +320,20 @@ sa2 email reply --id EMAIL_ID --input reply.json --out reply.plan
 ```
 
 回复输入至少提供 bodyText。完整展示预览并获得顾问对该封邮件的明确同意后才可执行 `sa2 email reply --plan reply.plan --confirm`。私有计划含邮件内容，15 分钟有效。提交异常先用 `sa2 email operations get --request-id REQUEST_ID` 核对原请求。用 `sa2 email sent get --id RECORD_ID` 确认实际状态。sending 表示已经入队。
+
+## 财务结算与导师申诉
+
+Admin、FinanceAdmin 使用 [finance](skills/sa2-finance/SKILL.md) 核对月度应付、查询服务明细、设置付款参数、标记已付和重试计费异常。仅输出脱敏 JSON。标记已付前须确认已完成实际付款。
+
+Admin、MentorManager 可处理全部[申诉](skills/sa2-appeals/SKILL.md)，FinanceAdmin 可查看全部，Counselor 可处理本人负责的记录。批准金额为 USD 调整差额。CLI 不提供导师自助操作。
+
+```sh
+sa2 finance summary --month 2026-11
+sa2 finance settlements ready --month 2026-11
+sa2 appeals list --status PENDING
+sa2 appeals preview --id A --amount 50
+sa2 appeals approve --id A --amount 50 --out approve.plan
+sa2 appeals approve --plan approve.plan --confirm
+```
+
+写操作均须先预览，核对影响并取得授权后在 15 分钟内确认。批量付款可能部分成功，重审可能停在已重开状态，遇到未确认结果请先回查。

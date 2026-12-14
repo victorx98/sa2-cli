@@ -1,0 +1,4136 @@
+{
+  "components": {
+    "schemas": {
+      "AppealApprovalPreviewAmountsDto": {
+        "properties": {
+          "currency": {
+            "description": "Currency code. [币种]",
+            "example": "USD",
+            "type": "string"
+          },
+          "currentAdjustmentAmount": {
+            "description": "Current approval adjustment amount. [本次审批调整额]",
+            "example": "25.00",
+            "type": "string"
+          },
+          "currentTotalAmount": {
+            "description": "Current net total amount. [当前账款合计]",
+            "example": "75.00",
+            "type": "string"
+          },
+          "lastApprovedAdjustmentAmount": {
+            "description": "Last approved adjustment amount. [上次审批写入的调整额]",
+            "example": "20.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "nextTotalAmount": {
+            "description": "Estimated net total after this approval. [审批后预计账款合计]",
+            "example": "80.00",
+            "type": "string"
+          },
+          "revertedTotalAmount": {
+            "description": "Net total after rollback. [回退后账款合计]",
+            "example": "55.00",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "currentTotalAmount",
+          "nextTotalAmount",
+          "currentAdjustmentAmount",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "AppealApprovalPreviewDisplayDto": {
+        "properties": {
+          "billingStage": {
+            "description": "Billing stage for referral copy. [内推阶段文案展示字段]",
+            "example": "interviewed",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type for referral copy. [内推类型文案展示字段]",
+            "example": "fulltime",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceQuantity": {
+            "description": "Service quantity for session/class_session. [session/class_session 服务数量]",
+            "example": 90,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "AppealApprovalPreviewPricingDto": {
+        "properties": {
+          "hasMentorPrice": {
+            "description": "Whether a mentor price was found. [是否查到导师单价]",
+            "example": true,
+            "type": "boolean"
+          },
+          "mentorPrice": {
+            "description": "Current mentor reference unit price. [导师当前参考单价]",
+            "example": "55.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "priceUnit": {
+            "description": "Unit of mentor price. [导师单价单位]",
+            "enum": [
+              "perHour",
+              "perService"
+            ],
+            "example": "perService",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hasMentorPrice",
+          "priceUnit"
+        ],
+        "type": "object"
+      },
+      "AppealApprovalPreviewResponseDto": {
+        "properties": {
+          "amounts": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealApprovalPreviewAmountsDto"
+              }
+            ],
+            "description": "Preview amount fields. [预览金额字段]"
+          },
+          "appealId": {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "example": "954d7a37-b0f4-4b1d-9cf0-d0404434f327",
+            "format": "uuid",
+            "type": "string"
+          },
+          "copyVariant": {
+            "description": "Copy variant chosen by payable type. [按 payable type 选择的文案类型]",
+            "enum": [
+              "sessionClass",
+              "referral",
+              "perService"
+            ],
+            "example": "perService",
+            "type": "string"
+          },
+          "display": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealApprovalPreviewDisplayDto"
+              }
+            ],
+            "description": "Preview display fields. [预览展示字段]"
+          },
+          "flowVariant": {
+            "description": "Flow variant chosen by current appeal stage. [按当前申诉阶段选择的流程类型]",
+            "enum": [
+              "initial",
+              "reprocessApproved",
+              "reprocessRejected"
+            ],
+            "example": "reprocessApproved",
+            "type": "string"
+          },
+          "pricing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealApprovalPreviewPricingDto"
+              }
+            ],
+            "description": "Preview pricing fields. [预览价格字段]"
+          }
+        },
+        "required": [
+          "appealId",
+          "copyVariant",
+          "flowVariant",
+          "amounts",
+          "pricing",
+          "display"
+        ],
+        "type": "object"
+      },
+      "AppealDetailDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Appeal amount. [申诉金额]",
+            "example": "100.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedAmount": {
+            "description": "Approved amount from mentor payable ledger. Only available after approval. [审批金额，来自mentor_payable_ledgers，仅在已批准后可用]",
+            "example": "120.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedAt": {
+            "description": "Approved time (ISO 8601). [审批时间(ISO 8601)]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedBy": {
+            "description": "Approved by user ID (UUID). [审批人用户ID(UUID)]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Approved by user info. [审批人信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Counselor information. [顾问信息]"
+          },
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Created by user ID (UUID). [创建人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Created by user info. [创建人信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "description": {
+            "description": "Appeal description. [申诉描述]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type (fulltime/intern). Only set when payableType is job_referral and originalReferenceId is null. [工作类型，仅当payableType为job_referral且无originalReferenceId时设置]",
+            "example": "fulltime",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Mentor information. [导师信息]"
+          },
+          "mentorPayableId": {
+            "description": "Mentor payable ledger ID (UUID). [关联应付账款ID(UUID)]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "originalReferenceId": {
+            "description": "Original service reference ID (UUID). [原始服务引用ID(UUID)]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "payableType": {
+            "description": "Payable type. [收益类型]",
+            "example": "session",
+            "type": "string"
+          },
+          "paymentMonth": {
+            "description": "Payment month (YYYY-MM). [付款月份(YYYY-MM格式)]",
+            "example": "2024-12",
+            "type": "string"
+          },
+          "referralStage": {
+            "description": "Referral stage (submitted/interviewed/got_offer). Only set when payableType is job_referral. [内推阶段，仅当payableType为job_referral时设置]",
+            "example": "submitted",
+            "nullable": true,
+            "type": "string"
+          },
+          "rejectedAt": {
+            "description": "Rejected time (ISO 8601). [驳回时间(ISO 8601)]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "rejectedBy": {
+            "description": "Rejected by user ID (UUID). [驳回人用户ID(UUID)]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "rejectedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Rejected by user info. [驳回人信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "rejectionReason": {
+            "description": "Rejection reason. [驳回理由]",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceQuantity": {
+            "description": "Service quantity for student entitlement deduction (DB numeric string). [学生权益扣减数量(DB numeric字符串)]",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service type for student entitlement deduction. [学生权益扣减的服务类型]",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Status (PENDING/APPROVED/REJECTED). [状态：待处理/已批准/已驳回]",
+            "example": "PENDING",
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Student information. [学生信息]"
+          },
+          "title": {
+            "description": "Service title. [服务标题]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mentor",
+          "counselor",
+          "student",
+          "payableType",
+          "paymentMonth",
+          "description",
+          "status",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "AppealItemResponseDto": {
+        "properties": {
+          "amount": {
+            "description": "Amount (金额)",
+            "type": "number"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Counselor Info (顾问信息)"
+          },
+          "createdAt": {
+            "description": "Created At (创建时间)",
+            "type": "string"
+          },
+          "createdBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Created By (创建人)"
+          },
+          "description": {
+            "description": "Description (描述)",
+            "type": "string"
+          },
+          "id": {
+            "description": "Appeal ID",
+            "type": "string"
+          },
+          "mentorPayableId": {
+            "description": "Mentor Payable ID (导师应付账款ID)",
+            "type": "string"
+          },
+          "originalReferenceId": {
+            "description": "Original Reference ID (原始服务引用ID)",
+            "type": "string"
+          },
+          "payableType": {
+            "description": "Payable Type (收益类型)",
+            "type": "string"
+          },
+          "rejectionReason": {
+            "description": "Rejection Reason (拒绝原因)",
+            "type": "string"
+          },
+          "resolvedAt": {
+            "description": "Resolved At (解决时间)",
+            "type": "string"
+          },
+          "scheduledDate": {
+            "description": "Scheduled Date (预约日期)",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status (状态)",
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Student Info (学生信息)"
+          },
+          "title": {
+            "description": "Title (标题)",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated At (更新时间)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "payableType",
+          "counselor",
+          "amount",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "AppealServiceReferenceResponseDto": {
+        "properties": {
+          "appeal": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealDetailDto"
+              }
+            ],
+            "description": "Appeal detail information including all appeal fields and user information. [申诉详情信息，包含所有申诉字段和用户信息]"
+          },
+          "payableHistories": {
+            "description": "Payable history list ordered by creation time descending. [应付账款历史列表（按时间倒序）]",
+            "items": {
+              "$ref": "#/components/schemas/PayableHistoryItemDto"
+            },
+            "type": "array"
+          },
+          "serviceReference": {
+            "description": "Service reference detail, null if not available. [服务引用详情，如不可用则为null]",
+            "nullable": true,
+            "type": "object"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealServiceReferenceSummaryDto"
+              }
+            ],
+            "description": "Summary of all ledger amounts. [账款汇总]"
+          }
+        },
+        "required": [
+          "payableHistories",
+          "summary",
+          "appeal"
+        ],
+        "type": "object"
+      },
+      "AppealServiceReferenceSummaryDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Total amount from appeal-related ledgers. [申诉相关金额]",
+            "example": "-50.00",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency code. [币种]",
+            "example": "CNY",
+            "type": "string"
+          },
+          "originalServiceAmount": {
+            "description": "Original service amount (before any adjustments). [原始服务金额]",
+            "example": "200.00",
+            "type": "string"
+          },
+          "totalAmount": {
+            "description": "Net total amount (sum of all ledgers). [净额（所有账款相加）]",
+            "example": "150.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "totalAmount",
+          "currency",
+          "originalServiceAmount",
+          "appealAmount"
+        ],
+        "type": "object"
+      },
+      "AppealsDataResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Appeal Items (申诉列表)",
+            "items": {
+              "$ref": "#/components/schemas/AppealItemResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealsSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "AppealsSummaryResponseDto": {
+        "properties": {
+          "passedCount": {
+            "description": "Passed Count (已通过数)",
+            "type": "number"
+          },
+          "pendingCount": {
+            "description": "Pending Count (待处理数)",
+            "type": "number"
+          },
+          "rejectedCount": {
+            "description": "Rejected Count (已拒绝数)",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total Appeals (总申诉数)",
+            "type": "number"
+          },
+          "totalPayable": {
+            "description": "Total Payable (总可付金额)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "pendingCount",
+          "rejectedCount",
+          "passedCount"
+        ],
+        "type": "object"
+      },
+      "ApproveMentorAppealRequestDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Appeal difference/adjustment amount (number). Required for approving appeals and written directly as an adjustment ledger amount. [申诉差额/调整额(数值)，批准申诉时必填，并会直接写入adjustment账款金额]",
+            "example": 100,
+            "type": "number"
+          },
+          "comments": {
+            "description": "Approval comments (optional). [批准备注(可选)]",
+            "example": "Approved after manual verification.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "appealAmount"
+        ],
+        "type": "object"
+      },
+      "BatchSummaryDto": {
+        "properties": {
+          "failureCount": {
+            "description": "Number of failed payments. (失败支付数量)",
+            "example": 2,
+            "type": "number"
+          },
+          "successCount": {
+            "description": "Number of successful payments. (成功支付数量)",
+            "example": 8,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total number of settlements processed. (处理的结算总数)",
+            "example": 10,
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "successCount",
+          "failureCount"
+        ],
+        "type": "object"
+      },
+      "ClassInfoResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Class ID",
+            "type": "string"
+          },
+          "name": {
+            "description": "Class Name (班课名称)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "ClassSessionItemResponseDto": {
+        "properties": {
+          "actualDurationMins": {
+            "description": "Actual Duration in Minutes (实际时长)",
+            "type": "number"
+          },
+          "actualStartTime": {
+            "description": "Actual Start Time (实际开始时间)",
+            "type": "string"
+          },
+          "amount": {
+            "description": "Amount (金额)",
+            "type": "number"
+          },
+          "class": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassInfoResponseDto"
+              }
+            ],
+            "description": "Class Info (班课信息)"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Counselor Info (顾问信息)"
+          },
+          "hourlyFee": {
+            "description": "Hourly Fee (小时费率)",
+            "type": "number"
+          },
+          "id": {
+            "description": "Class Session ID",
+            "type": "string"
+          },
+          "mentorPayableId": {
+            "description": "Mentor Payable ID (导师应付账款ID，为空表示服务未产生账款)",
+            "type": "string"
+          },
+          "payableHours": {
+            "description": "Payable Hours (计费小时数)",
+            "type": "number"
+          },
+          "scheduledDurationMins": {
+            "description": "Scheduled Duration in Minutes (预约时长)",
+            "type": "number"
+          },
+          "scheduledStartTime": {
+            "description": "Scheduled Start Time (预约开始时间)",
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service Type Code (服务类型编码)",
+            "type": "string"
+          },
+          "sessionName": {
+            "description": "Session Name (会话名称)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "class",
+          "sessionName",
+          "counselor",
+          "scheduledStartTime",
+          "scheduledDurationMins",
+          "actualDurationMins",
+          "payableHours",
+          "serviceType"
+        ],
+        "type": "object"
+      },
+      "ClassSessionsDataResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Class Session Items (班课会话列表)",
+            "items": {
+              "$ref": "#/components/schemas/ClassSessionItemResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassSessionsSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ClassSessionsSummaryResponseDto": {
+        "properties": {
+          "payableHours": {
+            "description": "Payable Hours (计费小时数)",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total Class Sessions (总班课会话数)",
+            "type": "number"
+          },
+          "totalFee": {
+            "description": "Total Fee (总费用)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "payableHours"
+        ],
+        "type": "object"
+      },
+      "CurrencyAmountResponseDto": {
+        "properties": {
+          "amount": {
+            "description": "Amount (金额)",
+            "example": 12500.5,
+            "type": "number"
+          },
+          "currency": {
+            "description": "Currency Code (币种代码)",
+            "example": "USD",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "GetAppealApprovalPreviewRequestDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Current approval adjustment amount. Written as the preview's current adjustment amount. [本次审批调整额，直接作为 preview 的 current adjustment amount]",
+            "example": 25,
+            "type": "number"
+          },
+          "billingStage": {
+            "description": "Billing stage for job referral preview. Falls back to mentor_appeals.referral_stage when omitted. [job referral 预览使用的 billing stage，不传时回退到 mentor_appeals.referral_stage]",
+            "enum": [
+              "submitted",
+              "interviewed",
+              "got_offer"
+            ],
+            "example": "interviewed",
+            "type": "string"
+          },
+          "isReprocess": {
+            "description": "Whether the frontend is previewing a reprocess flow. [前端是否正在预览重新处理流程]",
+            "example": true,
+            "type": "boolean"
+          },
+          "jobType": {
+            "description": "Job type for job referral preview. Falls back to mentor_appeals.job_type when omitted. [job referral 预览使用的 job type，不传时回退到 mentor_appeals.job_type]",
+            "enum": [
+              "fulltime",
+              "intern"
+            ],
+            "example": "fulltime",
+            "type": "string"
+          },
+          "serviceQuantity": {
+            "description": "Service quantity for session/class_session preview. [session/class_session 预览使用的服务数量]",
+            "example": 90,
+            "type": "number"
+          }
+        },
+        "required": [
+          "appealAmount"
+        ],
+        "type": "object"
+      },
+      "JobReferralItemResponseDto": {
+        "properties": {
+          "amount": {
+            "description": "Amount (金额)",
+            "type": "number"
+          },
+          "billingAt": {
+            "description": "Billing Time from mentor payable ledger creation time (计费时间)",
+            "type": "string"
+          },
+          "billingStage": {
+            "description": "Billing Stage (计费阶段)",
+            "type": "string"
+          },
+          "category": {
+            "description": "Category (类别)",
+            "type": "string"
+          },
+          "companyName": {
+            "description": "Company Name (公司名称)",
+            "type": "string"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Counselor Info (顾问信息)"
+          },
+          "id": {
+            "description": "Job Referral ID",
+            "type": "string"
+          },
+          "jobApplicationId": {
+            "description": "Job Application ID (职位申请ID)",
+            "type": "string"
+          },
+          "jobLink": {
+            "description": "Job Link (职位链接)",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Job Title (职位名称)",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job Type (职位类型: full-time/internship)",
+            "type": "string"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Mentor Info (导师信息)"
+          },
+          "mentorPayableId": {
+            "description": "Mentor Payable ID (导师应付账款ID，为空表示服务未产生账款)",
+            "type": "string"
+          },
+          "referralDate": {
+            "description": "Referral Date (推荐日期)",
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service Type Code (服务类型编码)",
+            "type": "string"
+          },
+          "stageAchievedAt": {
+            "description": "Stage Achieved At (阶段达成时间)",
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Student Info (学生信息)"
+          }
+        },
+        "required": [
+          "id",
+          "jobApplicationId",
+          "student",
+          "mentor",
+          "companyName",
+          "jobTitle",
+          "jobLink",
+          "category",
+          "referralDate",
+          "billingAt",
+          "billingStage",
+          "stageAchievedAt",
+          "serviceType"
+        ],
+        "type": "object"
+      },
+      "JobReferralsDataResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Job Referral Items (工作推荐列表)",
+            "items": {
+              "$ref": "#/components/schemas/JobReferralItemResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobReferralsSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "JobReferralsSummaryResponseDto": {
+        "properties": {
+          "payableCount": {
+            "description": "Payable Count (计费数量)",
+            "type": "number"
+          },
+          "totalFee": {
+            "description": "Total Fee (总费用)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "payableCount"
+        ],
+        "type": "object"
+      },
+      "LetterFileInfoResponseDto": {
+        "properties": {
+          "name": {
+            "description": "File Name (文件名)",
+            "type": "string"
+          },
+          "url": {
+            "description": "File URL (文件链接)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "type": "object"
+      },
+      "MarkSettlementAsPaidBatchRequestDto": {
+        "properties": {
+          "paidAt": {
+            "description": "Payment timestamp in ISO 8601 format. Defaults to current time. (支付时间)",
+            "example": "2024-01-15T10:30:00Z",
+            "type": "string"
+          },
+          "paymentParams": {
+            "description": "Payment parameters grouped by currency. Each settlement will be matched by its mentor's payment currency. [按币种分组的支付参数，每个结算将根据导师的支付币种匹配]",
+            "example": [
+              {
+                "deductionRate": 0.05,
+                "exchangeRate": 7.2,
+                "paymentCurrency": "USD"
+              },
+              {
+                "deductionRate": 0.03,
+                "exchangeRate": 1,
+                "paymentCurrency": "CNY"
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PaymentParamDto"
+            },
+            "type": "array"
+          },
+          "settlementIds": {
+            "description": "Settlement IDs (UUID). Unique and non-empty. [结算ID(UUID)列表，需去重且非空]",
+            "example": [
+              "123e4567-e89b-12d3-a456-426614174000"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "settlementIds",
+          "paymentParams"
+        ],
+        "type": "object"
+      },
+      "MarkSettlementAsPaidBatchResponseDto": {
+        "properties": {
+          "results": {
+            "description": "Individual results for each settlement. (每个结算的处理结果)",
+            "items": {
+              "items": {
+                "type": "batchSettlementResultDto"
+              },
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BatchSummaryDto"
+              }
+            ],
+            "description": "Summary of batch processing. (批量处理汇总)"
+          }
+        },
+        "required": [
+          "results",
+          "summary"
+        ],
+        "type": "object"
+      },
+      "MarkSettlementAsPaidRequestDto": {
+        "properties": {
+          "deductionRate": {
+            "description": "Deduction rate (0-1). For example, 0.05 means 5% deduction. (扣除比率)",
+            "example": 0.05,
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "exchangeRate": {
+            "description": "Exchange rate for currency conversion (max 4 decimal places). (汇率，最多4位小数)",
+            "example": 7.2345,
+            "minimum": 0,
+            "type": "number"
+          },
+          "paidAt": {
+            "description": "Payment timestamp in ISO 8601 format. Defaults to current time. (支付时间)",
+            "example": "2024-01-15T10:30:00Z",
+            "type": "string"
+          },
+          "paymentCurrency": {
+            "description": "Payment currency code (ISO 4217). (支付币种)",
+            "example": "USD",
+            "maxLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentCurrency",
+          "exchangeRate",
+          "deductionRate"
+        ],
+        "type": "object"
+      },
+      "MarkSettlementAsPaidResponseDto": {
+        "properties": {
+          "actualAmount": {
+            "description": "Calculated actual amount: originalAmount × exchangeRate × (1 - deductionRate). (实际金额)",
+            "example": 6840,
+            "type": "number"
+          },
+          "deductionAmount": {
+            "description": "Calculated deduction amount: originalAmount × exchangeRate × deductionRate. (扣除金额)",
+            "example": 360,
+            "type": "number"
+          },
+          "deductionRate": {
+            "description": "Deduction rate applied. (扣除比率)",
+            "example": 0.05,
+            "type": "number"
+          },
+          "exchangeRate": {
+            "description": "Exchange rate used for conversion. (汇率)",
+            "example": 7.2,
+            "type": "number"
+          },
+          "paidAt": {
+            "description": "Payment timestamp (ISO 8601). (支付时间)",
+            "example": "2024-01-15T10:30:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "paymentCurrency": {
+            "description": "Payment currency code (ISO 4217). (支付币种)",
+            "example": "USD",
+            "type": "string"
+          },
+          "settlementId": {
+            "description": "Settlement ID (UUID). (结算ID)",
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "description": "Settlement status. (结算状态)",
+            "enum": [
+              "READY_TO_PAY",
+              "PAID"
+            ],
+            "example": "PAID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "settlementId",
+          "status",
+          "paymentCurrency",
+          "exchangeRate",
+          "deductionRate",
+          "deductionAmount",
+          "actualAmount",
+          "paidAt"
+        ],
+        "type": "object"
+      },
+      "MentorAppealPaginationResponseDto": {
+        "properties": {
+          "page": {
+            "description": "Current page. [当前页码]",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size. [每页条数]",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count. [总数]",
+            "example": 100,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages. [总页数]",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "MentorAppealResponseDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Appeal amount as decimal string (DB numeric). Stored in mentor_appeals table. [申诉金额(字符串，DB numeric)，存储在mentor_appeals表中]",
+            "example": "100.00",
+            "type": "string"
+          },
+          "approvedAt": {
+            "description": "Approved time (ISO 8601). [审批时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "approvedBy": {
+            "description": "Approved by user ID (UUID). [审批人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "comments": {
+            "description": "Processing comments. [处理备注]",
+            "type": "string"
+          },
+          "counselorId": {
+            "description": "Counselor ID (UUID). [顾问ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "Created by user ID (UUID). [创建人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency (ISO 4217). Now stored in mentor_payable_ledgers table. [币种(ISO 4217)，现在存储在mentor_payable_ledgers表中]",
+            "example": "USD",
+            "type": "string"
+          },
+          "description": {
+            "description": "Appeal description. [申诉描述]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type (fulltime/intern). Only set when payableType is job_referral and originalReferenceId is null. [工作类型，仅当payableType为job_referral且无originalReferenceId时设置]",
+            "example": "fulltime",
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor ID (UUID). [导师ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "mentorPayableId": {
+            "description": "Mentor payable ledger ID (UUID). [关联应付账款ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "payableType": {
+            "description": "Payable type. [收益类型]",
+            "example": "session",
+            "type": "string"
+          },
+          "paymentMonth": {
+            "description": "Payment month (YYYY-MM). [付款月份(YYYY-MM格式)]",
+            "example": "2024-12",
+            "type": "string"
+          },
+          "referralStage": {
+            "description": "Referral stage (submitted/interviewed/got_offer). Only set when payableType is job_referral. [内推阶段，仅当payableType为job_referral时设置]",
+            "example": "submitted",
+            "type": "string"
+          },
+          "rejectedAt": {
+            "description": "Rejected time (ISO 8601). [驳回时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "rejectedBy": {
+            "description": "Rejected by user ID (UUID). [驳回人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "rejectionReason": {
+            "description": "Rejection reason. [驳回理由]",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status (PENDING/APPROVED/REJECTED/WITHDRAWN). [状态：待处理/已批准/已驳回/已撤回]",
+            "example": "PENDING",
+            "type": "string"
+          },
+          "title": {
+            "description": "Service title. [服务标题]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mentorId",
+          "counselorId",
+          "payableType",
+          "paymentMonth",
+          "description",
+          "status",
+          "createdBy",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "MentorAppealStatisticsResponseDto": {
+        "properties": {
+          "approvedCount": {
+            "description": "Approved appeal count. [已批准申诉数量]",
+            "example": 4,
+            "type": "number"
+          },
+          "pendingCount": {
+            "description": "Pending appeal count. [待处理申诉数量]",
+            "example": 3,
+            "type": "number"
+          },
+          "rejectedCount": {
+            "description": "Rejected appeal count. [已驳回申诉数量]",
+            "example": 2,
+            "type": "number"
+          }
+        },
+        "required": [
+          "pendingCount",
+          "approvedCount",
+          "rejectedCount"
+        ],
+        "type": "object"
+      },
+      "MentorAppealWithRelationsResponseDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Appeal amount. [申诉金额]",
+            "example": "100.00",
+            "nullable": true,
+            "type": "string"
+          },
+          "approvedAt": {
+            "description": "Approved time (ISO 8601). [审批时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "approvedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Approved by user. [审批人信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Counselor information. [顾问信息]"
+          },
+          "createdAt": {
+            "description": "Created time (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Created by user. [创建人信息]"
+          },
+          "currency": {
+            "description": "Currency (ISO 4217), null for PENDING/REJECTED status. [币种(ISO 4217)，PENDING/REJECTED状态时为null]",
+            "example": "USD",
+            "nullable": true,
+            "type": "string"
+          },
+          "description": {
+            "description": "Appeal description. [申诉描述]",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type (fulltime/intern). Only set when payableType is job_referral and originalReferenceId is null. [工作类型，仅当payableType为job_referral且无originalReferenceId时设置]",
+            "example": "fulltime",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Mentor information. [导师信息]"
+          },
+          "mentorPayableId": {
+            "description": "Mentor payable ledger ID (UUID). [关联应付账款ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "originalReferenceId": {
+            "description": "Original service reference ID (UUID). [原始服务引用ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "payableType": {
+            "description": "Payable type. [收益类型]",
+            "example": "session",
+            "type": "string"
+          },
+          "paymentMonth": {
+            "description": "Payment month (YYYY-MM). [付款月份(YYYY-MM格式)]",
+            "example": "2024-12",
+            "type": "string"
+          },
+          "referenceId": {
+            "description": "Service reference ID (UUID). [服务引用ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "referralStage": {
+            "description": "Referral stage (submitted/interviewed/got_offer). Only set when payableType is job_referral. [内推阶段，仅当payableType为job_referral时设置]",
+            "example": "submitted",
+            "nullable": true,
+            "type": "string"
+          },
+          "rejectedAt": {
+            "description": "Rejected time (ISO 8601). [驳回时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "rejectedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Rejected by user. [驳回人信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "rejectionReason": {
+            "description": "Rejection reason. [驳回理由]",
+            "type": "string"
+          },
+          "serviceQuantity": {
+            "description": "Service quantity for student entitlement deduction (DB numeric string). [学生权益扣减数量(DB numeric字符串)]",
+            "nullable": true,
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service type for student entitlement deduction. [学生权益扣减的服务类型]",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Status (PENDING/APPROVED/REJECTED/WITHDRAWN). [状态：待处理/已批准/已驳回/已撤回]",
+            "example": "PENDING",
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Student information. [学生信息]"
+          },
+          "title": {
+            "description": "Service title. [服务标题]",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated time (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserSummaryDto"
+              }
+            ],
+            "description": "Updated by user. [更新人信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "updatedByName": {
+            "description": "Updated by name. [更新人姓名]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "payableType",
+          "paymentMonth",
+          "status",
+          "counselor",
+          "mentor",
+          "createdByUser",
+          "createdAt",
+          "updatedByName",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "MentorConfirmSettlementSummaryResponseDto": {
+        "properties": {
+          "currency": {
+            "description": "Currency (货币)",
+            "type": "string"
+          },
+          "settlementMonth": {
+            "description": "Settlement Month (结算月份)",
+            "type": "string"
+          },
+          "settlementStatus": {
+            "description": "Settlement status for selected month (所选月份结算状态)",
+            "enum": [
+              "UNCONFIRMED",
+              "READY_TO_PAY",
+              "PAID"
+            ],
+            "type": "string"
+          },
+          "totalPayableFee": {
+            "description": "Total Payable Fee (总可付金额)",
+            "type": "number"
+          },
+          "unevaluatedCount": {
+            "description": "Unevaluated Count (未评价数)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "settlementMonth",
+          "settlementStatus",
+          "unevaluatedCount",
+          "currency"
+        ],
+        "type": "object"
+      },
+      "MentorPaidDetailsResponseDto": {
+        "properties": {
+          "appeals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealsDataResponseDto"
+              }
+            ],
+            "description": "Appeals Data (申诉数据)"
+          },
+          "classSessions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassSessionsDataResponseDto"
+              }
+            ],
+            "description": "Class Sessions Data (班课会话数据)"
+          },
+          "jobReferrals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobReferralsDataResponseDto"
+              }
+            ],
+            "description": "Job Referrals Data (工作推荐数据)"
+          },
+          "onlineRecommLetterPackages": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Online Recomm Letter Packages Data (网签推荐信套餐数据)"
+          },
+          "onlineRecommLetters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Online Recomm Letters Data (网签推荐信数据)"
+          },
+          "paperRecommLetterPackages": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Paper Recomm Letter Packages Data (纸质推荐信套餐数据)"
+          },
+          "paperRecommLetters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Paper Recomm Letters Data (纸质推荐信数据)"
+          },
+          "resumes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumesDataResponseDto"
+              }
+            ],
+            "description": "Resumes Data (简历数据)"
+          },
+          "sessions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SessionsDataResponseDto"
+              }
+            ],
+            "description": "Sessions Data (会话数据)"
+          }
+        },
+        "required": [
+          "sessions",
+          "classSessions",
+          "resumes",
+          "paperRecommLetters",
+          "paperRecommLetterPackages",
+          "onlineRecommLetters",
+          "onlineRecommLetterPackages",
+          "jobReferrals",
+          "appeals"
+        ],
+        "type": "object"
+      },
+      "MentorPaidItemResponseDto": {
+        "properties": {
+          "actualAmount": {
+            "description": "Actual Amount (实际金额)",
+            "example": 1900,
+            "type": "number"
+          },
+          "confirmedAt": {
+            "description": "Confirmed At (确认时间)",
+            "example": "2024-01-15T10:30:00Z",
+            "type": "string"
+          },
+          "deductionAmount": {
+            "description": "Deduction Amount (扣除金额)",
+            "example": 100,
+            "type": "number"
+          },
+          "deductionRate": {
+            "description": "Deduction Rate (扣除比率)",
+            "example": 0.05,
+            "type": "number"
+          },
+          "details": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MentorPaidDetailsResponseDto"
+              }
+            ],
+            "description": "Settlement Details (结算明细)"
+          },
+          "exchangeRate": {
+            "description": "Exchange Rate (汇率)",
+            "example": 7.2,
+            "type": "number"
+          },
+          "mentorId": {
+            "description": "Mentor ID (导师ID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "mentorName": {
+            "description": "Mentor Name (导师姓名)",
+            "example": "张导师",
+            "type": "string"
+          },
+          "paidAt": {
+            "description": "Paid At (支付时间)",
+            "example": "2024-01-20T14:00:00Z",
+            "type": "string"
+          },
+          "paidCurrency": {
+            "description": "Paid Currency (支付币种)",
+            "example": "USD",
+            "type": "string"
+          },
+          "paymentInfo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentInfoResponseDto"
+              }
+            ],
+            "description": "Payment Info (支付信息)",
+            "nullable": true,
+            "type": "object"
+          },
+          "totalAmount": {
+            "description": "Total Amount (结算总金额)",
+            "example": 2000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "mentorId",
+          "mentorName",
+          "totalAmount",
+          "paidCurrency",
+          "actualAmount",
+          "exchangeRate",
+          "deductionRate",
+          "deductionAmount",
+          "confirmedAt",
+          "paidAt",
+          "details"
+        ],
+        "type": "object"
+      },
+      "MentorReadyToPayItemResponseDto": {
+        "properties": {
+          "actualPaymentAmount": {
+            "description": "Actual Payment Amount (实付金额)",
+            "example": 2394,
+            "nullable": true,
+            "type": "number"
+          },
+          "confirmAt": {
+            "description": "Confirm At (确认时间)",
+            "example": "2024-01-15T10:30:00Z",
+            "type": "string"
+          },
+          "deductionAmount": {
+            "description": "Deduction Amount after exchange (扣除费用，换汇后)",
+            "example": 126,
+            "nullable": true,
+            "type": "number"
+          },
+          "deductionRate": {
+            "description": "Deduction Rate (扣除比率)",
+            "example": 0.05,
+            "nullable": true,
+            "type": "number"
+          },
+          "exchangeRate": {
+            "description": "Exchange Rate (汇率)",
+            "example": 7.2,
+            "nullable": true,
+            "type": "number"
+          },
+          "mentorId": {
+            "description": "Mentor ID (导师ID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "mentorName": {
+            "description": "Mentor Name (导师姓名)",
+            "example": "张导师",
+            "type": "string"
+          },
+          "paymentInfo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentInfoResponseDto"
+              }
+            ],
+            "description": "Payment Info (支付信息对象)",
+            "nullable": true,
+            "type": "object"
+          },
+          "settlementId": {
+            "description": "Settlement ID (结算ID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "totalAmount": {
+            "description": "Total Amount (结算总金额)",
+            "example": 2000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "settlementId",
+          "mentorId",
+          "mentorName",
+          "totalAmount",
+          "confirmAt"
+        ],
+        "type": "object"
+      },
+      "MentorSettlementItemResponseDto": {
+        "properties": {
+          "currency": {
+            "description": "Currency (货币)",
+            "type": "string"
+          },
+          "mentorId": {
+            "description": "Mentor ID (导师ID)",
+            "type": "string"
+          },
+          "mentorName": {
+            "description": "Mentor Name (导师姓名)",
+            "type": "string"
+          },
+          "settlementMonth": {
+            "description": "Settlement Month (结算月份)",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status (状态)",
+            "type": "string"
+          },
+          "totalAmount": {
+            "description": "Total Amount (总金额)",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "mentorId",
+          "mentorName",
+          "settlementMonth",
+          "totalAmount",
+          "currency",
+          "status"
+        ],
+        "type": "object"
+      },
+      "ModifyPaymentParamsRequestDto": {
+        "properties": {
+          "defaultDeductionRate": {
+            "description": "Default deduction rate (optional). [默认扣除比率(可选)]",
+            "example": 0.05,
+            "minimum": 0,
+            "type": "number"
+          },
+          "defaultExchangeRate": {
+            "description": "Default exchange rate (optional, max 4 decimal places). [默认汇率(可选)，最多4位小数]",
+            "example": 7.2345,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "PaginatedMentorAppealResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Appeal list. [申诉列表]",
+            "items": {
+              "$ref": "#/components/schemas/MentorAppealWithRelationsResponseDto"
+            },
+            "type": "array"
+          },
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MentorAppealPaginationResponseDto"
+              }
+            ],
+            "description": "Pagination metadata. [分页信息]"
+          },
+          "statistics": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MentorAppealStatisticsResponseDto"
+              }
+            ],
+            "description": "Statistics metadata. [汇总信息]"
+          }
+        },
+        "required": [
+          "data",
+          "pagination",
+          "statistics"
+        ],
+        "type": "object"
+      },
+      "PaidListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Mentor Paid Items (导师已支付数据列表)",
+            "items": {
+              "$ref": "#/components/schemas/MentorPaidItemResponseDto"
+            },
+            "type": "array"
+          },
+          "month": {
+            "description": "Month (月份)",
+            "example": "2024-01",
+            "type": "string"
+          },
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaidPaginationResponseDto"
+              }
+            ],
+            "description": "Pagination (分页信息)"
+          },
+          "statistics": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaidStatisticsResponseDto"
+              }
+            ],
+            "description": "Statistics (统计信息)"
+          }
+        },
+        "required": [
+          "month",
+          "statistics",
+          "pagination",
+          "data"
+        ],
+        "type": "object"
+      },
+      "PaidPaginationResponseDto": {
+        "properties": {
+          "page": {
+            "description": "Current page (当前页码)",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size (每页条数)",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count (总数)",
+            "example": 100,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages (总页数)",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "PaidStatisticsResponseDto": {
+        "properties": {
+          "mentorCount": {
+            "description": "Mentor Count (已支付导师人数)",
+            "example": 10,
+            "type": "number"
+          },
+          "totalAmount": {
+            "description": "Total Amount by Currency (按币种分类的实付总金额)",
+            "items": {
+              "$ref": "#/components/schemas/CurrencyAmountResponseDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "mentorCount",
+          "totalAmount"
+        ],
+        "type": "object"
+      },
+      "PayableHistoryItemDto": {
+        "properties": {
+          "adjustmentReason": {
+            "description": "Adjustment or void reason. [调整/冲销原因（如适用）]",
+            "type": "string"
+          },
+          "amount": {
+            "description": "Amount value. Positive for income, negative for deductions. [金额，正数表示收入，负数表示扣减]",
+            "example": "100.00",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record creation timestamp (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdBy": {
+            "description": "ID of the user who created this record. [创建人ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "createdByName": {
+            "description": "Name of the user who created this record. [创建人姓名]",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency code (ISO 4217). [币种(ISO 4217)]",
+            "example": "CNY",
+            "type": "string"
+          },
+          "id": {
+            "description": "Ledger record ID (UUID). [账款ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "isSettled": {
+            "description": "Whether this ledger has been settled. [是否已结算]",
+            "example": false,
+            "type": "boolean"
+          },
+          "settlementId": {
+            "description": "Settlement ID if settled. [结算单ID（如已结算）]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "source": {
+            "description": "Source of this ledger: 'service' for original service, 'appeal' for appeal-generated. [来源：'service'原始服务产生，'appeal'申诉产生]",
+            "enum": [
+              "service",
+              "appeal"
+            ],
+            "example": "service",
+            "type": "string"
+          },
+          "type": {
+            "description": "Ledger record type: 'original' for initial service, 'adjustment' for modifications, 'void' for cancellations. [记录类型：'original'原始服务账款，'adjustment'调整，'void'冲销]",
+            "enum": [
+              "original",
+              "adjustment",
+              "void"
+            ],
+            "example": "original",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "amount",
+          "currency",
+          "createdAt",
+          "createdBy",
+          "isSettled",
+          "source"
+        ],
+        "type": "object"
+      },
+      "PaymentInfoResponseDto": {
+        "properties": {
+          "address": {
+            "description": "Address (地址)",
+            "example": "北京市朝阳区xxx",
+            "nullable": true,
+            "type": "string"
+          },
+          "bank": {
+            "description": "Bank Name (银行名称)",
+            "example": "中国银行",
+            "nullable": true,
+            "type": "string"
+          },
+          "cardNumber": {
+            "description": "Card Number (银行卡号)",
+            "example": "6217850100001234567",
+            "nullable": true,
+            "type": "string"
+          },
+          "company": {
+            "description": "Company Name (公司名称)",
+            "example": "ABC公司",
+            "nullable": true,
+            "type": "string"
+          },
+          "gustoEmail": {
+            "description": "Gusto Email (Gusto员工邮箱)",
+            "example": "employee@company.com",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Payment Info ID (支付信息ID)",
+            "example": "550e8400-e29b-41d4-a716-446655440000",
+            "type": "string"
+          },
+          "idCard": {
+            "description": "ID Card Number (身份证号)",
+            "example": "110101199001011234",
+            "nullable": true,
+            "type": "string"
+          },
+          "legalName": {
+            "description": "Legal Name (法定姓名)",
+            "example": "张三",
+            "type": "string"
+          },
+          "paymentCurrency": {
+            "description": "Payment Currency (支付币种)",
+            "example": "CNY",
+            "type": "string"
+          },
+          "paymentInformation": {
+            "description": "Payment Information (付款信息)",
+            "example": "付款备注信息",
+            "nullable": true,
+            "type": "string"
+          },
+          "paymentMethod": {
+            "description": "Payment Method (支付方式)",
+            "example": "DOMESTIC_TRANSFER",
+            "type": "string"
+          },
+          "telephone": {
+            "description": "Telephone (电话号码)",
+            "example": "13800138000",
+            "nullable": true,
+            "type": "string"
+          },
+          "w9": {
+            "description": "W9 Form Status (W9表格签署状态)",
+            "example": true,
+            "nullable": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "paymentMethod",
+          "paymentCurrency",
+          "legalName"
+        ],
+        "type": "object"
+      },
+      "PaymentParamDto": {
+        "properties": {
+          "deductionRate": {
+            "description": "Deduction rate (0-1). For example, 0.05 means 5% deduction. (扣除比率)",
+            "example": 0.05,
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "exchangeRate": {
+            "description": "Exchange rate for currency conversion (max 4 decimal places). (汇率，最多4位小数)",
+            "example": 7.2345,
+            "minimum": 0,
+            "type": "number"
+          },
+          "paymentCurrency": {
+            "description": "Payment currency code (ISO 4217). (支付币种)",
+            "example": "USD",
+            "maxLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentCurrency",
+          "exchangeRate",
+          "deductionRate"
+        ],
+        "type": "object"
+      },
+      "PaymentParamResponseDto": {
+        "properties": {
+          "currency": {
+            "description": "Currency (币种)",
+            "example": "CNY",
+            "type": "string"
+          },
+          "deductionRate": {
+            "description": "Deduction Rate (扣除比率)，null 表示缺失",
+            "example": 0.05,
+            "nullable": true,
+            "type": "number"
+          },
+          "exchangeRate": {
+            "description": "Exchange Rate (汇率)，null 表示缺失",
+            "example": 7.2,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "currency"
+        ],
+        "type": "object"
+      },
+      "PaymentParamsResponseDto": {
+        "properties": {
+          "currency": {
+            "description": "Currency code (ISO 4217). [币种代码(ISO 4217)]",
+            "example": "USD",
+            "type": "string"
+          },
+          "defaultDeductionRate": {
+            "description": "Default deduction rate. [默认扣除比率]",
+            "example": 0.05,
+            "type": "number"
+          },
+          "defaultExchangeRate": {
+            "description": "Default exchange rate. [默认汇率]",
+            "example": 7.2,
+            "type": "number"
+          },
+          "settlementMonth": {
+            "description": "Settlement month (YYYY-MM). [结算月份(YYYY-MM)]",
+            "example": "2025-11",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "settlementMonth",
+          "defaultExchangeRate",
+          "defaultDeductionRate"
+        ],
+        "type": "object"
+      },
+      "PersonInfoResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Person ID",
+            "type": "string"
+          },
+          "nameCN": {
+            "description": "Chinese Name (中文名)",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English Name (英文名)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "ReadyToPayListResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Mentor Ready To Pay Items (导师可支付数据列表)",
+            "items": {
+              "$ref": "#/components/schemas/MentorReadyToPayItemResponseDto"
+            },
+            "type": "array"
+          },
+          "month": {
+            "description": "Month (月份)",
+            "example": "2024-01",
+            "type": "string"
+          },
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadyToPayPaginationResponseDto"
+              }
+            ],
+            "description": "Pagination (分页信息)"
+          },
+          "paymentParams": {
+            "description": "Payment Params by Currency (按币种分组的支付参数)",
+            "items": {
+              "$ref": "#/components/schemas/PaymentParamResponseDto"
+            },
+            "type": "array"
+          },
+          "statistics": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadyToPayStatisticsResponseDto"
+              }
+            ],
+            "description": "Statistics (统计信息)"
+          }
+        },
+        "required": [
+          "month",
+          "statistics",
+          "pagination",
+          "paymentParams",
+          "data"
+        ],
+        "type": "object"
+      },
+      "ReadyToPayPaginationResponseDto": {
+        "properties": {
+          "page": {
+            "description": "Current page (当前页码)",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size (每页条数)",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count (总数)",
+            "example": 100,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages (总页数)",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "ReadyToPayStatisticsResponseDto": {
+        "properties": {
+          "mentorCount": {
+            "description": "Mentor Count (应付导师人数)",
+            "example": 10,
+            "type": "number"
+          },
+          "totalAmount": {
+            "description": "Total Amount (应付总金额)",
+            "example": 25000,
+            "type": "number"
+          }
+        },
+        "required": [
+          "mentorCount",
+          "totalAmount"
+        ],
+        "type": "object"
+      },
+      "RecommLetterItemResponseDto": {
+        "properties": {
+          "amount": {
+            "description": "Amount (金额)",
+            "type": "number"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Counselor Info (顾问信息)"
+          },
+          "creditDate": {
+            "description": "Credit Date (计费日期)",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description (描述)",
+            "type": "string"
+          },
+          "id": {
+            "description": "Letter ID",
+            "type": "string"
+          },
+          "letter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LetterFileInfoResponseDto"
+              }
+            ],
+            "description": "Letter File Info (推荐信文件信息)"
+          },
+          "letterType": {
+            "description": "Letter Type (推荐信类型)",
+            "type": "string"
+          },
+          "mentorPayableId": {
+            "description": "Mentor Payable ID (导师应付账款ID，为空表示服务未产生账款)",
+            "type": "string"
+          },
+          "packageType": {
+            "description": "Package Type (套餐类型)",
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service Type Code (服务类型编码)",
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Student Info (学生信息)"
+          },
+          "uploadDate": {
+            "description": "Upload Date (上传日期)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "student",
+          "counselor",
+          "letter",
+          "uploadDate",
+          "creditDate",
+          "serviceType"
+        ],
+        "type": "object"
+      },
+      "RecommLettersDataResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Letter Items (推荐信列表)",
+            "items": {
+              "$ref": "#/components/schemas/RecommLetterItemResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "RecommLettersSummaryResponseDto": {
+        "properties": {
+          "feePerService": {
+            "description": "Fee Per Service (单次服务费用)",
+            "type": "number"
+          },
+          "payableCount": {
+            "description": "Payable Count (计费数量)",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total Letters (总推荐信数)",
+            "type": "number"
+          },
+          "totalFee": {
+            "description": "Total Fee (总费用)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "payableCount"
+        ],
+        "type": "object"
+      },
+      "RejectMentorAppealRequestDto": {
+        "properties": {
+          "rejectionReason": {
+            "description": "Rejection reason. Required when rejecting. [驳回理由，驳回时必填]",
+            "example": "Insufficient evidence provided.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rejectionReason"
+        ],
+        "type": "object"
+      },
+      "ReopenMentorAppealRequestDto": {
+        "properties": {
+          "appealAmount": {
+            "description": "Updated appeal amount as string. Can be zero or negative when provided. [更新后的申诉金额，提供时可为0或负数]",
+            "example": "120.00",
+            "type": "string"
+          },
+          "description": {
+            "description": "Updated appeal description when reopening. [重新打开时更新申诉描述]",
+            "maxLength": 1000,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ResumeFileInfoResponseDto": {
+        "properties": {
+          "name": {
+            "description": "File Name (文件名)",
+            "type": "string"
+          },
+          "url": {
+            "description": "File URL (文件链接)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ],
+        "type": "object"
+      },
+      "ResumeItemResponseDto": {
+        "properties": {
+          "amount": {
+            "description": "Amount (金额)",
+            "type": "number"
+          },
+          "comments": {
+            "description": "Comments (备注)",
+            "type": "string"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Counselor Info (顾问信息)"
+          },
+          "creditDate": {
+            "description": "Credit Date (计费日期)",
+            "type": "string"
+          },
+          "id": {
+            "description": "Resume ID",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Job Title (职位名称)",
+            "type": "string"
+          },
+          "mentorPayableId": {
+            "description": "Mentor Payable ID (导师应付账款ID，为空表示服务未产生账款)",
+            "type": "string"
+          },
+          "resume": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeFileInfoResponseDto"
+              }
+            ],
+            "description": "Resume File Info (简历文件信息)"
+          },
+          "serviceType": {
+            "description": "Service Type Code (服务类型编码)",
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Student Info (学生信息)"
+          },
+          "uploadDate": {
+            "description": "Upload Date (上传日期)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "student",
+          "counselor",
+          "jobTitle",
+          "resume",
+          "uploadDate",
+          "creditDate",
+          "serviceType"
+        ],
+        "type": "object"
+      },
+      "ResumesDataResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Resume Items (简历列表)",
+            "items": {
+              "$ref": "#/components/schemas/ResumeItemResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumesSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "ResumesSummaryResponseDto": {
+        "properties": {
+          "feePerService": {
+            "description": "Fee Per Service (单次服务费用)",
+            "type": "number"
+          },
+          "payableCount": {
+            "description": "Payable Count (计费数量)",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total Resumes (总简历数)",
+            "type": "number"
+          },
+          "totalFee": {
+            "description": "Total Fee (总费用)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "payableCount"
+        ],
+        "type": "object"
+      },
+      "SessionItemResponseDto": {
+        "properties": {
+          "actualDurationMins": {
+            "description": "Actual Duration in Minutes (实际时长)",
+            "type": "number"
+          },
+          "actualStartTime": {
+            "description": "Actual Start Time (实际开始时间)",
+            "type": "string"
+          },
+          "amount": {
+            "description": "Amount (金额)",
+            "type": "number"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Counselor Info (顾问信息)"
+          },
+          "delayStatus": {
+            "description": "Delay Payment Status (延迟支付状态)",
+            "enum": [
+              "Pending",
+              "Evaluated",
+              "Confirmed"
+            ],
+            "type": "string"
+          },
+          "evaluatedOnTime": {
+            "description": "Evaluated On Time (是否按时评价)",
+            "type": "boolean"
+          },
+          "evaluationId": {
+            "description": "Draft Evaluation ID (草稿评价ID)",
+            "nullable": true,
+            "type": "string"
+          },
+          "evaluationRequired": {
+            "description": "Evaluation Required (是否需要评价)",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Session ID",
+            "type": "string"
+          },
+          "isEvaluated": {
+            "description": "Is Evaluated (是否已评价)",
+            "type": "boolean"
+          },
+          "mentorPayableId": {
+            "description": "Mentor Payable ID (导师应付账款ID，为空表示服务未产生账款)",
+            "type": "string"
+          },
+          "month": {
+            "description": "Month (月份, YYYY-MM)",
+            "type": "string"
+          },
+          "payableHours": {
+            "description": "Payable Hours (计费小时数)",
+            "type": "number"
+          },
+          "scheduledDurationMins": {
+            "description": "Scheduled Duration in Minutes (预约时长)",
+            "type": "number"
+          },
+          "scheduledStartTime": {
+            "description": "Scheduled Start Time (预约开始时间)",
+            "type": "string"
+          },
+          "serviceType": {
+            "description": "Service Type Code (服务类型编码)",
+            "type": "string"
+          },
+          "sessionTitle": {
+            "description": "Session Title (会话标题)",
+            "type": "string"
+          },
+          "settlementExclusionReason": {
+            "description": "Settlement Exclusion Reason (未纳入本次结算原因)",
+            "enum": [
+              "PENDING_EVALUATION"
+            ],
+            "type": "string"
+          },
+          "settlementInclusion": {
+            "description": "Settlement Inclusion (结算归类: CONFIRMABLE=本次可确认, EXCLUDED=未纳入本次结算)",
+            "enum": [
+              "CONFIRMABLE",
+              "EXCLUDED"
+            ],
+            "type": "string"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PersonInfoResponseDto"
+              }
+            ],
+            "description": "Student Info (学生信息)"
+          },
+          "zeroAmountReason": {
+            "description": "Reason for zero payable amount. BILLING_DISABLED_BY_SESSION_TYPE: the session type's isBilling=false so no fee is charged. (应付金额为 0 的原因)",
+            "enum": [
+              "BILLING_DISABLED_BY_SESSION_TYPE"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "month",
+          "sessionTitle",
+          "student",
+          "counselor",
+          "scheduledStartTime",
+          "scheduledDurationMins",
+          "actualDurationMins",
+          "payableHours",
+          "evaluationRequired",
+          "isEvaluated",
+          "serviceType",
+          "settlementInclusion"
+        ],
+        "type": "object"
+      },
+      "SessionsDataResponseDto": {
+        "properties": {
+          "items": {
+            "description": "Session Items (会话列表)",
+            "items": {
+              "$ref": "#/components/schemas/SessionItemResponseDto"
+            },
+            "type": "array"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SessionsSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "items"
+        ],
+        "type": "object"
+      },
+      "SessionsSummaryResponseDto": {
+        "properties": {
+          "hourlyFee": {
+            "description": "Hourly Fee (小时费率)",
+            "type": "number"
+          },
+          "payableHours": {
+            "description": "Payable Hours (计费小时数)",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total Sessions (总会话数)",
+            "type": "number"
+          },
+          "totalFee": {
+            "description": "Total Fee (总费用)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "payableHours"
+        ],
+        "type": "object"
+      },
+      "SettlementDetailsResponseDto": {
+        "properties": {
+          "appeals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AppealsDataResponseDto"
+              }
+            ],
+            "description": "Appeals Data (申诉数据)"
+          },
+          "classSessions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClassSessionsDataResponseDto"
+              }
+            ],
+            "description": "Class Sessions Data (班课会话数据)"
+          },
+          "jobReferrals": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/JobReferralsDataResponseDto"
+              }
+            ],
+            "description": "Job Referrals Data (工作推荐数据)"
+          },
+          "onlineRecommLetterPackages": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Online Recomm Letter Packages Data (网签推荐信套餐数据)"
+          },
+          "onlineRecommLetters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Online Recomm Letters Data (网签推荐信数据)"
+          },
+          "paperRecommLetterPackages": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Paper Recomm Letter Packages Data (纸质推荐信套餐数据)"
+          },
+          "paperRecommLetters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RecommLettersDataResponseDto"
+              }
+            ],
+            "description": "Paper Recomm Letters Data (纸质推荐信数据)"
+          },
+          "resumes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumesDataResponseDto"
+              }
+            ],
+            "description": "Resumes Data (简历数据)"
+          },
+          "sessions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SessionsDataResponseDto"
+              }
+            ],
+            "description": "Sessions Data (会话数据)"
+          },
+          "summary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MentorConfirmSettlementSummaryResponseDto"
+              }
+            ],
+            "description": "Summary (汇总)"
+          }
+        },
+        "required": [
+          "summary",
+          "sessions",
+          "classSessions",
+          "resumes",
+          "paperRecommLetters",
+          "paperRecommLetterPackages",
+          "onlineRecommLetters",
+          "onlineRecommLetterPackages",
+          "jobReferrals",
+          "appeals"
+        ],
+        "type": "object"
+      },
+      "SettlementSummaryResponseDto": {
+        "properties": {
+          "month": {
+            "description": "Settlement Month (结算月份)",
+            "type": "string"
+          },
+          "statistics": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SettlementSummaryStatisticsResponseDto"
+              }
+            ],
+            "description": "Statistics (统计信息)"
+          }
+        },
+        "required": [
+          "month",
+          "statistics"
+        ],
+        "type": "object"
+      },
+      "SettlementSummaryStatisticsResponseDto": {
+        "properties": {
+          "mentorCount": {
+            "description": "Mentor Count (导师人数)",
+            "type": "number"
+          },
+          "totalAmount": {
+            "description": "Total Amount (总金额)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "mentorCount",
+          "totalAmount"
+        ],
+        "type": "object"
+      },
+      "UserInfoDto": {
+        "properties": {
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "UserSummaryDto": {
+        "properties": {
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameZh",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "WaitMentorConfirmPaginationResponseDto": {
+        "properties": {
+          "page": {
+            "description": "Current page (当前页码)",
+            "example": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size (每页条数)",
+            "example": 20,
+            "type": "number"
+          },
+          "total": {
+            "description": "Total count (总数)",
+            "example": 100,
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages (总页数)",
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "WaitMentorConfirmResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Mentor Settlement Data List (导师结算数据列表)",
+            "items": {
+              "$ref": "#/components/schemas/MentorSettlementItemResponseDto"
+            },
+            "type": "array"
+          },
+          "month": {
+            "description": "Settlement Month (结算月份)",
+            "type": "string"
+          },
+          "pagination": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitMentorConfirmPaginationResponseDto"
+              }
+            ],
+            "description": "Pagination (分页信息)"
+          },
+          "statistics": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitMentorConfirmStatisticsResponseDto"
+              }
+            ],
+            "description": "Statistics (统计信息)"
+          }
+        },
+        "required": [
+          "month",
+          "statistics",
+          "pagination",
+          "data"
+        ],
+        "type": "object"
+      },
+      "WaitMentorConfirmStatisticsResponseDto": {
+        "properties": {
+          "mentorCount": {
+            "description": "Mentor Count (导师人数)",
+            "type": "number"
+          },
+          "totalAmount": {
+            "description": "Total Amount (总金额)",
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "mentorCount",
+          "totalAmount"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/financial/billing-blocked-records": {
+      "get": {
+        "description": "Lists billing records blocked by configuration errors for manual finance/admin handling. [查询因计费配置错误阻塞、需要人工处理的计费记录]",
+        "operationId": "BillingBlockedRecordsController_listBillingBlockedRecords",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "payableType",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mentorId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Blocked billing records retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List blocked billing records",
+        "tags": [
+          "Financial/BillingBlockedRecords"
+        ]
+      }
+    },
+    "/api/financial/billing-blocked-records/{id}/retry": {
+      "post": {
+        "description": "Manually retries a billing record that was blocked by billing configuration errors. [人工重试因计费配置错误阻塞的计费记录]",
+        "operationId": "BillingBlockedRecordsController_retryBillingBlockedRecord",
+        "parameters": [
+          {
+            "description": "Billing blocked record ID (UUID). [计费阻塞记录ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Billing retry succeeded"
+          },
+          "400": {
+            "description": "Bad request or record already resolved"
+          },
+          "404": {
+            "description": "Billing blocked record not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Retry a blocked billing record",
+        "tags": [
+          "Financial/BillingBlockedRecords"
+        ]
+      }
+    },
+    "/api/financial/mentor-appeals": {
+      "get": {
+        "description": "Lists mentor appeals with pagination, sorting, and filtering. [分页查询导师申诉列表，支持排序和筛选]",
+        "operationId": "MentorAppealsController_listMentorAppeals",
+        "parameters": [
+          {
+            "description": "当前页码，默认值：1. [Page number, default: 1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "每页条数，默认值：20，最大值：100. [Page size, default: 20, max: 100]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "排序字段，默认：createdAt. [Sort field, default: createdAt]. 可选值: createdAt, appealAmount, status",
+            "in": "query",
+            "name": "sortBy",
+            "required": false,
+            "schema": {
+              "default": "createdAt",
+              "example": "createdAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "排序方向，默认：desc. [Sort direction, default: desc]",
+            "in": "query",
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "description": "筛选：申诉状态. [Filter: Appeal status]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "WITHDRAWN"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "筛选：导师ID. [Filter: Mentor ID]",
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "是否查询所有顾问的申诉（为 true 时不按 counselorId 过滤）. [Whether to include all counselors' appeals (when true, do not filter by counselorId)]",
+            "in": "query",
+            "name": "allCounselors",
+            "required": false,
+            "schema": {
+              "default": false,
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "筛选：学生ID. [Filter: Student ID]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "筛选：收益类型. [Filter: Payable type]",
+            "in": "query",
+            "name": "payableType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "session",
+                "class_session",
+                "resume",
+                "paper_recomm_letter",
+                "paper_recomm_letter_package",
+                "online_recomm_letter",
+                "online_recomm_letter_package",
+                "job_referral"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "筛选：支付月份 (YYYY-MM格式). [Filter: Payment month (YYYY-MM format)]",
+            "in": "query",
+            "name": "paymentMonth",
+            "required": false,
+            "schema": {
+              "example": "2025-11",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedMentorAppealResponseDto"
+                }
+              }
+            },
+            "description": "Mentor appeals retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List mentor appeals",
+        "tags": [
+          "Financial/MentorAppeals"
+        ]
+      }
+    },
+    "/api/financial/mentor-appeals/{appealId}": {
+      "get": {
+        "description": "Get complete appeal detail information including appeal fields, user information (mentor, counselor, student), service reference details, and payable history for reconciliation. This endpoint provides comprehensive appeal information for viewing and reconciliation purposes. [获取完整的申诉详情信息，包括申诉字段、用户信息（导师、顾问、学生）、服务引用详情和应付账款历史。此接口提供完整的申诉信息用于查看和对账。]",
+        "operationId": "MentorAppealsController_getAppealServiceReference",
+        "parameters": [
+          {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "in": "path",
+            "name": "appealId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealServiceReferenceResponseDto"
+                }
+              }
+            },
+            "description": "Appeal detail with service reference and payable history retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Appeal not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get appeal detail with service reference and payable history",
+        "tags": [
+          "Financial/MentorAppeals"
+        ]
+      }
+    },
+    "/api/financial/mentor-appeals/{appealId}/approval-preview": {
+      "post": {
+        "description": "Builds approval preview data for the counselor confirmation dialog. [为顾问端确认审批弹窗构建 preview 数据]",
+        "operationId": "MentorAppealsController_getApprovalPreview",
+        "parameters": [
+          {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "in": "path",
+            "name": "appealId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GetAppealApprovalPreviewRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppealApprovalPreviewResponseDto"
+                }
+              }
+            },
+            "description": "Appeal approval preview generated successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Mentor appeal not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get mentor appeal approval preview",
+        "tags": [
+          "Financial/MentorAppeals"
+        ]
+      }
+    },
+    "/api/financial/mentor-appeals/{id}/approve": {
+      "patch": {
+        "description": "Approves a pending mentor appeal and optionally overrides amount. Currency is fixed to USD. [批准待处理导师申诉，可选覆盖金额。币种固定为USD]",
+        "operationId": "MentorAppealsController_approveMentorAppeal",
+        "parameters": [
+          {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveMentorAppealRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorAppealResponseDto"
+                }
+              }
+            },
+            "description": "Mentor appeal approved successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Mentor appeal not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve mentor appeal",
+        "tags": [
+          "Financial/MentorAppeals"
+        ]
+      }
+    },
+    "/api/financial/mentor-appeals/{id}/reject": {
+      "patch": {
+        "description": "Rejects a pending mentor appeal with a reason. [拒绝待处理导师申诉]",
+        "operationId": "MentorAppealsController_rejectMentorAppeal",
+        "parameters": [
+          {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectMentorAppealRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorAppealResponseDto"
+                }
+              }
+            },
+            "description": "Mentor appeal rejected successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "404": {
+            "description": "Mentor appeal not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject mentor appeal",
+        "tags": [
+          "Financial/MentorAppeals"
+        ]
+      }
+    },
+    "/api/financial/mentor-appeals/{id}/reopen": {
+      "patch": {
+        "description": "Reopens an approved or rejected mentor appeal back to pending status. If reopen carries updated appealAmount/description, the fields will be updated. If the appeal has a linked payable ledger that is not yet settled, a void/reversal record will be created automatically. [重新打开已批准或已驳回的导师申诉，将其状态重置为待处理。若请求包含新的appealAmount/description则同步更新。若关联应付账款未结算，将自动创建冲销记录]",
+        "operationId": "MentorAppealsController_reopenMentorAppeal",
+        "parameters": [
+          {
+            "description": "Appeal ID (UUID). [申诉ID(UUID)]",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenMentorAppealRequestDto"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MentorAppealResponseDto"
+                }
+              }
+            },
+            "description": "Mentor appeal reopened successfully"
+          },
+          "400": {
+            "description": "Bad request - appeal is not in APPROVED or REJECTED status, or linked payable ledger is already settled"
+          },
+          "403": {
+            "description": "Forbidden - only the assigned counselor can reopen this appeal"
+          },
+          "404": {
+            "description": "Mentor appeal not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reopen mentor appeal",
+        "tags": [
+          "Financial/MentorAppeals"
+        ]
+      }
+    },
+    "/api/financial/mentor-confirm/details": {
+      "get": {
+        "description": "Retrieves detailed breakdown of all payable items for a mentor in a specific month, including sessions, class sessions, resumes, recommendation letters, job referrals, and appeals. (获取导师指定月份的结算明细，包括会话、班课、简历、推荐信、工作推荐和申诉)",
+        "operationId": "MentorConfirmController_getSettlementDetails",
+        "parameters": [
+          {
+            "description": "Provider User ID (服务提供者ID - 导师)",
+            "in": "query",
+            "name": "providerUserId",
+            "required": true,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settlement Month in YYYY-MM format (结算月份)",
+            "in": "query",
+            "name": "settlementMonth",
+            "required": true,
+            "schema": {
+              "example": "2024-01",
+              "pattern": "^\\d{4}-\\d{2}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementDetailsResponseDto"
+                }
+              }
+            },
+            "description": "Settlement details retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters"
+          },
+          "404": {
+            "description": "Not found - Mentor not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get settlement details for mentor confirmation",
+        "tags": [
+          "Financial/MentorConfirm"
+        ]
+      }
+    },
+    "/api/financial/paid": {
+      "get": {
+        "description": "Retrieves all mentors with PAID status for a specific month, including payment details and statistics. For finance department use. (获取指定月份处于PAID状态的导师已支付清单，包含支付明细和统计信息，供财务部门使用)",
+        "operationId": "MentorPaidController_getPaidList",
+        "parameters": [
+          {
+            "description": "Settlement Month in YYYY-MM format (结算月份)",
+            "in": "query",
+            "name": "settlementMonth",
+            "required": true,
+            "schema": {
+              "example": "2024-01",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mentor ID for backend filtering (用于后端筛选的导师ID)",
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number, default 1 (页码，默认 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size, default 20 (每页条数，默认 20)",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaidListResponseDto"
+                }
+              }
+            },
+            "description": "Paid list retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters"
+          },
+          "401": {
+            "description": "Unauthorized - Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient permissions"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get paid mentor list",
+        "tags": [
+          "Financial/Paid"
+        ]
+      }
+    },
+    "/api/financial/payment-params/{currency}/{settlementMonth}": {
+      "get": {
+        "description": "Retrieves default payment parameters for a currency and settlement month. [获取指定币种+结算月份的默认支付参数]",
+        "operationId": "PaymentParamsController_getPaymentParams",
+        "parameters": [
+          {
+            "description": "Currency code (ISO 4217). [币种码(ISO 4217)]",
+            "in": "path",
+            "name": "currency",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settlement month (YYYY-MM). [结算月份(YYYY-MM)]",
+            "in": "path",
+            "name": "settlementMonth",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentParamsResponseDto"
+                }
+              }
+            },
+            "description": "Payment parameters retrieved successfully"
+          },
+          "404": {
+            "description": "Payment parameters not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get payment parameters",
+        "tags": [
+          "Financial/MentorPaymentParams"
+        ]
+      },
+      "put": {
+        "description": "Creates or updates default payment parameters for a currency and settlement month. Supports both full and partial updates. [为币种+结算月份创建或更新默认支付参数，支持完整更新和部分更新]",
+        "operationId": "PaymentParamsController_updateOrCreatePaymentParams",
+        "parameters": [
+          {
+            "description": "Currency code (ISO 4217). [币种码(ISO 4217)]",
+            "in": "path",
+            "name": "currency",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settlement month (YYYY-MM). [结算月份(YYYY-MM)]",
+            "in": "path",
+            "name": "settlementMonth",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModifyPaymentParamsRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Payment parameters updated successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or update payment parameters",
+        "tags": [
+          "Financial/MentorPaymentParams"
+        ]
+      }
+    },
+    "/api/financial/ready-to-pay": {
+      "get": {
+        "description": "Retrieves READY_TO_PAY settlements for a specific month with optional mentor filtering and pagination. For finance department use. (获取指定月份处于 READY_TO_PAY 状态的结算清单，支持按导师筛选和分页，供财务部门使用)",
+        "operationId": "MentorReadyToPayController_getReadyToPayList",
+        "parameters": [
+          {
+            "description": "Settlement Month in YYYY-MM format (结算月份)",
+            "in": "query",
+            "name": "settlementMonth",
+            "required": true,
+            "schema": {
+              "example": "2024-01",
+              "pattern": "^\\d{4}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mentor ID for backend filtering (用于后端筛选的导师ID)",
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number, default 1 (页码，默认 1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size, default 20 (每页条数，默认 20)",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadyToPayListResponseDto"
+                }
+              }
+            },
+            "description": "Ready-to-pay list retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters"
+          },
+          "401": {
+            "description": "Unauthorized - Not authenticated"
+          },
+          "403": {
+            "description": "Forbidden - Insufficient permissions"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get ready-to-pay mentor list",
+        "tags": [
+          "Financial/ReadyToPay"
+        ]
+      }
+    },
+    "/api/financial/settlement-summary": {
+      "get": {
+        "description": "Retrieves monthly payable mentor count and total amount from mentor payable ledgers. Supports optional mentor filtering. (获取月度应付汇总，统计 mentor_payable_ledgers 中的导师人数和总金额，支持按导师筛选。)",
+        "operationId": "SettlementSummaryController_getSettlementSummary",
+        "parameters": [
+          {
+            "description": "Settlement Month in YYYY-MM format (结算月份)",
+            "in": "query",
+            "name": "settlementMonth",
+            "required": true,
+            "schema": {
+              "example": "2026-03",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mentor ID for backend filtering (用于后端筛选的导师ID)",
+            "in": "query",
+            "name": "mentorId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-446655440000",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementSummaryResponseDto"
+                }
+              }
+            },
+            "description": "Settlement summary retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get monthly settlement summary",
+        "tags": [
+          "Financial/SettlementSummary"
+        ]
+      }
+    },
+    "/api/financial/settlements/batch/paid": {
+      "patch": {
+        "description": "Marks multiple settlements as paid with payment parameters grouped by currency. Supports partial success mode. [批量标记结算为已支付，按币种分组的支付参数，支持部分成功模式]",
+        "operationId": "SettlementsController_markSettlementsAsPaidBatch",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkSettlementAsPaidBatchRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkSettlementAsPaidBatchResponseDto"
+                }
+              }
+            },
+            "description": "Batch processing completed"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Batch mark settlements as paid",
+        "tags": [
+          "Financial/MentorSettlements"
+        ]
+      }
+    },
+    "/api/financial/settlements/{settlementId}/paid": {
+      "patch": {
+        "description": "Marks a settlement as paid with payment parameters. Updates status from READY_TO_PAY to PAID. [标记结算为已支付，更新状态从READY_TO_PAY到PAID]",
+        "operationId": "SettlementsController_markSettlementAsPaid",
+        "parameters": [
+          {
+            "description": "Settlement ID (UUID). [结算ID(UUID)]",
+            "in": "path",
+            "name": "settlementId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkSettlementAsPaidRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarkSettlementAsPaidResponseDto"
+                }
+              }
+            },
+            "description": "Settlement marked as paid successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters or status"
+          },
+          "404": {
+            "description": "Settlement not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark settlement as paid",
+        "tags": [
+          "Financial/MentorSettlements"
+        ]
+      }
+    },
+    "/api/financial/wait-mentor-confirm": {
+      "get": {
+        "description": "Retrieves settlement data for mentors waiting for confirmation. Supports filtering by provider user ID and settlement month. (获取待导师确认的结算数据。支持按服务提供者ID和结算月份筛选。)",
+        "operationId": "WaitMentorConfirmController_getWaitMentorConfirm",
+        "parameters": [
+          {
+            "description": "Provider User ID (服务提供者ID - 导师)",
+            "in": "query",
+            "name": "providerUserId",
+            "required": false,
+            "schema": {
+              "example": "550e8400-e29b-41d4-a716-4466554400000",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Settlement Month in YYYY-MM format (结算月份)",
+            "in": "query",
+            "name": "settlementMonth",
+            "required": false,
+            "schema": {
+              "example": "2024-01",
+              "pattern": "^\\d{4}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number, default: 1 (页码，默认1)",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size, default: 20, max: 100 (每页条数，默认20，最大100)",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WaitMentorConfirmResponseDto"
+                }
+              }
+            },
+            "description": "Wait mentor confirm data retrieved successfully"
+          },
+          "400": {
+            "description": "Bad request - Invalid parameters"
+          },
+          "404": {
+            "description": "Not found - No settlement records found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get wait mentor confirm settlement data",
+        "tags": [
+          "Financial/WaitMentorConfirm"
+        ]
+      }
+    }
+  }
+}
