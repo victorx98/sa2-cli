@@ -1,4 +1,6 @@
-# SA2 CLI v0.1.4
+# SA2 CLI v0.1.5-rc.1
+
+macOS 主动登录会为当前安装的可执行文件保存独立钥匙串会话，并验证后台能重新读取。旧条目的信任列表无需手动修改。更换未正式签名的二进制后，可能需要重新登录一次。
 
 macOS 和 Linux 安装器现在会同时提供 `sa2` 与 `sa2-cli` 两个命令名，运行同一个版本。npm 包也增加 `sa2-cli` 命令入口。可以在项目目录运行 `sa2-cli config create-app --save --auth email` 或 `--auth feishu` 完成登录和 Skills 初始化。
 

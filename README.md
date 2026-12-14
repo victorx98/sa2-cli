@@ -178,6 +178,8 @@ sa2 --api-url https://sa2.mentorx.org config create-app --save --auth email
 
 飞书登录需要 HTTPS。CLI 打开同一域名上由 sa2-ui 提供的 `/auth/cli` 扫码页，收到授权码后向 sa2-api 的 `/api/auth/feishu/login` 换取会话。也可以在运行 CLI 的电脑上手动打开终端显示的链接。链接五分钟内有效，按 Ctrl+C 可取消。飞书登录沿用网页的员工账号检查。本地 HTTP 开发请使用 `sa2 --dev login --email EMAIL`。
 
+macOS 上，主动登录会为当前安装的 `sa2` 保存独立钥匙串条目，并验证后台可以读取。出现系统授权提示时，在本机终端确认即可。更换尚未正式签名的二进制后，可能需要重新登录一次。
+
 ### 查看当前身份
 
 ```sh

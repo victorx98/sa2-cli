@@ -23,6 +23,11 @@ type Service struct {
 	Locks *session.Locker
 }
 
+type signInVault interface {
+	PrepareSignIn()
+	VerifySignIn(context.Context, string) error
+}
+
 func (s Service) SignIn(ctx context.Context, origin string, exchange func() (api.Result, error)) (api.Identity, error) {
 	key := session.Key(origin)
 	unlock, err := s.Locks.Acquire(ctx, key)
@@ -31,10 +36,16 @@ func (s Service) SignIn(ctx context.Context, origin string, exchange func() (api
 	}
 	defer unlock()
 
-	existing, err := s.Vault.Read(ctx, key)
-	clear(existing)
-	if err != nil && !errors.Is(err, session.ErrNotFound) {
-		return api.Identity{}, err
+	var store signInVault
+	if vault, ok := s.Vault.(signInVault); ok {
+		store = vault
+		store.PrepareSignIn()
+	} else {
+		existing, err := s.Vault.Read(ctx, key)
+		clear(existing)
+		if err != nil && !errors.Is(err, session.ErrNotFound) {
+			return api.Identity{}, err
+		}
 	}
 
 	result, err := exchange()
@@ -45,7 +56,17 @@ func (s Service) SignIn(ctx context.Context, origin string, exchange func() (api
 		return api.Identity{}, err
 	}
 	defer clear(result.AccessToken)
-	return s.save(context.WithoutCancel(ctx), key, result)
+	persist := context.WithoutCancel(ctx)
+	identity, err := s.save(persist, key, result)
+	if err != nil {
+		return api.Identity{}, err
+	}
+	if store != nil {
+		if err := store.VerifySignIn(persist, key); err != nil {
+			return api.Identity{}, err
+		}
+	}
+	return identity, nil
 }
 
 func (s Service) Whoami(ctx context.Context, origin string) (api.Identity, error) {
