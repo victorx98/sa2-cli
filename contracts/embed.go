@@ -28,3 +28,6 @@ var FinancialOpenAPI []byte
 
 //go:embed monthly-reports/openapi.cli.json
 var MonthlyReportsOpenAPI []byte
+
+//go:embed permissions/openapi.cli.json
+var PermissionsOpenAPI []byte

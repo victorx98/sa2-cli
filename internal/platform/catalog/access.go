@@ -29,7 +29,8 @@ func AccessOperations(service string) ([]AccessOperation, error) {
 	selected := make(map[string]AccessOperation)
 	for _, raw := range [][]byte{contracts.OpenAPI, contracts.StudentContractsOpenAPI,
 		contracts.GapAnalysisOpenAPI, contracts.PlacementOpenAPI, contracts.StudentDocumentsOpenAPI,
-		contracts.StudentRecordsOpenAPI, contracts.EmailOpenAPI, contracts.FinancialOpenAPI, contracts.MonthlyReportsOpenAPI} {
+		contracts.StudentRecordsOpenAPI, contracts.EmailOpenAPI, contracts.FinancialOpenAPI,
+		contracts.MonthlyReportsOpenAPI, contracts.PermissionsOpenAPI} {
 		var doc struct {
 			Components struct {
 				Schemas map[string]json.RawMessage `json:"schemas"`
@@ -40,7 +41,10 @@ func AccessOperations(service string) ([]AccessOperation, error) {
 				Responses   map[string]struct {
 					Content map[string]struct {
 						Schema struct {
-							Ref string `json:"$ref"`
+							Ref   string `json:"$ref"`
+							Items struct {
+								Ref string `json:"$ref"`
+							} `json:"items"`
 						} `json:"schema"`
 					} `json:"content"`
 				} `json:"responses"`
@@ -75,7 +79,10 @@ func AccessOperations(service string) ([]AccessOperation, error) {
 				}
 				selected[method+" "+path] = AccessOperation{ID: operation.OperationID, Key: key, Service: name,
 					Method: strings.ToUpper(method), Path: path, Access: operation.Access,
-					Fields: collectFieldAccess(doc.Components.Schemas, operation.Responses["200"].Content["application/json"].Schema.Ref, operation.RequestBody.Content["application/json"].Schema.Ref)}
+					Fields: collectFieldAccess(doc.Components.Schemas,
+						operation.Responses["200"].Content["application/json"].Schema.Ref,
+						operation.Responses["200"].Content["application/json"].Schema.Items.Ref,
+						operation.RequestBody.Content["application/json"].Schema.Ref)}
 			}
 		}
 	}
@@ -94,26 +101,49 @@ func AccessOperations(service string) ([]AccessOperation, error) {
 
 func collectFieldAccess(schemas map[string]json.RawMessage, refs ...string) map[string]FieldAccess {
 	fields := make(map[string]FieldAccess)
-	for _, ref := range refs {
+	var visit func(ref, prefix string, stack map[string]bool)
+	visit = func(ref, prefix string, stack map[string]bool) {
 		name, ok := strings.CutPrefix(ref, "#/components/schemas/")
-		if !ok {
-			continue
+		if !ok || stack[name] {
+			return
 		}
 		var schema struct {
 			Properties map[string]struct {
+				Ref   string `json:"$ref"`
+				Items struct {
+					Ref string `json:"$ref"`
+				} `json:"items"`
 				VisibleRoles  []string `json:"x-sa2-visible-roles"`
 				MaskedRoles   []string `json:"x-sa2-masked-roles"`
 				WritableRoles []string `json:"x-sa2-writable-roles"`
 			} `json:"properties"`
 		}
 		if json.Unmarshal(schemas[name], &schema) != nil {
-			continue
+			return
 		}
+		stack[name] = true
 		for key, value := range schema.Properties {
+			path := prefix + "/" + strings.ReplaceAll(strings.ReplaceAll(key, "~", "~0"), "/", "~1")
 			if len(value.VisibleRoles)+len(value.MaskedRoles)+len(value.WritableRoles) > 0 {
-				fields["/"+key] = FieldAccess{VisibleRoles: value.VisibleRoles, MaskedRoles: value.MaskedRoles, WritableRoles: value.WritableRoles}
+				current := fields[path]
+				if len(value.VisibleRoles) > 0 {
+					current.VisibleRoles = value.VisibleRoles
+				}
+				if len(value.MaskedRoles) > 0 {
+					current.MaskedRoles = value.MaskedRoles
+				}
+				if len(value.WritableRoles) > 0 {
+					current.WritableRoles = value.WritableRoles
+				}
+				fields[path] = current
 			}
+			visit(value.Ref, path, stack)
+			visit(value.Items.Ref, path+"/*", stack)
 		}
+		delete(stack, name)
+	}
+	for _, ref := range refs {
+		visit(ref, "", make(map[string]bool))
 	}
 	if len(fields) == 0 {
 		return nil

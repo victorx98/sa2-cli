@@ -1,0 +1,8 @@
+[
+  { "method": "get", "path": "/api/students/{studentId}/profile" },
+  { "method": "put", "path": "/api/students/{studentId}/profile" },
+  { "method": "get", "path": "/api/students/{studentId}/mentors" },
+  { "method": "get", "path": "/api/contracts/students/{studentId}" },
+  { "method": "get", "path": "/api/contracts/students/{studentId}/with-stats" },
+  { "method": "get", "path": "/api/query/placement/job-applications" }
+]

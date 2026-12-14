@@ -1,0 +1,3323 @@
+{
+  "components": {
+    "schemas": {
+      "ApplicationStatusTimesDto": {
+        "properties": {
+          "assessment_completed": {
+            "description": "Latest assessment_completed time (ISO 8601). [最近一次进入「完成测试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "assessment_received": {
+            "description": "Latest assessment_received time (ISO 8601). [最近一次进入「收到测试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "got_offer": {
+            "description": "Latest got_offer time (ISO 8601). [最近一次进入「获得offer」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interested": {
+            "description": "Latest interested time (ISO 8601). [最近一次进入「感兴趣」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interview_invitation": {
+            "description": "Latest interview_invitation time (ISO 8601). [最近一次进入「面试邀约」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interview_scheduled": {
+            "description": "Latest interview_scheduled time (ISO 8601). [最近一次进入「已安排面试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "interviewed": {
+            "description": "Latest interviewed time (ISO 8601). [最近一次进入「已面试」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "mentor_assigned": {
+            "description": "Latest mentor_assigned time (ISO 8601). [最近一次进入「已分配导师」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "not_interested": {
+            "description": "Latest not_interested time (ISO 8601). [最近一次进入「不感兴趣」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "rejected": {
+            "description": "Latest rejected time (ISO 8601). [最近一次进入「已拒绝」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "submitted": {
+            "description": "Latest submitted time (ISO 8601). [最近一次进入「已提交」的时间]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "interested",
+          "not_interested",
+          "mentor_assigned",
+          "submitted",
+          "interview_invitation",
+          "interview_scheduled",
+          "interviewed",
+          "assessment_received",
+          "assessment_completed",
+          "got_offer",
+          "rejected"
+        ],
+        "type": "object"
+      },
+      "AutoMatchSummaryDto": {
+        "properties": {
+          "jobMinimumEducation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "matchedJobTitle": {
+            "nullable": true,
+            "type": "string"
+          },
+          "matchedJobTitleScore": {
+            "nullable": true,
+            "type": "number"
+          },
+          "studentHighestEducation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "visibleToStudent": {
+            "description": "Whether the student currently sees this auto-matched record",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "BdAssignmentAuditTrailItemDto": {
+        "properties": {
+          "action": {
+            "description": "Audit action. [审计动作]",
+            "enum": [
+              "assigned",
+              "updated",
+              "student_submitted"
+            ],
+            "type": "string"
+          },
+          "at": {
+            "description": "Audit timestamp (ISO 8601). [审计时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "by": {
+            "description": "Operator user ID (UUID). [操作人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "counselorNoteProvided": {
+            "description": "Whether counselor note was provided. [是否提供了顾问备注]",
+            "type": "boolean"
+          },
+          "mentorId": {
+            "description": "Assigned BD user ID (UUID). [被指派BD用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "resumeId": {
+            "description": "Selected resume ID (UUID). [选中的简历ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "videoProvided": {
+            "description": "Whether video was provided. [是否提供了视频]",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action",
+          "at",
+          "by",
+          "mentorId",
+          "resumeId",
+          "videoProvided",
+          "counselorNoteProvided"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentContextDto": {
+        "properties": {
+          "assignedAt": {
+            "description": "First assignment time (ISO 8601). [首次指派时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "assignedBy": {
+            "description": "First assigner user ID (UUID). [首次指派人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "auditTrail": {
+            "description": "Audit trail for assignment/material updates. [指派/材料更新审计轨迹]",
+            "items": {
+              "$ref": "#/components/schemas/BdAssignmentAuditTrailItemDto"
+            },
+            "type": "array"
+          },
+          "availableStartDate": {
+            "description": "Expected available start date snapshot. [预计可开始实习时间快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "counselorNote": {
+            "description": "Counselor note snapshot. [顾问备注快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "coverLetterSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentFileSnapshotDto"
+              }
+            ],
+            "description": "Selected cover letter file snapshot. [选中的 Cover Letter 文件快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "grades": {
+            "description": "Grades snapshot. [Grades快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "internshipMustBePaid": {
+            "description": "Whether internship must be paid snapshot. [实习是否必须带薪快照]",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "mockInterviewSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentMockInterviewSnapshotDto"
+              }
+            ],
+            "description": "Selected mock interview snapshot. [选中的模拟面试快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "normalJobTitleSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentNormalJobTitleSnapshotDto"
+              }
+            ],
+            "description": "Selected normal job title snapshot. [选中的标准 Job Title 快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "resumeSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentResumeSnapshotDto"
+              }
+            ],
+            "description": "Selected resume snapshot. [选中简历快照]"
+          },
+          "studentNote": {
+            "description": "Student note snapshot. [学生备注快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "thirdPersonIntroductionSnapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentFileSnapshotDto"
+              }
+            ],
+            "description": "Selected third-person introduction file snapshot. [选中的第三人称介绍文件快照]",
+            "nullable": true,
+            "type": "object"
+          },
+          "updatedAt": {
+            "description": "Last update time (ISO 8601). [最近更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedBy": {
+            "description": "Last updater user ID (UUID). [最近更新人用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "version": {
+            "description": "Snapshot version. [快照版本]",
+            "example": 2,
+            "type": "number"
+          },
+          "videoSelfIntroductionUrl": {
+            "description": "Video self-introduction snapshot. [视频自我介绍快照]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "resumeSnapshot",
+          "assignedAt",
+          "assignedBy",
+          "updatedAt",
+          "updatedBy",
+          "auditTrail"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentFileSnapshotDto": {
+        "properties": {
+          "fileId": {
+            "description": "File ID (UUID). [文件ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "fileTypeCode": {
+            "description": "File type code snapshot. [文件类型编码快照]",
+            "type": "string"
+          },
+          "name": {
+            "description": "File name snapshot. [文件名快照]",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "File S3 key snapshot. [文件S3 Key快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "File status snapshot. [文件状态快照]",
+            "example": "active",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "name",
+          "fileTypeCode",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentMockInterviewSnapshotDto": {
+        "properties": {
+          "evaluationId": {
+            "description": "Evaluation report ID (UUID). [评估报告ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "evaluationReportUrl": {
+            "description": "Evaluation report URL. [评估报告链接]",
+            "type": "string"
+          },
+          "mockInterviewId": {
+            "description": "Mock interview ID (UUID). [模拟面试ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "recordingFileKey": {
+            "description": "Recording S3 key snapshot. [回放视频S3 Key快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "title": {
+            "description": "Mock interview title snapshot. [模拟面试标题快照]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mockInterviewId",
+          "title",
+          "evaluationId",
+          "evaluationReportUrl"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentNormalJobTitleSnapshotDto": {
+        "properties": {
+          "jobTitleId": {
+            "description": "Normal Job Title ID (UUID). [标准 Job Title ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English normal job title name snapshot. [标准 Job Title 英文名快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese normal job title name snapshot. [标准 Job Title 中文名快照]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobTitleId"
+        ],
+        "type": "object"
+      },
+      "BdAssignmentResumeSnapshotDto": {
+        "properties": {
+          "contractId": {
+            "description": "Resume contract ID snapshot. [简历合同ID快照]",
+            "format": "uuid",
+            "nullable": true,
+            "type": "string"
+          },
+          "fileName": {
+            "description": "Resume file name snapshot. [简历文件名快照]",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "Job title snapshot. [Job Title 快照]",
+            "type": "string"
+          },
+          "marketCode": {
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
+          "resumeId": {
+            "description": "Resume ID (UUID). [简历ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "Resume S3 key snapshot. [简历S3 Key快照]",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "Resume status snapshot. [简历状态快照]",
+            "example": "uploaded",
+            "type": "string"
+          }
+        },
+        "required": [
+          "resumeId",
+          "jobTitle",
+          "fileName",
+          "status"
+        ],
+        "type": "object"
+      },
+      "BdWithdrawalInfoDto": {
+        "properties": {
+          "reason": {
+            "description": "Latest BD withdrawal reason. [最近一次 BD 撤回原因]",
+            "nullable": true,
+            "type": "string"
+          },
+          "withdrawnAt": {
+            "description": "Latest BD withdrawal time (ISO 8601). [最近一次 BD 撤回时间(ISO 8601)]",
+            "nullable": true,
+            "type": "string"
+          },
+          "withdrawnBy": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "User who performed the latest BD withdrawal. [最近一次执行 BD 撤回的用户]",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "ExternalProxyContractAccessResponseDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract bound to an external proxy agency",
+            "type": "string"
+          },
+          "contractLabel": {
+            "description": "Human-readable name of the contract",
+            "nullable": true,
+            "type": "string"
+          },
+          "recordsVisible": {
+            "description": "Whether the student sees this contract's external agency submissions",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "contractId",
+          "contractLabel",
+          "recordsVisible"
+        ],
+        "type": "object"
+      },
+      "JobApplicationQueryItemDto": {
+        "properties": {
+          "applicationType": {
+            "description": "Application type. [投递类型]",
+            "example": "referral",
+            "type": "string"
+          },
+          "assignedMentorId": {
+            "description": "Assigned mentor ID (UUID string). [分配导师ID(UUID字符串)]",
+            "type": "string"
+          },
+          "autoMatchSummary": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutoMatchSummaryDto"
+              }
+            ],
+            "description": "Automatic match summary. [自动匹配摘要]",
+            "nullable": true,
+            "type": "object"
+          },
+          "bdAssignmentContext": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdAssignmentContextDto"
+              }
+            ],
+            "description": "Saved BD assignment snapshot for recommended materials. [推荐给BD的材料快照信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "bdJobKind": {
+            "description": "BD job kind: standard or guaranteed. Null for non-BD applications. [BD岗位性质：非保岗或保岗；非BD投递为空]",
+            "enum": [
+              "standard",
+              "guaranteed"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "bdWithdrawalInfo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BdWithdrawalInfoDto"
+              }
+            ],
+            "description": "Latest BD withdrawal information when a BD record is rolled back to recommended. [BD 记录撤回到已推荐时的最近一次撤回信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "companyName": {
+            "description": "Company name. [公司名称]",
+            "type": "string"
+          },
+          "companyOverview": {
+            "description": "Company overview. [公司介绍]",
+            "type": "string"
+          },
+          "counselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Counselor information. [顾问信息]"
+          },
+          "countryCode": {
+            "description": "Country code. [国家代码]",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at (ISO 8601). [创建时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "experienceRequirement": {
+            "description": "Experience requirement. [经验要求]",
+            "type": "object"
+          },
+          "h1b": {
+            "description": "H1B. [H1B]",
+            "type": "string"
+          },
+          "id": {
+            "description": "Application ID (UUID). [投递ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "interviewedAt": {
+            "description": "Earliest application_status_histories.occurred_at where new_status became interviewed (ISO 8601). Null when the application has never been interviewed. [最早进入 interviewed 的业务发生时间 occurred_at(ISO 8601)；从未面试则为空]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "introducedCounselors": {
+            "description": "Counselors that received this BD introduction. [该 BD 引荐同步到的顾问/副顾问]",
+            "items": {
+              "$ref": "#/components/schemas/UserInfoDto"
+            },
+            "type": "array"
+          },
+          "isExternalProxy": {
+            "description": "True when this proxy record was submitted by an external proxy agency; recommendedByUser is then the agency account. [外部代投机构提交的代投记录；此时 recommendedByUser 为代投机构账号]",
+            "type": "boolean"
+          },
+          "jobCategories": {
+            "description": "Job categories. [职位类别]",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jobDescription": {
+            "description": "Job description. [岗位描述]",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "Job ID. [岗位ID]",
+            "type": "string"
+          },
+          "jobLink": {
+            "description": "Job link. [岗位链接]",
+            "type": "string"
+          },
+          "jobPublisher": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Job publisher information (BD user who created the recommended job). [岗位发布者信息（发布BD岗的BD用户）]"
+          },
+          "jobTitle": {
+            "description": "Job title. [职位标题]",
+            "type": "string"
+          },
+          "jobType": {
+            "description": "Job type. [职位类型]",
+            "type": "string"
+          },
+          "latestStatusChangeOrigin": {
+            "description": "Change origin of the latest status transition: 'ai' (auto-applied from email analysis) or 'manual'. [最近一次状态变更来源：AI自动/人工]",
+            "enum": [
+              "ai",
+              "manual"
+            ],
+            "type": "string"
+          },
+          "level": {
+            "description": "Level. [级别]",
+            "type": "string"
+          },
+          "location": {
+            "description": "Location. [工作地点]",
+            "type": "string"
+          },
+          "mentor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Mentor information. [导师信息]"
+          },
+          "normalJobTitle": {
+            "description": "Normalized job title. [标准化职位标题]",
+            "type": "string"
+          },
+          "primaryCounselor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "Student's primary counselor information. [学生主顾问信息]"
+          },
+          "recommendationSource": {
+            "description": "Recommendation source. [推荐来源]",
+            "enum": [
+              "manual",
+              "automatic"
+            ],
+            "type": "string"
+          },
+          "recommendedAt": {
+            "description": "Latest recommended status time (ISO 8601). Null when the application has never entered recommended status. [最近一次进入 recommended 状态的时间(ISO 8601)；若从未进入 recommended 则为空]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "recommendedBy": {
+            "description": "Recommended by user ID (UUID string). [推荐人ID(UUID字符串)]",
+            "type": "string"
+          },
+          "recommendedByUser": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserInfoDto"
+              }
+            ],
+            "description": "User referenced by job_applications.recommended_by. For proxy records this is the proxy teacher. [job_applications.recommended_by 对应用户；代投记录中表示代投老师]",
+            "nullable": true,
+            "type": "object"
+          },
+          "recommendedJobId": {
+            "description": "Recommended job ID (UUID). [推荐岗位ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "recommendedJobMetadata": {
+            "description": "Recommended job metadata. [推荐岗位元数据]",
+            "nullable": true,
+            "type": "object"
+          },
+          "recruitType": {
+            "description": "Recruit type of a China job, e.g. campus / social. [校招 / 社招]",
+            "nullable": true,
+            "type": "string"
+          },
+          "referralInterestMaterials": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialsDto"
+              }
+            ],
+            "description": "Materials selected when the student marked the referral as interested. [学生标记内推感兴趣时选择的材料]",
+            "nullable": true,
+            "type": "object"
+          },
+          "referralUnavailableInfo": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralUnavailableInfoDto"
+              }
+            ],
+            "description": "Current referral-unavailable decision derived from the latest rejected status history. [从最近一次 rejected 状态历史派生的当前无法内推信息]",
+            "nullable": true,
+            "type": "object"
+          },
+          "status": {
+            "description": "Status. [投递状态]",
+            "enum": [
+              "introduced",
+              "recommended",
+              "interested",
+              "not_interested",
+              "mismatched",
+              "unable_to_apply",
+              "revoked",
+              "mentor_assigned",
+              "submitted",
+              "interview_invitation",
+              "interview_scheduled",
+              "interviewed",
+              "assessment_received",
+              "assessment_completed",
+              "interview_terminated",
+              "got_offer",
+              "rejected",
+              "expired",
+              "deleted"
+            ],
+            "example": "submitted",
+            "type": "string"
+          },
+          "statusChangedAt": {
+            "description": "Latest status transition time from status history (ISO 8601). [最近一次状态变更时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "statusTimes": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApplicationStatusTimesDto"
+              }
+            ],
+            "description": "Latest business time per status for the referral-records time columns. [内推记录各状态时间列]"
+          },
+          "student": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentUserInfoDto"
+              }
+            ],
+            "description": "Student information. [学生信息]"
+          },
+          "studentId": {
+            "description": "Student ID (UUID string). [学生ID(UUID字符串)]",
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Latest submitted status time (ISO 8601). Null when the application has never entered submitted status. [最近一次进入 submitted 状态的时间(ISO 8601)；若从未进入 submitted 则为空]",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at (ISO 8601). [更新时间(ISO 8601)]",
+            "format": "date-time",
+            "type": "string"
+          },
+          "usCitizenship": {
+            "description": "US citizenship requirement. [美国公民身份要求]",
+            "type": "string"
+          },
+          "workMode": {
+            "description": "Work mode. [工作模式]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "applicationType",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "statusChangedAt",
+          "latestStatusChangeOrigin",
+          "statusTimes",
+          "recommendationSource",
+          "student"
+        ],
+        "type": "object"
+      },
+      "JobApplicationQueryResponseDto": {
+        "properties": {
+          "data": {
+            "description": "Job application items. [投递申请列表]",
+            "items": {
+              "$ref": "#/components/schemas/JobApplicationQueryItemDto"
+            },
+            "type": "array"
+          },
+          "page": {
+            "description": "Current page. [当前页码]",
+            "type": "number"
+          },
+          "pageSize": {
+            "description": "Page size. [每页条数]",
+            "type": "number"
+          },
+          "total": {
+            "description": "Total applications. [总数]",
+            "type": "number"
+          },
+          "totalPages": {
+            "description": "Total pages. [总页数]",
+            "type": "number"
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "pageSize",
+          "totalPages"
+        ],
+        "type": "object"
+      },
+      "JobSeekingCountrySettingsResponseDto": {
+        "properties": {
+          "countryCodes": {
+            "description": "Effective student job-seeking country or region codes",
+            "items": {
+              "enum": [
+                "CN",
+                "US",
+                "CA",
+                "UK",
+                "AU",
+                "SG",
+                "HK"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "countryCodes"
+        ],
+        "type": "object"
+      },
+      "ProxyRecordAccessResponseDto": {
+        "properties": {
+          "preSubmissionStatusesVisible": {
+            "description": "Whether the student can view recommended and interested proxy statuses",
+            "type": "boolean"
+          },
+          "recordsVisible": {
+            "description": "Whether the student can view proxy application records",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recordsVisible",
+          "preSubmissionStatusesVisible"
+        ],
+        "type": "object"
+      },
+      "ReferralInterestMaterialFileDto": {
+        "properties": {
+          "fileName": {
+            "description": "File name. [文件名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Material record ID. [材料记录ID]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "s3Key": {
+            "description": "S3 object key. [S3对象Key]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "ReferralInterestMaterialsDto": {
+        "properties": {
+          "coverLetter": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialFileDto"
+              }
+            ],
+            "description": "Selected Cover Letter file. [已选择的Cover Letter文件]",
+            "nullable": true,
+            "type": "object"
+          },
+          "resume": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialFileDto"
+              }
+            ],
+            "description": "Selected resume file. [已选择的简历文件]",
+            "nullable": true,
+            "type": "object"
+          },
+          "resumeJobTitle": {
+            "description": "Resume job title selected by the student. [学生选择的简历方向]",
+            "nullable": true,
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Material submission timestamp. [材料提交时间]",
+            "nullable": true,
+            "type": "string"
+          },
+          "thirdPersonIntroduction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReferralInterestMaterialFileDto"
+              }
+            ],
+            "description": "Selected third-person introduction file. [已选择的第三人称介绍文件]",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "ReferralRecordAccessResponseDto": {
+        "properties": {
+          "autoMatchedRecordsVisible": {
+            "description": "Whether the student can view auto-matched referral records",
+            "type": "boolean"
+          },
+          "autoReferralJobLevels": {
+            "default": [
+              "entry_level"
+            ],
+            "description": "Job levels the auto referral matcher may push to the student. Always populated; defaults to entry level.",
+            "items": {
+              "enum": [
+                "entry_level",
+                "mid_level"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "autoReferralRecommendationEnabled": {
+            "default": true,
+            "description": "Whether automatic referral recommendations are enabled for the student",
+            "type": "boolean"
+          },
+          "referralNotes": {
+            "description": "内推备注",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "autoMatchedRecordsVisible",
+          "autoReferralRecommendationEnabled",
+          "autoReferralJobLevels",
+          "referralNotes"
+        ],
+        "type": "object"
+      },
+      "ReferralUnavailableInfoDto": {
+        "properties": {
+          "reason": {
+            "description": "Reason the referral cannot be completed. [无法内推的原因]",
+            "type": "string"
+          },
+          "source": {
+            "description": "Business source of the unavailable decision. [无法内推决定的业务来源]",
+            "enum": [
+              "counselor",
+              "mentor",
+              "employer"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "source"
+        ],
+        "type": "object"
+      },
+      "StudentContractProductSummaryResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Product ID (UUID). [产品ID(UUID)]",
+            "type": "string"
+          },
+          "name": {
+            "description": "Product name. [产品名称]",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "StudentContractResponseDto": {
+        "properties": {
+          "contract_number": {
+            "description": "Contract number. [合同编号]",
+            "example": "CONTRACT-2025-01-00001",
+            "type": "string"
+          },
+          "id": {
+            "description": "Contract ID (UUID). [合同ID(UUID)]",
+            "type": "string"
+          },
+          "product": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentContractProductSummaryResponseDto"
+              }
+            ],
+            "description": "Product summary in contract snapshot. [合同快照中的产品摘要]"
+          },
+          "status": {
+            "description": "New Student Status of the contract; null for viewers outside internal staff. [合同状态，仅内部员工可见]",
+            "enum": [
+              "Active",
+              "At risk",
+              "Completed - ended",
+              "Completed - placed",
+              "Completed - refunded",
+              "In progress",
+              "No refund, Service Continues",
+              "On hold",
+              "Switch-to-China",
+              "Urgent"
+            ],
+            "nullable": true,
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor",
+              "PartnerCounselor",
+              "ProxyPartner"
+            ],
+            "x-sa2-visible-roles": [
+              "counselor",
+              "PlacementCounselor",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "bd",
+              "TalentAdmin",
+              "admin"
+            ]
+          },
+          "title": {
+            "description": "Contract title. Preferred display label; fall back to product.name when absent. [合同标题，前端选择合同时优先展示]",
+            "example": "Premium Mentoring Contract",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "contract_number",
+          "product",
+          "status"
+        ],
+        "type": "object"
+      },
+      "StudentContractWithDatesItemDto": {
+        "properties": {
+          "contractEndDate": {
+            "description": "Contract end date (合同结束日期)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "contractNumber": {
+            "description": "Contract number",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Contract ID (UUID)",
+            "type": "string"
+          },
+          "productName": {
+            "description": "Product name from snapshot",
+            "type": "string"
+          },
+          "productSnapshotId": {
+            "description": "Product snapshot ID",
+            "type": "string"
+          },
+          "signingDate": {
+            "description": "Contract signing date (签约日期)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "New Student Status of the contract; null for viewers outside internal staff",
+            "enum": [
+              "Active",
+              "At risk",
+              "Completed - ended",
+              "Completed - placed",
+              "Completed - refunded",
+              "In progress",
+              "No refund, Service Continues",
+              "On hold",
+              "Switch-to-China",
+              "Urgent"
+            ],
+            "nullable": true,
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor",
+              "PartnerCounselor",
+              "ProxyPartner"
+            ],
+            "x-sa2-visible-roles": [
+              "counselor",
+              "PlacementCounselor",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "bd",
+              "TalentAdmin",
+              "admin"
+            ]
+          },
+          "studentId": {
+            "description": "Student ID (UUID)",
+            "type": "string"
+          },
+          "totalAmount": {
+            "description": "Total amount",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "contractNumber",
+          "productName",
+          "status",
+          "totalAmount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
+      "StudentContractsWithStatsResponseDto": {
+        "properties": {
+          "data": {
+            "description": "All contracts for the student [该学生的全部合同]",
+            "items": {
+              "$ref": "#/components/schemas/StudentContractWithDatesItemDto"
+            },
+            "type": "array"
+          },
+          "earliestSigningDate": {
+            "description": "Earliest contract signing date (最早合同签约日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "latestContractEndDate": {
+            "description": "Latest contract end date (最晚合同结束日)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "validContractIds": {
+            "description": "Contracts eligible for resume upload, newest first",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data",
+          "validContractIds"
+        ],
+        "type": "object"
+      },
+      "StudentEducationMajorResponseDto": {
+        "properties": {
+          "id": {
+            "description": "Major ID",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Major name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Major name in Chinese",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nameZh",
+          "nameEn"
+        ],
+        "type": "object"
+      },
+      "StudentEducationResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "degreeLevel": {
+            "description": "Degree level",
+            "nullable": true,
+            "type": "string"
+          },
+          "endDate": {
+            "description": "End date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "extraMajors": {
+            "description": "Further parallel majors after majorId, in order",
+            "items": {
+              "$ref": "#/components/schemas/StudentEducationMajorResponseDto"
+            },
+            "type": "array"
+          },
+          "gpa": {
+            "description": "GPA",
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "description": "Education record ID",
+            "type": "string"
+          },
+          "isCurrent": {
+            "description": "Currently enrolled",
+            "nullable": true,
+            "type": "boolean"
+          },
+          "majorId": {
+            "description": "Major ID",
+            "nullable": true,
+            "type": "string"
+          },
+          "majorNameEn": {
+            "description": "Major name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "majorNameZh": {
+            "description": "Major name in Chinese",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolId": {
+            "description": "School ID",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolNameEn": {
+            "description": "School name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolNameZh": {
+            "description": "School name in Chinese",
+            "nullable": true,
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "userId": {
+            "description": "Associated user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "schoolId",
+          "majorId",
+          "degreeLevel",
+          "startDate",
+          "endDate",
+          "isCurrent",
+          "gpa",
+          "createdAt",
+          "updatedAt",
+          "schoolNameZh",
+          "schoolNameEn",
+          "majorNameZh",
+          "majorNameEn",
+          "extraMajors"
+        ],
+        "type": "object"
+      },
+      "StudentJobTitleResponseDto": {
+        "properties": {
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "hasFinalResume": {
+            "description": "Whether the student already has a final resume for this job title. The list is unfiltered; GAP-flow callers filter on this flag.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Student job title ID",
+            "type": "string"
+          },
+          "jobCategoryId": {
+            "description": "Job category ID",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobCategoryName": {
+            "description": "Job category name",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitleId": {
+            "description": "Job title ID",
+            "type": "string"
+          },
+          "jobTitleNameEn": {
+            "description": "Job title name in English",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitleNameZh": {
+            "description": "Job title name in Chinese",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobTitleStatus": {
+            "description": "Job title status",
+            "nullable": true,
+            "type": "string"
+          },
+          "normalJobTitle": {
+            "description": "Normalized job title",
+            "nullable": true,
+            "type": "string"
+          },
+          "studentId": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "jobTitleId",
+          "createdAt",
+          "updatedAt",
+          "jobTitleNameEn",
+          "jobTitleNameZh",
+          "normalJobTitle",
+          "jobTitleStatus",
+          "jobCategoryId",
+          "jobCategoryName",
+          "hasFinalResume"
+        ],
+        "type": "object"
+      },
+      "StudentMentorCompanyResponseDto": {
+        "properties": {
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "StudentMentorPriceRelationResponseDto": {
+        "properties": {
+          "company": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentMentorCompanyResponseDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createdTime": {
+            "nullable": true,
+            "type": "string"
+          },
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "mentorId": {
+            "type": "string"
+          },
+          "nameEn": {
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "nullable": true,
+            "type": "string"
+          },
+          "priceLevel": {
+            "type": "number"
+          },
+          "type": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mentorId",
+          "priceLevel"
+        ],
+        "type": "object"
+      },
+      "StudentProfileCounselorRoleResponseDto": {
+        "properties": {
+          "contractId": {
+            "description": "Contract this assignment is bound to; only set for proxy agency rows",
+            "nullable": true,
+            "type": "string"
+          },
+          "contractLabel": {
+            "description": "Human-readable name of the bound contract, for read-only display",
+            "nullable": true,
+            "type": "string"
+          },
+          "counselorId": {
+            "description": "Counselor user ID",
+            "type": "string"
+          },
+          "email": {
+            "description": "Counselor email",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "Counselor English name",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Counselor Chinese name",
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "description": "Contract team role or relation type",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "counselorId",
+          "email",
+          "nameEn",
+          "nameZh",
+          "type"
+        ],
+        "type": "object"
+      },
+      "StudentProfileResponseDto": {
+        "properties": {
+          "aiResumeSummary": {
+            "description": "AI resume summary",
+            "type": "string"
+          },
+          "backgroundInfo": {
+            "description": "Background info",
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor"
+            ],
+            "x-sa2-visible-roles": [
+              "admin",
+              "bd",
+              "TalentAdmin",
+              "counselor",
+              "PlacementCounselor",
+              "PartnerCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "ProxyPartner"
+            ]
+          },
+          "companyNatures": {
+            "description": "企业性质 defaults for the China job board",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Record created time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "customerImportance": {
+            "description": "Customer importance",
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor"
+            ],
+            "x-sa2-visible-roles": [
+              "admin",
+              "bd",
+              "TalentAdmin",
+              "counselor",
+              "PlacementCounselor",
+              "PartnerCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "ProxyPartner"
+            ]
+          },
+          "email": {
+            "description": "Email address",
+            "type": "string"
+          },
+          "externalProxyContracts": {
+            "description": "Per-contract visibility of external agency submissions; empty for students",
+            "items": {
+              "$ref": "#/components/schemas/ExternalProxyContractAccessResponseDto"
+            },
+            "type": "array",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor"
+            ],
+            "x-sa2-visible-roles": [
+              "admin",
+              "bd",
+              "TalentAdmin",
+              "counselor",
+              "PlacementCounselor",
+              "PartnerCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "ProxyPartner"
+            ]
+          },
+          "gender": {
+            "description": "Gender",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "type": "string"
+          },
+          "grades": {
+            "description": "Grades",
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor"
+            ],
+            "x-sa2-visible-roles": [
+              "admin",
+              "bd",
+              "TalentAdmin",
+              "counselor",
+              "PlacementCounselor",
+              "PartnerCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "ProxyPartner"
+            ]
+          },
+          "graduateDate": {
+            "description": "Graduate date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Student ID",
+            "type": "string"
+          },
+          "jobSeekingCountries": {
+            "$ref": "#/components/schemas/JobSeekingCountrySettingsResponseDto"
+          },
+          "jobSeekingIdentity": {
+            "description": "Student visa / job-seeking identity",
+            "enum": [
+              "F1",
+              "GREEN_CARD",
+              "CITIZEN",
+              "OTHER_COUNTRY_CANADA",
+              "DAY1_CPT",
+              "H1B",
+              "I485_EAD",
+              "IMMIGRATION_PENDING",
+              "CONDITIONAL_GREEN_CARD",
+              "I485_EAD_AVAILABLE_BEFORE_2027_SUMMER_INTERNSHIP",
+              "I485_EAD_UNAVAILABLE_BEFORE_2027_SUMMER_INTERNSHIP"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "modifiedAt": {
+            "description": "Record last modified time",
+            "format": "date-time",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name",
+            "type": "string"
+          },
+          "partnerCounselors": {
+            "description": "Partner counselor assignments",
+            "items": {
+              "$ref": "#/components/schemas/StudentProfileCounselorRoleResponseDto"
+            },
+            "type": "array"
+          },
+          "placementCounselors": {
+            "description": "Placement counselor assignments",
+            "items": {
+              "$ref": "#/components/schemas/StudentProfileCounselorRoleResponseDto"
+            },
+            "type": "array"
+          },
+          "placementType": {
+            "description": "Placement type",
+            "type": "string"
+          },
+          "proxyPartners": {
+            "description": "External proxy agency assignment (contract relation proxyPartner)",
+            "items": {
+              "$ref": "#/components/schemas/StudentProfileCounselorRoleResponseDto"
+            },
+            "type": "array"
+          },
+          "proxyRecordAccess": {
+            "$ref": "#/components/schemas/ProxyRecordAccessResponseDto"
+          },
+          "recruitTypes": {
+            "description": "校招/社招 defaults for the China job board",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "referralRecordAccess": {
+            "$ref": "#/components/schemas/ReferralRecordAccessResponseDto"
+          },
+          "reportLanguage": {
+            "default": "en",
+            "description": "Preferred language for evaluation reports and notifications",
+            "enum": [
+              "en",
+              "zh"
+            ],
+            "type": "string"
+          },
+          "serviceStage": {
+            "description": "Student service stage",
+            "nullable": true,
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor"
+            ],
+            "x-sa2-visible-roles": [
+              "admin",
+              "bd",
+              "TalentAdmin",
+              "counselor",
+              "PlacementCounselor",
+              "PartnerCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "ProxyPartner"
+            ]
+          },
+          "serviceTags": {
+            "description": "Service tags",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Student status",
+            "nullable": true,
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor"
+            ],
+            "x-sa2-visible-roles": [
+              "admin",
+              "bd",
+              "TalentAdmin",
+              "counselor",
+              "PlacementCounselor",
+              "PartnerCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "ProxyPartner"
+            ]
+          },
+          "studentJobTitles": {
+            "description": "Student job titles",
+            "items": {
+              "$ref": "#/components/schemas/StudentJobTitleResponseDto"
+            },
+            "type": "array"
+          },
+          "userEducations": {
+            "description": "User education records",
+            "items": {
+              "$ref": "#/components/schemas/StudentEducationResponseDto"
+            },
+            "type": "array"
+          },
+          "userId": {
+            "description": "Associated user ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "recruitTypes",
+          "companyNatures",
+          "jobSeekingCountries",
+          "createdAt",
+          "modifiedAt",
+          "email",
+          "proxyRecordAccess",
+          "referralRecordAccess"
+        ],
+        "type": "object"
+      },
+      "StudentUserInfoDto": {
+        "properties": {
+          "email": {
+            "description": "Email. [邮箱]",
+            "type": "string"
+          },
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "type": "string"
+          },
+          "proxyEmail": {
+            "description": "Proxy email bound by the student (from email.proxy_email_accounts.email_address, is_active=true). Null when the student has no active proxy email account. [学生绑定的代投邮箱;无绑定时为 null]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "UpdateStudentBasicDto": {
+        "properties": {
+          "country": {
+            "description": "ISO 3166-1 alpha-2 country code",
+            "enum": [
+              "US",
+              "CN",
+              "GB",
+              "UK",
+              "CA",
+              "AU",
+              "HK",
+              "SG"
+            ],
+            "example": "US",
+            "type": "string"
+          },
+          "customerImportance": {
+            "description": "Customer importance",
+            "nullable": true,
+            "type": "string"
+          },
+          "gender": {
+            "description": "User gender",
+            "enum": [
+              "male",
+              "female"
+            ],
+            "example": "male",
+            "type": "string"
+          },
+          "grades": {
+            "description": "Student grade classification",
+            "enum": [
+              "A1明星选手(能力强+态度强)",
+              "A2潜力型(能力强+态度一般)",
+              "B1黑马型(能力一般+态度强)",
+              "B2标准型(能力一般+态度一般)",
+              "B3困难型(能力一般+态度差)",
+              "C1勤奋逆袭型(能力弱+态度强)",
+              "C2需提升型(能力弱+态度一般)",
+              "C3暂不匹配(能力弱+态度弱)",
+              "D高风险(能力强+态度差)",
+              "A3高维护型(能力较强，但需要较高的管理成本和沟通成本)"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "graduateDate": {
+            "description": "Graduate date",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "jobSeekingIdentity": {
+            "description": "Student visa / job-seeking identity",
+            "enum": [
+              "F1",
+              "GREEN_CARD",
+              "CITIZEN",
+              "OTHER_COUNTRY_CANADA",
+              "DAY1_CPT",
+              "H1B",
+              "I485_EAD",
+              "IMMIGRATION_PENDING",
+              "CONDITIONAL_GREEN_CARD",
+              "I485_EAD_AVAILABLE_BEFORE_2027_SUMMER_INTERNSHIP",
+              "I485_EAD_UNAVAILABLE_BEFORE_2027_SUMMER_INTERNSHIP"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "User English name",
+            "example": "Alex Li",
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "User Chinese name",
+            "example": "李雷",
+            "type": "string"
+          },
+          "placementType": {
+            "description": "Placement type",
+            "enum": [
+              "full_time",
+              "internship",
+              "part_time",
+              "contract"
+            ],
+            "type": "string"
+          },
+          "reportLanguage": {
+            "default": "en",
+            "description": "Preferred language for evaluation reports and notifications",
+            "enum": [
+              "en",
+              "zh"
+            ],
+            "type": "string"
+          },
+          "serviceTags": {
+            "description": "Service tags",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "Student status",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStudentCounselorRolesDto": {
+        "properties": {
+          "assistantCounselorIds": {
+            "description": "Assistant counselor user IDs (contract team role counselorAssistant)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "bdCounselorId": {
+            "description": "BD counselor user ID (contract team role bd)",
+            "nullable": true,
+            "type": "string"
+          },
+          "partnerCounselorIds": {
+            "description": "Partner counselor user IDs",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "placementCounselorIds": {
+            "description": "Placement counselor user IDs",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "primaryCounselorId": {
+            "description": "Primary counselor user ID (contract team role counselor)",
+            "nullable": true,
+            "type": "string"
+          },
+          "proxyPartnerContractId": {
+            "description": "Contract the proxy agency submits against; null puts it on every contract. Must belong to the student.",
+            "nullable": true,
+            "type": "string"
+          },
+          "proxyPartnerId": {
+            "description": "External proxy agency account ID (contract relation proxyPartner)",
+            "nullable": true,
+            "type": "string"
+          },
+          "salesRepCounselorIds": {
+            "description": "Sales representative user IDs (contract team role salesRep)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStudentEducationAddDto": {
+        "properties": {
+          "degreeLevel": {
+            "description": "Degree level written to talent.user_educations.degree_level",
+            "example": "bachelor",
+            "type": "string"
+          },
+          "endDate": {
+            "description": "End date (YYYY-MM-DD) written to talent.user_educations.end_date; null clears it",
+            "example": "2026-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "extraMajorIds": {
+            "description": "Further parallel majors after majorId, in order (talent.user_educations.extra_major_ids); [] clears them",
+            "example": [
+              "5a1f0e3c-2b4d-4c6e-8f10-3a5b7c9d1e2f"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "gpa": {
+            "description": "GPA written to talent.user_educations.gpa (numeric(3,2)); null clears it",
+            "example": 3.8,
+            "nullable": true,
+            "type": "number"
+          },
+          "isCurrent": {
+            "description": "Still studying there (talent.user_educations.is_current)",
+            "example": false,
+            "nullable": true,
+            "type": "boolean"
+          },
+          "majorId": {
+            "description": "Major ID written to talent.user_educations.major_id",
+            "example": "1c6c1cbe-1b16-4e86-9a2c-2d64f3c9d7b2",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolId": {
+            "description": "School ID written to talent.user_educations.school_id",
+            "example": "9db6d2b2-1c2e-4c7d-b8f6-7d7acb2b7d5c",
+            "nullable": true,
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date (YYYY-MM-DD) written to talent.user_educations.start_date; null clears it",
+            "example": "2024-09-01",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "degreeLevel"
+        ],
+        "type": "object"
+      },
+      "UpdateStudentEducationUpdateDto": {
+        "properties": {
+          "degreeLevel": {
+            "description": "Degree level written to talent.user_educations.degree_level",
+            "example": "master",
+            "type": "string"
+          },
+          "endDate": {
+            "description": "End date (YYYY-MM-DD) written to talent.user_educations.end_date; null clears it",
+            "example": "2026-06-01",
+            "nullable": true,
+            "type": "string"
+          },
+          "extraMajorIds": {
+            "description": "Further parallel majors after majorId, in order (talent.user_educations.extra_major_ids); [] clears them",
+            "example": [
+              "5a1f0e3c-2b4d-4c6e-8f10-3a5b7c9d1e2f"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "gpa": {
+            "description": "GPA written to talent.user_educations.gpa (numeric(3,2)); null clears it",
+            "example": 3.8,
+            "nullable": true,
+            "type": "number"
+          },
+          "id": {
+            "description": "Education record ID",
+            "example": "f5b3b9b5-6d32-4b7a-9a0a-61a86e7a6f10",
+            "type": "string"
+          },
+          "isCurrent": {
+            "description": "Still studying there (talent.user_educations.is_current)",
+            "example": false,
+            "nullable": true,
+            "type": "boolean"
+          },
+          "majorId": {
+            "description": "Major ID written to talent.user_educations.major_id",
+            "example": "1c6c1cbe-1b16-4e86-9a2c-2d64f3c9d7b2",
+            "nullable": true,
+            "type": "string"
+          },
+          "schoolId": {
+            "description": "School ID written to talent.user_educations.school_id",
+            "example": "9db6d2b2-1c2e-4c7d-b8f6-7d7acb2b7d5c",
+            "nullable": true,
+            "type": "string"
+          },
+          "startDate": {
+            "description": "Start date (YYYY-MM-DD) written to talent.user_educations.start_date; null clears it",
+            "example": "2024-09-01",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "UpdateStudentEducationsDto": {
+        "properties": {
+          "add": {
+            "description": "Education records to add",
+            "items": {
+              "$ref": "#/components/schemas/UpdateStudentEducationAddDto"
+            },
+            "type": "array"
+          },
+          "remove": {
+            "description": "Education record IDs to remove",
+            "example": [
+              "b0a7c2a3-0fd0-4c33-a9b1-1b8b3f5b52b1"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "update": {
+            "description": "Education records to update",
+            "items": {
+              "$ref": "#/components/schemas/UpdateStudentEducationUpdateDto"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStudentJobTitlesDto": {
+        "properties": {
+          "add": {
+            "description": "Job title IDs to add",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "delete": {
+            "description": "Job title IDs to delete",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateStudentProfileDto": {
+        "properties": {
+          "basic": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateStudentBasicDto"
+              }
+            ],
+            "description": "Basic student info"
+          },
+          "counselorRoles": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateStudentCounselorRolesDto"
+              }
+            ],
+            "description": "Student counselor role owner updates"
+          },
+          "educations": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateStudentEducationsDto"
+              }
+            ],
+            "description": "Education background updates (talent.user_educations)"
+          },
+          "jobTitles": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdateStudentJobTitlesDto"
+              }
+            ],
+            "description": "Job title updates"
+          }
+        },
+        "type": "object"
+      },
+      "UserInfoDto": {
+        "properties": {
+          "id": {
+            "description": "User ID (UUID). [用户ID(UUID)]",
+            "format": "uuid",
+            "type": "string"
+          },
+          "nameEn": {
+            "description": "English name. [英文名]",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameZh": {
+            "description": "Chinese name. [中文名]",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/contracts/students/{studentId}": {
+      "get": {
+        "description": "Retrieve all contracts purchased by a student with product information and contract status. [查询学生购买的合同列表，包含产品摘要与合同状态]",
+        "operationId": "ContractsController_getStudentContracts",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StudentContractResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Student contracts retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid student ID format"
+          },
+          "403": {
+            "description": "Not allowed to view this student's contracts"
+          },
+          "404": {
+            "description": "Student not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get contracts purchased by a specific student",
+        "tags": [
+          "Contracts"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "bd",
+            "TalentAdmin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student contracts",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own contracts",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "counselor"
+                ],
+                "scope": "student:assigned_counselor"
+              },
+              {
+                "description": "Existing staff access",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_contract"
+          }
+        }
+      }
+    },
+    "/api/contracts/students/{studentId}/with-stats": {
+      "get": {
+        "description": "Retrieve all contracts for a student from contracts table, with earliest signing_date and latest contract_end_date. [按学生ID查询全部合同，并返回最早签约日与最晚结束日统计]",
+        "operationId": "ContractsController_getStudentContractsWithStats",
+        "parameters": [
+          {
+            "description": "Student ID (UUID). [学生ID(UUID)]",
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentContractsWithStatsResponseDto"
+                }
+              }
+            },
+            "description": "Student contracts with stats retrieved successfully"
+          },
+          "400": {
+            "description": "Invalid student ID format"
+          },
+          "403": {
+            "description": "Not allowed to view this student's contracts"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all contracts for a student with date stats",
+        "tags": [
+          "Contracts"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "bd",
+            "TalentAdmin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student contracts",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own contracts",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "counselor"
+                ],
+                "scope": "student:assigned_counselor"
+              },
+              {
+                "description": "Existing staff access",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_contract"
+          }
+        }
+      }
+    },
+    "/api/query/placement/job-applications": {
+      "get": {
+        "description": "Queries job applications with filter/pagination/sort. Returns applications with student, mentor, and counselor information. [带筛选/分页/排序查询投递申请，返回包含学生、导师、顾问信息]",
+        "operationId": "PlacementQueryController_queryJobApplications",
+        "parameters": [
+          {
+            "description": "Page number (1-based). Default: 1. [页码(从1开始)，默认1]",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Page size. Default: 20; up to 500 for batched application-record exports. [每页条数，默认20；投递记录批量导出最多500]",
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "example": 20,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "description": "Whether to calculate the matching total. Defaults to true; export batches after the first page can disable it. [是否计算匹配总数，默认 true；导出第一页之后的批次可关闭]",
+            "in": "query",
+            "name": "includeTotal",
+            "required": false,
+            "schema": {
+              "default": true,
+              "example": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Sort field. Default: updatedAt. Status-time fields (submittedAt, interestedAt … rejectedAt) sort by that status's latest occurred_at, nulls last. [排序字段，默认updatedAt；状态时间字段按该状态最近一次业务时间排序，空值排最后]",
+            "in": "query",
+            "name": "sortField",
+            "required": false,
+            "schema": {
+              "default": "updatedAt",
+              "enum": [
+                "createdAt",
+                "submittedAt",
+                "updatedAt",
+                "statusChangedAt",
+                "recommendedAt",
+                "status",
+                "studentName",
+                "companyName",
+                "jobTitle",
+                "applicationType",
+                "receiveInterviewTime",
+                "interestedAt",
+                "notInterestedAt",
+                "mentorAssignedAt",
+                "interviewInvitationAt",
+                "interviewScheduledAt",
+                "interviewedAt",
+                "assessmentReceivedAt",
+                "assessmentCompletedAt",
+                "gotOfferAt",
+                "rejectedAt"
+              ],
+              "example": "updatedAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sort direction. Default: desc. [排序方向，默认desc]",
+            "in": "query",
+            "name": "sortDirection",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "example": "desc",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application status filter. [申请状态筛选]",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "introduced",
+                "recommended",
+                "interested",
+                "not_interested",
+                "mismatched",
+                "unable_to_apply",
+                "revoked",
+                "mentor_assigned",
+                "submitted",
+                "interview_invitation",
+                "interview_scheduled",
+                "interviewed",
+                "assessment_received",
+                "assessment_completed",
+                "interview_terminated",
+                "got_offer",
+                "rejected",
+                "expired",
+                "deleted"
+              ],
+              "example": "submitted",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application status filters. Ignored when status is provided. [申请状态多选筛选；传入 status 时忽略该字段]",
+            "in": "query",
+            "name": "statuses",
+            "required": false,
+            "schema": {
+              "example": [
+                "interested",
+                "mentor_assigned",
+                "submitted"
+              ],
+              "items": {
+                "enum": [
+                  "introduced",
+                  "recommended",
+                  "interested",
+                  "not_interested",
+                  "mismatched",
+                  "unable_to_apply",
+                  "revoked",
+                  "mentor_assigned",
+                  "submitted",
+                  "interview_invitation",
+                  "interview_scheduled",
+                  "interviewed",
+                  "assessment_received",
+                  "assessment_completed",
+                  "interview_terminated",
+                  "got_offer",
+                  "rejected",
+                  "expired",
+                  "deleted"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Application type filter. [申请类型筛选]",
+            "in": "query",
+            "name": "applicationType",
+            "required": false,
+            "schema": {
+              "enum": [
+                "direct",
+                "proxy",
+                "referral",
+                "bd"
+              ],
+              "example": "referral",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student name fuzzy search. [学生姓名模糊搜索]",
+            "in": "query",
+            "name": "studentName",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student ID filter. [学生ID筛选]",
+            "in": "query",
+            "name": "studentId",
+            "required": false,
+            "schema": {
+              "example": [
+                "4d521e1f-7477-4744-b01b-845eab4155a0"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          {
+            "description": "Assigned mentor ID filter. [分配的导师ID筛选]",
+            "in": "query",
+            "name": "assignedMentorId",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job type filter. [职位类型筛选]",
+            "in": "query",
+            "name": "jobType",
+            "required": false,
+            "schema": {
+              "example": "full-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job ID filter. [岗位ID筛选]",
+            "in": "query",
+            "name": "jobId",
+            "required": false,
+            "schema": {
+              "example": "EXT-123",
+              "type": "string"
+            }
+          },
+          {
+            "description": "BD job kind filter. [BD岗位性质筛选：非保岗/保岗]",
+            "in": "query",
+            "name": "bdJobKind",
+            "required": false,
+            "schema": {
+              "enum": [
+                "standard",
+                "guaranteed"
+              ],
+              "example": "guaranteed",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Recommended by (counselor) ID filter. [推荐人(顾问)ID筛选]",
+            "in": "query",
+            "name": "recommendedBy",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Student primary counselor user ID filter. [学生当前主顾问用户ID筛选]",
+            "in": "query",
+            "name": "primaryCounselorId",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Application-records page scope. mine resolves to the current main counselor; all is available only to main counselors and admins. [投递记录页面范围；mine 固定为当前主顾问名下学生，all 仅主顾问和管理员可用]",
+            "in": "query",
+            "name": "applicationRecordsScope",
+            "required": false,
+            "schema": {
+              "enum": [
+                "mine",
+                "all"
+              ],
+              "example": "mine",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job publisher user ID filter for BD records. [BD记录的岗位发布者用户ID筛选]",
+            "in": "query",
+            "name": "createdBy",
+            "required": false,
+            "schema": {
+              "example": "65d6a77c-5a21-4c67-b6bb-6ef905bf4e0f",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keyword fuzzy filter against job title or company name. [岗位名或公司名关键字模糊筛选]",
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "example": "Engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Location fuzzy filter. Split on spaces/commas; every word must appear in the displayed location (record location, falling back to the job's). [工作地点模糊筛选，按空格/逗号拆词，每个词都需匹配]",
+            "in": "query",
+            "name": "location",
+            "required": false,
+            "schema": {
+              "example": "Santa Clara CA",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job title fuzzy filter. [职位标题模糊筛选]",
+            "in": "query",
+            "name": "jobTitle",
+            "required": false,
+            "schema": {
+              "example": "Engineer",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Company name fuzzy filter. [公司名称模糊筛选]",
+            "in": "query",
+            "name": "companyName",
+            "required": false,
+            "schema": {
+              "example": "OpenAI",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Job link fuzzy filter. [职位链接模糊筛选]",
+            "in": "query",
+            "name": "jobLink",
+            "required": false,
+            "schema": {
+              "example": "linkedin.com/jobs/view",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Start date for selected date field (ISO 8601). [所选日期字段的开始日期(ISO 8601)]",
+            "in": "query",
+            "name": "startDate",
+            "required": false,
+            "schema": {
+              "example": "2025-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "description": "End date for selected date field (ISO 8601). [所选日期字段的结束日期(ISO 8601)]",
+            "in": "query",
+            "name": "endDate",
+            "required": false,
+            "schema": {
+              "example": "2025-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Date field used by startDate/endDate. statusChangedAt uses the latest status transition and falls back to updatedAt when no history exists. currentStatusAt uses the latest history timestamp matching the application's current status. Defaults to recommendedAt for compatibility. [startDate/endDate 使用的日期字段；statusChangedAt 使用最近一次状态变更时间，无状态历史时回退到 updatedAt；currentStatusAt 使用与申请当前状态匹配的最新状态历史时间；默认 recommendedAt 以兼容既有页面]",
+            "in": "query",
+            "name": "dateField",
+            "required": false,
+            "schema": {
+              "default": "recommendedAt",
+              "enum": [
+                "recommendedAt",
+                "updatedAt",
+                "statusChangedAt",
+                "currentStatusAt"
+              ],
+              "example": "currentStatusAt",
+              "type": "string"
+            }
+          },
+          {
+            "description": "IANA timezone used when startDate/endDate are date-only values. Defaults to UTC for backward compatibility. [startDate/endDate 为纯日期时使用的 IANA 时区；未传时默认 UTC 以兼容既有调用]",
+            "in": "query",
+            "name": "timezone",
+            "required": false,
+            "schema": {
+              "example": "Asia/Shanghai",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit BD page semantics. Only applies when applicationType=bd. [显式 BD 页面语义，仅在 applicationType=bd 时生效]",
+            "in": "query",
+            "name": "bdViewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "counselor",
+                "bd_owner"
+              ],
+              "example": "counselor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Explicit proxy records page semantics. Only applies when applicationType=proxy. [显式代投记录页面语义，仅在 applicationType=proxy 时生效]",
+            "in": "query",
+            "name": "proxyViewMode",
+            "required": false,
+            "schema": {
+              "enum": [
+                "counselor",
+                "placement"
+              ],
+              "example": "counselor",
+              "type": "string"
+            }
+          },
+          {
+            "description": "When true, counselors/placement counselors also see job applications they personally created (recommendedBy=currentUser) for students outside their scope. Only effective for counselor/placement roles; ignored otherwise. [勾选后，顾问/求职顾问还能看到自己为范围外学生创建的内推记录（recommendedBy=当前用户）；仅对顾问/求职顾问角色生效]",
+            "in": "query",
+            "name": "showAll",
+            "required": false,
+            "schema": {
+              "default": false,
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "Export-mode flag. When true, the response drops non-export fields (interview/offer timestamps, BD withdrawal info, rejected-history metadata, etc.) and skips their correlated subqueries so large exports stay under the statement-timeout. List-page queries must leave this unset. [导出模式开关；为 true 时后端跳过非导出字段的子查询]",
+            "in": "query",
+            "name": "forExport",
+            "required": false,
+            "schema": {
+              "default": false,
+              "example": true,
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "When true, leaves out submissions recorded by external proxy agencies.",
+            "in": "query",
+            "name": "excludeExternalProxy",
+            "required": false,
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobApplicationQueryResponseDto"
+                }
+              }
+            },
+            "description": "Job application query completed successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Query job applications",
+        "tags": [
+          "Placement"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "bd",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
+      }
+    },
+    "/api/students/{studentId}/mentors": {
+      "get": {
+        "operationId": "StudentMentorController_listStudentMentors[0]",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StudentMentorPriceRelationResponseDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Student mentor relations retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student mentor relations",
+        "tags": [
+          "Student Mentor Relations"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student mentor relations",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own mentor relations",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "counselor"
+                ],
+                "scope": "student:assigned_counselor"
+              },
+              {
+                "description": "Existing staff access",
+                "roles": [
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_mentor_relation"
+          }
+        }
+      }
+    },
+    "/api/students/{studentId}/profile": {
+      "get": {
+        "operationId": "StudentProfileController_getProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudentProfileResponseDto"
+                }
+              }
+            },
+            "description": "Student profile retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student profile",
+        "tags": [
+          "Student Profile"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "bd",
+            "TalentAdmin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student profiles",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own profile",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "counselor"
+                ],
+                "scope": "student:assigned_counselor"
+              },
+              {
+                "description": "Existing staff access",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_profile"
+          }
+        }
+      },
+      "put": {
+        "operationId": "StudentProfileController_updateProfile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "studentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentProfileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Student profile updated successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update student profile",
+        "tags": [
+          "Student Profile"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "bd",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student profiles",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own profile",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "counselor"
+                ],
+                "scope": "student:assigned_counselor"
+              },
+              {
+                "description": "Existing staff access",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_profile"
+          }
+        }
+      }
+    }
+  }
+}

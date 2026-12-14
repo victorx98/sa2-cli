@@ -6,13 +6,15 @@
 
 月报权限使用独立的 `monthly-reports/` 快照，固定包含权限元数据的 API 提交，不改变其他业务域已有的固定版本。`sa2 schema list --service reports` 和 `sa2 schema reports.monthly.get --role student` 可离线查看接口与角色视图。
 
+学生档案、导师关联、学生合同和岗位投递查询的权限元数据使用独立的 `permissions/` 快照。`sa2 schema list --service students` 或 `sa2 schema list --service contracts` 可浏览这些接口；字段权限包含数组及嵌套数组中的字段路径。
+
 从 `sa2-cli` 运行本地检查。
 
 ```sh
 go run ./tools/contract -check
 ```
 
-默认检查全部快照。使用 `-bundle classes`、`-bundle student-contracts`、`-bundle gap-analysis`、`-bundle placement`、`-bundle student-documents`、`-bundle student-records` 或 `-bundle monthly-reports` 单独检查对应快照或部署。
+默认检查全部快照。使用 `-bundle classes`、`-bundle student-contracts`、`-bundle gap-analysis`、`-bundle placement`、`-bundle student-documents`、`-bundle student-records`、`-bundle monthly-reports` 或 `-bundle permissions` 单独检查对应快照或部署。
 
 同步时先更新 `source.json` 的提交和 blob，然后导出该提交中的契约。以下命令使用仓库内的 API checkout 和临时文件。
 
