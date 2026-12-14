@@ -13,37 +13,39 @@ npx sa2 --version
 
 预期版本为 `v0.1.0`。此安装方式从公开 GitHub tag 获取 npm 包装层，并从同版本 GitHub Release 下载对应系统的可执行文件；无需 npmjs.com 账号。发行页提供 macOS Intel、macOS Apple Silicon、Linux x64 和 Windows x64 的归档及校验和。
 
-## 2. 手动启动本地 API
+## 2. 启动和登录：本地 8080 与默认线上环境
 
-在**另一个终端**进入 `sa2-api` 项目，确认其 `.env` 中 `PORT=8080`，再自行启动：
+**本地 8080：终端 A 手动启动 API。**在 `sa2-api/.env` 中确认 `PORT=8080`，然后执行：
 
 ```sh
 cd /Users/tiny/Desktop/sa2/sa2-api
 npm run start:dev
 ```
 
-等待日志出现 `Application is running on: http://localhost:8080`。CLI 不负责启动 API；运行 CLI 的终端和 API 终端都应保持可用。可先检查 HTTP 入口：
+等待日志出现 `Application is running on: http://localhost:8080`。CLI 不负责启动 API；运行 CLI 的终端和 API 终端都应保持可用。
+
+**本地 8080：终端 B 在已安装 CLI 的项目目录登录并使用。**
 
 ```sh
 curl -i http://localhost:8080/api/docs-json
-```
-
-连接失败表示 8080 尚未监听，或 API 实际运行在其他端口。若能连通但登录仍失败，请查看 API 终端日志；文档接口可用并不保证登录所需的数据库连接可用。
-
-## 3. 登录本地 8080
-
-回到安装 CLI 的项目目录：
-
-```sh
 npx sa2 --api-url http://localhost:8080 login --email '你的邮箱'
 npx sa2 --api-url http://localhost:8080 whoami
 ```
 
-登录时在终端的隐藏输入提示中输入密码，不要把密码直接写进命令或聊天。`--api-url` 是全局参数，必须放在 `login`、`whoami` 等子命令之前。URL 只填写服务根地址，不加 `/api`。后续业务命令也使用同一个 `--api-url`；CLI 按 API 地址隔离登录会话。
+**默认线上环境：无需在本机启动 API。**在已安装 CLI 的项目目录直接运行：
+
+```sh
+npx sa2 login --email '你的邮箱'
+npx sa2 whoami
+```
+
+登录时在终端的隐藏输入提示中输入密码，不要把密码直接写进命令或聊天。本地连接的 `--api-url` 是全局参数，必须放在 `login`、`whoami` 等子命令之前；URL 只填写服务根地址，不加 `/api`。后续业务命令也使用同一个 `--api-url`。默认线上地址为 `https://sa2.mentorx.org`，CLI 按 API 地址隔离登录会话。
+
+如果本地 `curl` 连接失败，说明 8080 尚未监听或 API 实际运行在其他端口。若能连通但登录仍失败，请查看 API 终端日志；文档接口可用并不保证登录所需的数据库连接可用。
 
 `--dev` 固定连接 `http://localhost:8094`，不适用于 8080，也不能与 `--api-url` 同时使用。
 
-## 4. 查询命令和执行操作
+## 3. 查询命令和执行操作
 
 帮助、命令结构和技能说明可离线查看：
 
@@ -63,7 +65,7 @@ npx sa2 --api-url http://localhost:8080 mentors --help
 
 以 `sa2 schema` 或具体命令的 `--help` 显示的参数为准。业务写操作先读取现值并预览实际变更，再按当前项目的确认规则提交。
 
-## 5. 让 Agent 通过对话使用 CLI
+## 4. 让 Agent 通过对话使用 CLI
 
 CLI 本身不是聊天程序。若项目使用 Codex 等支持工具调用的 Agent，可显式安装与 CLI 同版本的技能：
 
