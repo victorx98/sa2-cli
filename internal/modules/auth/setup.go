@@ -1,10 +1,12 @@
 package auth
 
 import (
+	"bufio"
 	"context"
 	"flag"
 	"fmt"
 	"io/fs"
+	"net/mail"
 	"os"
 	"path/filepath"
 	"strings"
@@ -17,8 +19,8 @@ import (
 
 var setupCommand = app.Command{
 	Path:       "config create-app",
-	Overview:   "  config create-app --save              Sign in with Feishu and install skills in this project",
-	Help:       "sa2 config create-app --save\nSigns in with Feishu, saves the SA2 session in the OS credential store, and installs missing skills into .agents/skills in the current directory. Existing skills are preserved.\n",
+	Overview:   "  config create-app --save              Sign in and install skills in this project",
+	Help:       "sa2 config create-app --save [--auth feishu|email]\nChoose Feishu or email login on HTTPS. Loopback HTTP supports email login only. Saves the SA2 session in the OS credential store and installs missing skills into .agents/skills in the current directory. Existing skills are preserved.\n",
 	Operations: map[string]app.Confirmation{"": app.Direct},
 	Parser:     app.Parser{Parse: parseSetup},
 }
@@ -28,22 +30,36 @@ func parseSetup(argv []string) (app.Invocation, error) {
 	if len(argv) == 1 && (argv[0] == "--help" || argv[0] == "-h") {
 		return inv, flag.ErrHelp
 	}
-	if len(argv) != 1 || argv[0] != "--save" {
+	f := flag.NewFlagSet("config create-app", flag.ContinueOnError)
+	f.SetOutput(os.Stderr)
+	save := f.Bool("save", false, "")
+	auth := f.String("auth", "", "")
+	if err := f.Parse(argv); err != nil || f.NArg() != 0 || !*save || (*auth != "" && *auth != "feishu" && *auth != "email") {
 		return inv, clierr.Argument
-	}
-	inv.ValidateOrigin = func(origin string) error {
-		if !strings.HasPrefix(origin, "https://") {
-			return clierr.New("INVALID_ARGUMENT", "Use an HTTPS API origin for Feishu login.", 2)
-		}
-		return nil
 	}
 	inv.Run = func(ctx context.Context, e app.Env) (any, error) {
 		identity, err := e.Credentials.SignIn(ctx, e.Origin, func() (api.Result, error) {
-			code, err := waitForFeishuCode(ctx, e.Origin, e.Err)
+			method, err := setupAuth(e.In, e.Err, e.Origin, *auth)
 			if err != nil {
 				return api.Result{}, err
 			}
-			return feishuLogin(ctx, e.API, e.Origin, code, e.Origin+"/auth")
+			if method == "feishu" {
+				code, err := waitForFeishuCode(ctx, e.Origin, e.Err)
+				if err != nil {
+					return api.Result{}, err
+				}
+				return feishuLogin(ctx, e.API, e.Origin, code, e.Origin+"/auth")
+			}
+			email, err := setupEmail(e.In, e.Err)
+			if err != nil {
+				return api.Result{}, err
+			}
+			secret, err := (terminal{In: e.In, Err: e.Err}).password(ctx, false)
+			defer clear(secret)
+			if err != nil {
+				return api.Result{}, err
+			}
+			return login(ctx, e.API, e.Origin, email, secret)
 		})
 		if err != nil {
 			return nil, err
@@ -60,6 +76,59 @@ func parseSetup(argv []string) (app.Invocation, error) {
 		return map[string]any{"identity": identity, "skillsDirectory": target, "installed": installed, "kept": kept}, nil
 	}
 	return inv, nil
+}
+
+func setupAuth(in, prompt *os.File, origin, requested string) (string, error) {
+	secure := strings.HasPrefix(origin, "https://")
+	if requested == "feishu" && !secure {
+		return "", clierr.New("INVALID_ARGUMENT", "Feishu login requires an HTTPS API origin. Use --auth email for this local HTTP API.", 2)
+	}
+	if requested != "" {
+		return requested, nil
+	}
+	if !secure {
+		fmt.Fprintln(prompt, "Local HTTP API: using SA2 email login.")
+		return "email", nil
+	}
+	if _, err := fmt.Fprint(prompt, "Login method [1 Feishu, 2 email]: "); err != nil {
+		return "", err
+	}
+	scanner := bufio.NewScanner(in)
+	scanner.Buffer(make([]byte, 32), 64)
+	if !scanner.Scan() {
+		if err := scanner.Err(); err != nil {
+			return "", err
+		}
+		return "", clierr.Argument
+	}
+	switch strings.ToLower(strings.TrimSpace(scanner.Text())) {
+	case "1", "feishu":
+		return "feishu", nil
+	case "2", "email":
+		return "email", nil
+	default:
+		return "", clierr.New("INVALID_ARGUMENT", "Choose 1 for Feishu or 2 for email login.", 2)
+	}
+}
+
+func setupEmail(in, prompt *os.File) (string, error) {
+	if _, err := fmt.Fprint(prompt, "SA2 email: "); err != nil {
+		return "", err
+	}
+	scanner := bufio.NewScanner(in)
+	scanner.Buffer(make([]byte, 256), 320)
+	if !scanner.Scan() {
+		if err := scanner.Err(); err != nil {
+			return "", err
+		}
+		return "", clierr.Argument
+	}
+	email := strings.TrimSpace(scanner.Text())
+	address, err := mail.ParseAddress(email)
+	if err != nil || address.Address != email {
+		return "", clierr.New("INVALID_ARGUMENT", "Enter a valid SA2 email address.", 2)
+	}
+	return email, nil
 }
 
 func installSkills(source fs.FS, target string) (installed, kept int, err error) {

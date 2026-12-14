@@ -8,6 +8,61 @@ import (
 	"github.com/victorx98/sa2-cli/skills"
 )
 
+func TestSetupAcceptsLocalOriginAndPromptsForEmail(t *testing.T) {
+	inv, err := parseSetup([]string{"--save", "--auth", "email"})
+	if err != nil || inv.ValidateOrigin != nil {
+		t.Fatalf("local setup rejected: %v", err)
+	}
+	in, err := os.CreateTemp(t.TempDir(), "email")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer in.Close()
+	if _, err := in.WriteString("person@example.com\n"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := in.Seek(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	prompt, err := os.CreateTemp(t.TempDir(), "prompt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer prompt.Close()
+	email, err := setupEmail(in, prompt)
+	if err != nil || email != "person@example.com" {
+		t.Fatalf("email=%q err=%v", email, err)
+	}
+}
+
+func TestSetupAuthOptions(t *testing.T) {
+	in, err := os.CreateTemp(t.TempDir(), "input")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer in.Close()
+	prompt, err := os.CreateTemp(t.TempDir(), "prompt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer prompt.Close()
+	if method, err := setupAuth(in, prompt, "http://localhost:8080", ""); err != nil || method != "email" {
+		t.Fatalf("local default: %q, %v", method, err)
+	}
+	if _, err := setupAuth(in, prompt, "http://localhost:8080", "feishu"); err == nil {
+		t.Fatal("local HTTP accepted Feishu login")
+	}
+	if method, err := setupAuth(in, prompt, "https://sa2.mentorx.org", "email"); err != nil || method != "email" {
+		t.Fatalf("HTTPS email: %q, %v", method, err)
+	}
+	if method, err := setupAuth(in, prompt, "https://sa2.mentorx.org", "feishu"); err != nil || method != "feishu" {
+		t.Fatalf("HTTPS Feishu: %q, %v", method, err)
+	}
+	if _, err := parseSetup([]string{"--save", "--auth", "other"}); err == nil {
+		t.Fatal("unknown authentication method accepted")
+	}
+}
+
 func TestInstallSkillsPreservesExistingDirectories(t *testing.T) {
 	target := filepath.Join(t.TempDir(), ".agents", "skills")
 	existing := filepath.Join(target, "sa2-shared")
