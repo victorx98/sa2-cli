@@ -6,37 +6,24 @@
 
 本地 API 的启动、8080 登录和 Agent 对话用法见[本地安装与使用指南](docs/local-install-and-use.md)。
 
-在 macOS（Intel 或 Apple Silicon）或 Linux x86-64 上，可以直接安装 GitHub Release 的二进制。
+### 安装并初始化新项目
+
+**第一步：安装 CLI。**macOS（Intel 或 Apple Silicon）和 Linux x86-64 可使用下面的无版本号命令。当前安装脚本位于 `20261214` 分支，会查找最新正式 GitHub Release，识别平台、校验 SHA-256，并将 `sa2` 和同版本别名 `sa2-cli` 安装到 `~/.local/bin`。以后更新时重跑同一命令即可。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.4/install | bash
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/20261214/install | bash
 ```
 
-脚本会识别平台、校验 SHA-256，并将 `sa2` 和同版本命令别名 `sa2-cli` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。`sa2-cli` 与 `sa2` 运行同一个 CLI；若系统中已有另一份 `sa2`，可优先使用 `sa2-cli`。
-
-```sh
-~/.local/bin/sa2-cli --version
-command -v sa2-cli
-```
-
-若 `command -v sa2-cli` 未指向 `~/.local/bin/sa2-cli`，可在当前终端执行 `export PATH="$HOME/.local/bin:$PATH"`，然后再检查 `sa2-cli --version`。打开新终端后也应确认版本。需要固定安装版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.4` 或 `-s -- --no-modify-path`。安装方式不改变凭证保存流程。
-
-### 使用 `install.sh` 安装并初始化新项目
-
-**第一步：安装 CLI。**此脚本安装固定版本 `v0.1.4` 到 `~/.local/bin`，不会修改 shell 配置；可设置 `SA2_INSTALL_DIR` 指定其他安装目录。
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.4/install.sh | sh
-```
-
-如果访问 GitHub 需要本地 7897 HTTP 代理，使用下面这条命令，让脚本和发行包下载都走代理：
+如果访问 GitHub 需要本地 7897 HTTP 代理，改用下面这条命令，让脚本和发行包下载都走代理：
 
 ```sh
 env HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 \
-  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/v0.1.4/install.sh | sh'
+  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/20261214/install | bash'
 ```
 
-**第二步：把安装目录加入当前终端的 `PATH`，确认运行的是新版本。**`install.sh` 不会替你修改 shell 配置；重新打开终端后如需直接使用 `sa2-cli`，也要将 `~/.local/bin` 加入该终端的 `PATH`。
+需要固定版本时，可用 `v0.1.4/install.sh`；它默认安装 `v0.1.4`，不会修改 shell 配置，支持用 `SA2_INSTALL_DIR` 指定安装目录。
+
+**第二步：确认运行的是新版本。**安装器会为 zsh、bash 或 fish 配置后续终端的 `PATH`，当前终端先执行以下命令。如果系统中已有另一份 `sa2`，可使用 `sa2-cli` 避免选到旧版本。
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
