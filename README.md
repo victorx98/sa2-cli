@@ -6,13 +6,30 @@
 
 本地 API 的启动、8080 登录和 Agent 对话用法见[本地安装与使用指南](docs/local-install-and-use.md)。
 
+在 macOS 或 Linux x86-64 上，可以直接安装 GitHub Release 的二进制。
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash
+```
+
+脚本校验 SHA-256 后将 `sa2` 安装到 `~/.local/bin`。如果该目录还没有加入 `PATH`，脚本会为 zsh、bash 或 fish 补上配置。当前终端按提示更新 `PATH`，或打开一个新终端后运行 `sa2 --version`。如需固定版本或跳过修改 shell 配置，可在 `bash` 后加 `-s -- --version v0.1.1` 或 `-s -- --no-modify-path`。
+
 从 GitHub Release 下载对应平台归档，无需 npm 账号。其他项目也可以通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布；安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。
 
 ```sh
 npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
-npx sa2 --help
+npm exec -- sa2 --help
 # npx sa2 --api-url http://localhost:8080 login --email '你的邮箱'
 ```
+
+项目内安装后，从项目目录用 `npm exec -- sa2` 运行。全局安装可以让你在任意目录直接运行 `sa2`。
+
+```sh
+npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
+sa2 --help
+```
+
+全局安装由 npm 创建命令入口。若终端找不到 `sa2`，用 `npm prefix -g` 查看 npm 的全局安装前缀。macOS 和 Linux 将该前缀下的 `bin` 加入 `PATH`，Windows 将前缀目录本身加入 `PATH`。
 
 也可从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。源码构建使用 `go.mod` 指定的 Go 版本。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
 
