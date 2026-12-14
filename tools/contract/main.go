@@ -18,7 +18,7 @@ type operation struct {
 }
 
 func main() {
-	bundle := flag.String("bundle", "", "select the legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial or written-tests contract")
+	bundle := flag.String("bundle", "", "select the legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial, written-tests or interview-knowledge contract")
 	source := flag.String("source", "", "pinned upstream OpenAPI document")
 	check := flag.Bool("check", false, "check the committed snapshot")
 	runtime := flag.String("runtime", "", "compare the deployed API at this origin to the CLI snapshot (read only)")
@@ -31,7 +31,7 @@ func main() {
 }
 
 func execute(bundle, source string, check bool, runtime string) error {
-	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts", "contracts/gap-analysis", "contracts/placement", "contracts/student-documents", "contracts/student-records", "contracts/email", "contracts/financial", "contracts/written-tests"}
+	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts", "contracts/gap-analysis", "contracts/placement", "contracts/student-documents", "contracts/student-records", "contracts/email", "contracts/financial", "contracts/written-tests", "contracts/interview-knowledge"}
 	switch bundle {
 	case "":
 		if source != "" {
@@ -56,9 +56,11 @@ func execute(bundle, source string, check bool, runtime string) error {
 	case "financial":
 		directories = directories[8:9]
 	case "written-tests":
-		directories = directories[9:]
+		directories = directories[9:10]
+	case "interview-knowledge":
+		directories = directories[10:]
 	default:
-		return errors.New("choose legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial or written-tests for -bundle")
+		return errors.New("choose legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial, written-tests or interview-knowledge for -bundle")
 	}
 	if runtime != "" {
 		if source != "" {

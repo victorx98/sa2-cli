@@ -1,0 +1,1282 @@
+{
+  "components": {
+    "schemas": {
+      "GenerateInterviewPrepPackDto": {
+        "properties": {
+          "targetHistoryId": {
+            "type": "string"
+          },
+          "targetRound": {
+            "enum": [
+              "first_interview",
+              "second_interview",
+              "third_interview",
+              "last_interview",
+              "other_interview"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "InterviewKnowledgeExportDto": {
+        "properties": {
+          "filters": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InterviewKnowledgeListQueryDto"
+              }
+            ],
+            "description": "List filters to export when no ids are selected; page and pageSize are ignored"
+          },
+          "ids": {
+            "description": "Selected experience ids (records) or question ids (questions)",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "view": {
+            "description": "records keeps each interview's round and question order; questions is a flat list",
+            "enum": [
+              "records",
+              "questions"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "view"
+        ],
+        "type": "object"
+      },
+      "InterviewKnowledgeListQueryDto": {
+        "properties": {
+          "companies": {
+            "description": "Comma-separated company names",
+            "type": "string"
+          },
+          "difficulties": {
+            "description": "Comma-separated question difficulties",
+            "type": "string"
+          },
+          "employmentTypes": {
+            "description": "Comma-separated employment types",
+            "type": "string"
+          },
+          "interviewDateFrom": {
+            "example": "2025-09-15",
+            "type": "string"
+          },
+          "interviewDateTo": {
+            "example": "2026-09-15",
+            "type": "string"
+          },
+          "interviewStages": {
+            "description": "Comma-separated semantic interview stages",
+            "type": "string"
+          },
+          "jobCategories": {
+            "description": "Comma-separated job category names",
+            "type": "string"
+          },
+          "jobDirectionIds": {
+            "description": "Comma-separated reference job direction UUIDs",
+            "type": "string"
+          },
+          "jobTitleIds": {
+            "description": "Comma-separated reference job title UUIDs",
+            "type": "string"
+          },
+          "keyword": {
+            "type": "string"
+          },
+          "knowledgeTypes": {
+            "description": "Comma-separated knowledge types",
+            "example": "oa,live_interview,mixed",
+            "type": "string"
+          },
+          "normalizedLevels": {
+            "description": "Comma-separated normalized target levels",
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "type": "number"
+          },
+          "pageSize": {
+            "default": 20,
+            "maximum": 100,
+            "type": "number"
+          },
+          "questionTypes": {
+            "description": "Comma-separated canonical question types",
+            "type": "string"
+          },
+          "roundPositions": {
+            "description": "Comma-separated interview round positions",
+            "type": "string"
+          },
+          "roundTypes": {
+            "description": "Comma-separated interview round types",
+            "type": "string"
+          },
+          "sourceFormats": {
+            "description": "Comma-separated source formats",
+            "example": "audio_video,document",
+            "type": "string"
+          },
+          "sourceGrades": {
+            "description": "Comma-separated source grades",
+            "type": "string"
+          },
+          "uploaderIds": {
+            "description": "Comma-separated uploader user IDs",
+            "type": "string"
+          },
+          "years": {
+            "description": "Comma-separated years",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/interview-knowledge/application-uploads": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_listApplicationUploads",
+        "parameters": [
+          {
+            "description": "Comma-separated job application ids (one interview registration page, max 200)",
+            "in": "query",
+            "name": "jobApplicationIds",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Uploads with round and parse progress, oldest first"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List uploaded interview materials of interview registrations",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/applications/{id}/prep-packs": {
+      "post": {
+        "operationId": "InterviewKnowledgeController_generatePrepPack",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateInterviewPrepPackDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Interview prep pack generated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate a versioned interview prep pack for one application",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/applications/{id}/prep-packs/latest": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_getLatestPrepPack",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetRound",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest interview prep pack"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the latest prep pack for one application",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/experiences": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_listExperiences",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated company names",
+            "in": "query",
+            "name": "companies",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated job category names",
+            "in": "query",
+            "name": "jobCategories",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job direction UUIDs",
+            "in": "query",
+            "name": "jobDirectionIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job title UUIDs",
+            "in": "query",
+            "name": "jobTitleIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated normalized target levels",
+            "in": "query",
+            "name": "normalizedLevels",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated employment types",
+            "in": "query",
+            "name": "employmentTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round types",
+            "in": "query",
+            "name": "roundTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round positions",
+            "in": "query",
+            "name": "roundPositions",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated semantic interview stages",
+            "in": "query",
+            "name": "interviewStages",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated canonical question types",
+            "in": "query",
+            "name": "questionTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated question difficulties",
+            "in": "query",
+            "name": "difficulties",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source grades",
+            "in": "query",
+            "name": "sourceGrades",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated uploader user IDs",
+            "in": "query",
+            "name": "uploaderIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source formats",
+            "in": "query",
+            "name": "sourceFormats",
+            "required": false,
+            "schema": {
+              "example": "audio_video,document",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateFrom",
+            "required": false,
+            "schema": {
+              "example": "2025-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateTo",
+            "required": false,
+            "schema": {
+              "example": "2026-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated years",
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated knowledge types",
+            "in": "query",
+            "name": "knowledgeTypes",
+            "required": false,
+            "schema": {
+              "example": "oa,live_interview,mixed",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated interview experience list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search structured interview experiences",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/experiences/{id}": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_getExperience",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Interview experience detail"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one structured interview experience",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/exports": {
+      "post": {
+        "operationId": "InterviewKnowledgeController_exportKnowledge",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewKnowledgeExportDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Ordered interview records or questions for export"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export interview questions without answers, by record or as a question list",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/facets": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_getFacets",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Filter facets"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List available interview knowledge filter values",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/materials": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_listMaterials",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated company names",
+            "in": "query",
+            "name": "companies",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated job category names",
+            "in": "query",
+            "name": "jobCategories",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job direction UUIDs",
+            "in": "query",
+            "name": "jobDirectionIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job title UUIDs",
+            "in": "query",
+            "name": "jobTitleIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated normalized target levels",
+            "in": "query",
+            "name": "normalizedLevels",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated employment types",
+            "in": "query",
+            "name": "employmentTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round types",
+            "in": "query",
+            "name": "roundTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round positions",
+            "in": "query",
+            "name": "roundPositions",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated semantic interview stages",
+            "in": "query",
+            "name": "interviewStages",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated canonical question types",
+            "in": "query",
+            "name": "questionTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated question difficulties",
+            "in": "query",
+            "name": "difficulties",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source grades",
+            "in": "query",
+            "name": "sourceGrades",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated uploader user IDs",
+            "in": "query",
+            "name": "uploaderIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source formats",
+            "in": "query",
+            "name": "sourceFormats",
+            "required": false,
+            "schema": {
+              "example": "audio_video,document",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateFrom",
+            "required": false,
+            "schema": {
+              "example": "2025-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateTo",
+            "required": false,
+            "schema": {
+              "example": "2026-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated years",
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated knowledge types",
+            "in": "query",
+            "name": "knowledgeTypes",
+            "required": false,
+            "schema": {
+              "example": "oa,live_interview,mixed",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated interview material list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search interview knowledge grouped by source material",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/materials/{id}": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_getMaterial",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source-grouped interview material detail"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all extracted interview samples from one source material",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/questions": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_listQuestions",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated company names",
+            "in": "query",
+            "name": "companies",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated job category names",
+            "in": "query",
+            "name": "jobCategories",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job direction UUIDs",
+            "in": "query",
+            "name": "jobDirectionIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job title UUIDs",
+            "in": "query",
+            "name": "jobTitleIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated normalized target levels",
+            "in": "query",
+            "name": "normalizedLevels",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated employment types",
+            "in": "query",
+            "name": "employmentTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round types",
+            "in": "query",
+            "name": "roundTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round positions",
+            "in": "query",
+            "name": "roundPositions",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated semantic interview stages",
+            "in": "query",
+            "name": "interviewStages",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated canonical question types",
+            "in": "query",
+            "name": "questionTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated question difficulties",
+            "in": "query",
+            "name": "difficulties",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source grades",
+            "in": "query",
+            "name": "sourceGrades",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated uploader user IDs",
+            "in": "query",
+            "name": "uploaderIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source formats",
+            "in": "query",
+            "name": "sourceFormats",
+            "required": false,
+            "schema": {
+              "example": "audio_video,document",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateFrom",
+            "required": false,
+            "schema": {
+              "example": "2025-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateTo",
+            "required": false,
+            "schema": {
+              "example": "2026-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated years",
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated knowledge types",
+            "in": "query",
+            "name": "knowledgeTypes",
+            "required": false,
+            "schema": {
+              "example": "oa,live_interview,mixed",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated interview question list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search individual real interview questions",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/sources": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_listSources",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "keyword",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated company names",
+            "in": "query",
+            "name": "companies",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated job category names",
+            "in": "query",
+            "name": "jobCategories",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job direction UUIDs",
+            "in": "query",
+            "name": "jobDirectionIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated reference job title UUIDs",
+            "in": "query",
+            "name": "jobTitleIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated normalized target levels",
+            "in": "query",
+            "name": "normalizedLevels",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated employment types",
+            "in": "query",
+            "name": "employmentTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round types",
+            "in": "query",
+            "name": "roundTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated interview round positions",
+            "in": "query",
+            "name": "roundPositions",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated semantic interview stages",
+            "in": "query",
+            "name": "interviewStages",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated canonical question types",
+            "in": "query",
+            "name": "questionTypes",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated question difficulties",
+            "in": "query",
+            "name": "difficulties",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source grades",
+            "in": "query",
+            "name": "sourceGrades",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated uploader user IDs",
+            "in": "query",
+            "name": "uploaderIds",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated source formats",
+            "in": "query",
+            "name": "sourceFormats",
+            "required": false,
+            "schema": {
+              "example": "audio_video,document",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateFrom",
+            "required": false,
+            "schema": {
+              "example": "2025-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "interviewDateTo",
+            "required": false,
+            "schema": {
+              "example": "2026-09-15",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated years",
+            "in": "query",
+            "name": "years",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated knowledge types",
+            "in": "query",
+            "name": "knowledgeTypes",
+            "required": false,
+            "schema": {
+              "example": "oa,live_interview,mixed",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated source list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List imported and uploaded interview materials",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/sources/{id}/media-url": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_getSourceMediaUrl",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signed source URL"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a short-lived counselor-only source URL",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    },
+    "/api/interview-knowledge/students/{id}/weaknesses": {
+      "get": {
+        "operationId": "InterviewKnowledgeController_getStudentWeaknesses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ranked weakness dimensions and evidence"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Aggregate a student's interview weaknesses for targeted mock selection",
+        "tags": [
+          "Counselor / Interview Knowledge"
+        ]
+      }
+    }
+  }
+}

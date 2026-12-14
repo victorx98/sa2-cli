@@ -143,6 +143,7 @@ jobs:
           - { bundle: student-documents, directory: contracts/student-documents }
           - { bundle: student-records, directory: contracts/student-records }
           - { bundle: written-tests, directory: contracts/written-tests }
+          - { bundle: interview-knowledge, directory: contracts/interview-knowledge }
     env:
       CONTRACT_BUNDLE: ${{ matrix.bundle }}
       CONTRACT_DIR: ${{ matrix.directory }}

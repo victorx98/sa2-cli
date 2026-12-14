@@ -85,6 +85,10 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-written-tests", "written-tests contents --folder-id " + id, app.Authenticated},
 		{"sa2-written-tests", "written-tests folders move --folder-id " + id + " --to-root", app.Authenticated},
 		{"sa2-written-tests", "written-tests files delete --file-id " + id + " --confirm", app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge questions --companies Google --question-types coding", app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge prep-pack --application-id " + id + " --target-round first_interview", app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge generate-prep-pack --application-id " + id, app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge schema --operation export", app.Local},
 	}
 	registry := commands.Registry()
 	covered := map[string]bool{}
