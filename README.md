@@ -138,7 +138,9 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 业务 | 命令入口 | 技能 |
 | --- | --- | --- |
 | 登录与身份 | `login`、`whoami`、`logout` | [sa2-shared](skills/sa2-shared/SKILL.md) |
-| 学生档案、服务记录、飞书群与长期导师 | `students`（`table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge`、`mentors`） | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
+| 学生档案、服务记录、飞书群与长期导师 | `students`（含 `list`、`table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge`）、`students mentors` | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
+| 导师资料、入驻与奖励 | `mentors` | [sa2-mentor-management](skills/sa2-mentor-management/SKILL.md) |
+| 蔓藤人才档案 | `talents` | [sa2-talent-pool](skills/sa2-talent-pool/SKILL.md) |
 | 一对一预约与跟进 | `sessions` | [sa2-sessions](skills/sa2-sessions/SKILL.md) |
 | 班课运营 | `classes` | [sa2-classes](skills/sa2-classes/SKILL.md) |
 | 顾问沟通课 | `comm-sessions` | [sa2-comm-sessions](skills/sa2-comm-sessions/SKILL.md) |
@@ -146,6 +148,9 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | GAP 记录、评估、报告与模板 | `gap` | [sa2-gap-analysis](skills/sa2-gap-analysis/SKILL.md) |
 | 模拟面试与 AI 面试 | `interviews` | [sa2-mock-interviews](skills/sa2-mock-interviews/SKILL.md) |
 | 文件上传与下载 | `files` | [sa2-files](skills/sa2-files/SKILL.md) |
+| 顾问代投邮件 | `email` | [sa2-email](skills/sa2-email/SKILL.md) |
+| 财务结算与计费异常 | `finance` | [sa2-finance](skills/sa2-finance/SKILL.md) |
+| 导师申诉 | `appeals` | [sa2-appeals](skills/sa2-appeals/SKILL.md) |
 | 基础数据与服务类型 | `reference`、`service-types` | [sa2-settings](skills/sa2-settings/SKILL.md) |
 | 合同、学生权益与产品 SOP | `contracts`、`entitlements`、`products` | [sa2-contracts](skills/sa2-contracts/SKILL.md) |
 | 岗位、投递、面试登记、内推、BD/保岗、代投与岗位归档 | `jobs`、`applications`、`interview-registrations`、`referrals`、`bd`、`proxy`、`job-archive` | [sa2-placement](skills/sa2-placement/SKILL.md) |
