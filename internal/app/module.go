@@ -16,6 +16,8 @@ type Command struct {
 	// Overview is the entry in the public root help, including alignment and line breaks.
 	Overview string
 	Help     string
+	// Human enables terminal output and --human/--json for this command.
+	Human func(any) string
 	Parser
 }
 
