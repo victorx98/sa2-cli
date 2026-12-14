@@ -24,6 +24,9 @@ sa2 skills install
 sa2 skills update
 sa2 skills status
 sa2 skills uninstall
+Output defaults to text in a terminal and JSON in pipes and files.
+Append --json for scripts or --human for text (raw Markdown for read).
+
 Manage bundled skills offline in ~/.agents/skills. Install and update sync the
 bundled version. Uninstall removes managed skills. Local edits and unmanaged
 directories are preserved. Status is read-only. List and read use embedded files.
@@ -39,10 +42,16 @@ func New(guides fs.FS) app.Module {
 		Path:     "skills",
 		Overview: "  skills list | read | install | update | status | uninstall    Manage agent skills offline",
 		Help:     Help,
+		Human:    human,
 		Operations: map[string]app.Confirmation{"list": app.Direct, "read": app.Direct,
 			"install": app.Direct, "update": app.Direct, "status": app.Direct, "uninstall": app.Direct},
 		Parser: app.Parser{Parse: func(argv []string) (app.Invocation, error) { return parse(guides, argv) }},
 	}}}
+}
+
+type catalog struct {
+	ReadFirst string  `json:"readFirst"`
+	Skills    []Skill `json:"skills"`
 }
 
 type Skill struct {
@@ -84,7 +93,7 @@ func parse(guides fs.FS, argv []string) (app.Invocation, error) {
 		if err != nil {
 			return app.Invocation{}, err
 		}
-		return local(map[string]any{"readFirst": Base, "skills": list}), nil
+		return local(catalog{Base, list}), nil
 	case argv[0] == "read" && (len(argv) == 2 || len(argv) == 3):
 		file := "SKILL.md"
 		if len(argv) == 3 {
@@ -143,7 +152,7 @@ func Read(guides fs.FS, name, file string) (Document, error) {
 	full := path.Join(name, file)
 	info, err := fs.Stat(guides, full)
 	if !fs.ValidPath(file) || strings.Contains(file, `\`) || err != nil || !info.Mode().IsRegular() {
-		return Document{}, clierr.New("INVALID_ARGUMENT", "This skill has no such file. Run sa2 skills read NAME to see its files.", 2)
+		return Document{}, clierr.New("INVALID_ARGUMENT", "This skill has no such file. Run sa2 skills read NAME --json to see its files.", 2)
 	}
 	raw, err := fs.ReadFile(guides, full)
 	if err != nil {

@@ -29,6 +29,7 @@ type skillState struct {
 }
 
 type report struct {
+	operation string
 	Directory string       `json:"directory"`
 	Version   string       `json:"version"`
 	Skills    []skillState `json:"skills"`
@@ -48,7 +49,7 @@ func manage(bundle fs.FS, op, version string) (report, error) {
 }
 
 func syncSkills(bundle fs.FS, root, op, version string) (report, error) {
-	result := report{Directory: root, Version: version}
+	result := report{operation: op, Directory: root, Version: version}
 	list, err := List(bundle)
 	if err != nil {
 		return result, err

@@ -20,6 +20,7 @@ type App struct {
 	Registry    Registry
 	In          *os.File
 	Out         io.Writer
+	human       func(any) string
 	Err         *os.File
 	Version     string
 	LoadConfig  func() (config.Settings, error)
@@ -32,10 +33,14 @@ type options struct {
 	dev, version, help bool
 	command            Command
 	invocation         Invocation
+	format             string
 }
 
 func (a App) Run(ctx context.Context, argv []string) int {
 	opts, err := a.Registry.parse(argv)
+	if opts.command.Human != nil && (opts.format == "--human" || (opts.format == "" && isTerminal(a.Out))) {
+		a.human = opts.command.Human
+	}
 	if err != nil {
 		return a.failure(err)
 	}
@@ -137,6 +142,21 @@ func (r Registry) parseCommand(opts *options, args []string) error {
 		return clierr.Argument
 	}
 	opts.command = cmd
+	if cmd.Human != nil {
+		args := make([]string, 0, len(rest))
+		for _, arg := range rest {
+			if arg != "--human" && arg != "--json" {
+				args = append(args, arg)
+				continue
+			}
+			if opts.format != "" {
+				opts.format = "--json"
+				return clierr.New("INVALID_ARGUMENT", "Choose only one output flag: --human or --json.", 2)
+			}
+			opts.format = arg
+		}
+		rest = args
+	}
 	invocation, err := cmd.Parse(rest)
 	opts.invocation = invocation
 	if invocation.APIURL != nil {

@@ -11,7 +11,8 @@ description: 使用 SuperAcademy sa2 CLI 的通用规则，执行任何 sa2 命�
 
 ## 查询命令和技能
 
-- `sa2 skills list` 列出与本机 CLI 同版本的业务技能及其适用范围。`sa2 skills read sa2-classes` 读取某个技能的正文，结果中的 `files` 列出它的引用文件；在技能名后加上引用文件路径（如 `references/errors.md`）读取该文件。宿主没有安装技能目录时，用这两条命令读取。
+- 解析技能命令的结果时，在子命令后加 `--json`，避免伪终端默认返回可读文本。
+- `sa2 skills list --json` 列出与本机 CLI 同版本的业务技能及其适用范围。`sa2 skills read sa2-classes --json` 读取某个技能的正文，结果中的 `files` 列出它的引用文件；在技能名后加上引用文件路径（如 `references/errors.md`）读取该文件。宿主没有安装技能目录时，用这两条命令读取。
 - `sa2 schema` 列出全部命令；`sa2 schema sessions plan create` 只看指定的命令或命令组，并附带该组的完整帮助。每条命令给出 `usage` 用法行和 `confirmation` 提交方式。参数以本机的 `schema` 或 `--help` 为准，不凭记忆拼写。
 - 这两组命令离线运行，不需要登录，也不访问 API。
 
