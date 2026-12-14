@@ -25,3 +25,6 @@ var EmailOpenAPI []byte
 
 //go:embed written-tests/openapi.cli.json
 var WrittenTestsOpenAPI []byte
+
+//go:embed interview-knowledge/openapi.cli.json
+var InterviewKnowledgeOpenAPI []byte

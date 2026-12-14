@@ -197,6 +197,20 @@ func StudentRecordsParameters(method, path string) ([]Parameter, error) {
 	return parameters(paths, method, path)
 }
 
+// InterviewKnowledgeRequestBody includes the nested components referenced by the root schema.
+func InterviewKnowledgeRequestBody(method, path string) (map[string]json.RawMessage, error) {
+	return requestBodyWithComponents(contracts.InterviewKnowledgeOpenAPI, method, path)
+}
+
+// InterviewKnowledgeParameters lists the path-level and operation-level parameters.
+func InterviewKnowledgeParameters(method, path string) ([]Parameter, error) {
+	paths, err := interviewKnowledgePaths()
+	if err != nil {
+		return nil, err
+	}
+	return parameters(paths, method, path)
+}
+
 // The generated commands read many operations when the registry is built, so
 // each document is decoded once per process rather than once per operation.
 var placementPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
@@ -205,6 +219,10 @@ var placementPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessa
 
 var studentRecordsPaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
 	return decodePaths(contracts.StudentRecordsOpenAPI)
+})
+
+var interviewKnowledgePaths = sync.OnceValues(func() (map[string]map[string]json.RawMessage, error) {
+	return decodePaths(contracts.InterviewKnowledgeOpenAPI)
 })
 
 func decodePaths(raw []byte) (map[string]map[string]json.RawMessage, error) {

@@ -166,6 +166,7 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | 学生推荐信 | `recomm-letters` | [sa2-recomm-letters](skills/sa2-recomm-letters/SKILL.md) |
 | 学生文件与服务文档 | `student-files` | [sa2-student-files](skills/sa2-student-files/SKILL.md) |
 | 笔试题库 | `written-tests`（`folders`、`files`） | [sa2-written-tests](skills/sa2-written-tests/SKILL.md) |
+| 面经资料库（只读，可生成面试准备包） | `interview-knowledge` | [sa2-interview-knowledge](skills/sa2-interview-knowledge/SKILL.md) |
 
 `sa2 skills` 的六个子命令在终端默认显示文本，通过管道或重定向到文件时仍输出单行 JSON。脚本和 Agent 可在子命令后加 `--json` 固定格式，即使在伪终端中也能读取原有的 `data` 或 `error`。加 `--human` 可强制输出文本。两个选项互斥，退出码保持不变。
 
