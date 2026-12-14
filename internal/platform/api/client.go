@@ -34,7 +34,8 @@ type Result struct {
 }
 
 type Client struct {
-	HTTP *http.Client
+	HTTP       *http.Client
+	BeforeCall func(method, path string) error
 }
 
 func NewHTTPClient() *http.Client {

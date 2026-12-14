@@ -30,6 +30,7 @@ type App struct {
 type options struct {
 	apiURL             *string
 	dev, version, help bool
+	skipPreflight      bool
 	command            Command
 	invocation         Invocation
 }
@@ -85,6 +86,13 @@ func (a App) Run(ctx context.Context, argv []string) int {
 		}
 		defer clear(result.AccessToken)
 		env.Identity, env.Token = result.Identity, result.AccessToken
+		if !opts.skipPreflight {
+			preflight, err := newPreflight(result.Identity.Roles)
+			if err != nil {
+				return a.failure(err)
+			}
+			env.API.BeforeCall = preflight
+		}
 	}
 	return a.result(execution.Run(ctx, env))
 }
@@ -94,6 +102,7 @@ func parseGlobal(argv []string) (options, []string, error) {
 	root := flag.NewFlagSet("sa2", flag.ContinueOnError)
 	root.SetOutput(io.Discard)
 	root.BoolVar(&opts.dev, "dev", false, "")
+	root.BoolVar(&opts.skipPreflight, "skip-preflight", false, "")
 	root.Func("api-url", "", func(value string) error { opts.apiURL = &value; return nil })
 	root.BoolVar(&opts.version, "version", false, "")
 	root.BoolVar(&opts.version, "v", false, "")

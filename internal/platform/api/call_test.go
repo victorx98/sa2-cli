@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -9,6 +10,20 @@ import (
 
 	"github.com/victorx98/sa2-cli/internal/testkit"
 )
+
+func TestCallPreflightRejectsBeforeTransport(t *testing.T) {
+	want := errors.New("preflight blocked")
+	client := Client{BeforeCall: func(method, path string) error {
+		if method != "GET" || path != "/api/example" {
+			t.Fatalf("unexpected request: %s %s", method, path)
+		}
+		return want
+	}}
+	err := client.Call(context.Background(), "https://fixture.invalid", []byte("test"), Call{Method: "GET", Path: "/api/example"}, nil)
+	if !errors.Is(err, want) {
+		t.Fatalf("got %v, want preflight error", err)
+	}
+}
 
 // The same verb can mean a read-only preview or an uncertain submission.
 // The policy must follow the caller's operation even for previously unknown routes.

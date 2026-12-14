@@ -81,6 +81,11 @@ func (c Client) Stream(ctx context.Context, origin string, access []byte, call C
 	if !strings.HasPrefix(path, "/api/") || strings.ContainsAny(path, "?#\\") {
 		return ErrInvalidRequest
 	}
+	if c.BeforeCall != nil {
+		if err := c.BeforeCall(method, path); err != nil {
+			return err
+		}
+	}
 	body := call.RawBody
 	if call.Body != nil {
 		if body != nil {
