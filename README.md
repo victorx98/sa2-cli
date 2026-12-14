@@ -11,6 +11,7 @@
 ```sh
 npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.1.tar.gz
 npx sa2 --help
+# npx sa2 --api-url http://localhost:8080 login --email '你的邮箱'
 ```
 
 也可从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。源码构建使用 `go.mod` 指定的 Go 版本。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
