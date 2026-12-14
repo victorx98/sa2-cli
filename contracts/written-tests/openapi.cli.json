@@ -1,0 +1,452 @@
+{
+  "components": {
+    "schemas": {
+      "CreateWrittenTestFolderDto": {
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "parentId": {
+            "description": "Parent folder id; null = root level",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "MoveWrittenTestFileDto": {
+        "properties": {
+          "folderId": {
+            "description": "Target folder id; null = root level",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "MoveWrittenTestFolderDto": {
+        "properties": {
+          "parentId": {
+            "description": "Target parent folder id; null = root level",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "RenameWrittenTestFileDto": {
+        "properties": {
+          "fileName": {
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileName"
+        ],
+        "type": "object"
+      },
+      "RenameWrittenTestFolderDto": {
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "MentorX backend OpenAPI specification",
+    "title": "MentorX API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/written-test-library/contents": {
+      "get": {
+        "operationId": "WrittenTestLibraryController_listContents",
+        "parameters": [
+          {
+            "description": "Folder id; null/omitted = root level",
+            "in": "query",
+            "name": "folderId",
+            "required": false,
+            "schema": {
+              "nullable": true,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List folders and files at one level",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/files": {
+      "post": {
+        "operationId": "WrittenTestLibraryController_uploadFile",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload a PDF file",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/files/{id}": {
+      "delete": {
+        "operationId": "WrittenTestLibraryController_deleteFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a file and remove its S3 object",
+        "tags": [
+          "Written Test Library"
+        ]
+      },
+      "patch": {
+        "operationId": "WrittenTestLibraryController_renameFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameWrittenTestFileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a file",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/files/{id}/download-url": {
+      "get": {
+        "operationId": "WrittenTestLibraryController_getFileDownloadUrl",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a presigned URL to open/download a file",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/files/{id}/move": {
+      "patch": {
+        "operationId": "WrittenTestLibraryController_moveFile",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveWrittenTestFileDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a file to another folder",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/folders": {
+      "post": {
+        "operationId": "WrittenTestLibraryController_createFolder",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWrittenTestFolderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a folder",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/folders/tree": {
+      "get": {
+        "operationId": "WrittenTestLibraryController_getFolderTree",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the full folder tree",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/folders/{id}": {
+      "delete": {
+        "operationId": "WrittenTestLibraryController_deleteFolder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete an empty folder",
+        "tags": [
+          "Written Test Library"
+        ]
+      },
+      "patch": {
+        "operationId": "WrittenTestLibraryController_renameFolder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RenameWrittenTestFolderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a folder",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/folders/{id}/move": {
+      "patch": {
+        "operationId": "WrittenTestLibraryController_moveFolder",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveWrittenTestFolderDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Move a folder under another parent",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    },
+    "/api/written-test-library/search": {
+      "get": {
+        "operationId": "WrittenTestLibraryController_searchFiles",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search files by name",
+        "tags": [
+          "Written Test Library"
+        ]
+      }
+    }
+  }
+}

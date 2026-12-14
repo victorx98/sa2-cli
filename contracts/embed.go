@@ -22,3 +22,6 @@ var StudentRecordsOpenAPI []byte
 
 //go:embed email/openapi.cli.json
 var EmailOpenAPI []byte
+
+//go:embed written-tests/openapi.cli.json
+var WrittenTestsOpenAPI []byte

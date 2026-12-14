@@ -81,6 +81,10 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-student-files", "student-files list --student-id " + id, app.Authenticated},
 		{"sa2-student-files", "student-files delete --student-id " + id + " --file-id " + id + " --out delete.plan", app.Authenticated},
 		{"sa2-recomm-letters", "recomm-letters bill --student-id " + id + " --letter-id " + id + " --contract-id " + id + " --mentor-id " + id + " --out bill.plan", app.Authenticated},
+		{"sa2-written-tests", "written-tests search --keyword Goldman", app.Authenticated},
+		{"sa2-written-tests", "written-tests contents --folder-id " + id, app.Authenticated},
+		{"sa2-written-tests", "written-tests folders move --folder-id " + id + " --to-root", app.Authenticated},
+		{"sa2-written-tests", "written-tests files delete --file-id " + id + " --confirm", app.Authenticated},
 	}
 	registry := commands.Registry()
 	covered := map[string]bool{}

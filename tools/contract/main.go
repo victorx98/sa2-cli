@@ -18,7 +18,7 @@ type operation struct {
 }
 
 func main() {
-	bundle := flag.String("bundle", "", "select the legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email or financial contract")
+	bundle := flag.String("bundle", "", "select the legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial or written-tests contract")
 	source := flag.String("source", "", "pinned upstream OpenAPI document")
 	check := flag.Bool("check", false, "check the committed snapshot")
 	runtime := flag.String("runtime", "", "compare the deployed API at this origin to the CLI snapshot (read only)")
@@ -31,7 +31,7 @@ func main() {
 }
 
 func execute(bundle, source string, check bool, runtime string) error {
-	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts", "contracts/gap-analysis", "contracts/placement", "contracts/student-documents", "contracts/student-records", "contracts/email", "contracts/financial"}
+	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts", "contracts/gap-analysis", "contracts/placement", "contracts/student-documents", "contracts/student-records", "contracts/email", "contracts/financial", "contracts/written-tests"}
 	switch bundle {
 	case "":
 		if source != "" {
@@ -54,9 +54,11 @@ func execute(bundle, source string, check bool, runtime string) error {
 	case "email":
 		directories = directories[7:8]
 	case "financial":
-		directories = directories[8:]
+		directories = directories[8:9]
+	case "written-tests":
+		directories = directories[9:]
 	default:
-		return errors.New("choose legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email or financial for -bundle")
+		return errors.New("choose legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial or written-tests for -bundle")
 	}
 	if runtime != "" {
 		if source != "" {
