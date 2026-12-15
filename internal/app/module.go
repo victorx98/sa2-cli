@@ -51,11 +51,13 @@ type Env struct {
 
 // Invocation captures the validated arguments. Local commands run before loading configuration.
 type Invocation struct {
-	Access         Access
-	APIURL         *string
-	ValidateOrigin func(string) error
-	Run            Handler
-	write          *writeRequest
+	Access           Access
+	InteractiveLogin bool
+	DesktopLogin     bool
+	APIURL           *string
+	ValidateOrigin   func(string) error
+	Run              Handler
+	write            *writeRequest
 }
 
 // SignedIn binds an existing command parser to execution with a renewed credential.

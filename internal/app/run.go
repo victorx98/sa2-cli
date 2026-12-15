@@ -9,6 +9,8 @@ import (
 	"os"
 	"strings"
 
+	"golang.org/x/term"
+
 	"github.com/victorx98/sa2-cli/internal/platform/api"
 	"github.com/victorx98/sa2-cli/internal/platform/clierr"
 	"github.com/victorx98/sa2-cli/internal/platform/config"
@@ -31,6 +33,7 @@ type App struct {
 type options struct {
 	apiURL             *string
 	dev, version, help bool
+	skipPreflight      bool
 	command            Command
 	invocation         Invocation
 	format             string
@@ -77,6 +80,9 @@ func (a App) Run(ctx context.Context, argv []string) int {
 			return a.failure(err)
 		}
 	}
+	if execution.DesktopLogin || (execution.InteractiveLogin && a.Err != nil && term.IsTerminal(int(a.Err.Fd()))) {
+		ctx = session.WithUserInteraction(ctx)
+	}
 	vault, locks, err := a.OpenSession(ctx)
 	if err != nil {
 		return a.failure(err)
@@ -90,6 +96,13 @@ func (a App) Run(ctx context.Context, argv []string) int {
 		}
 		defer clear(result.AccessToken)
 		env.Identity, env.Token = result.Identity, result.AccessToken
+		if !opts.skipPreflight {
+			preflight, err := newPreflight(result.Identity.Roles)
+			if err != nil {
+				return a.failure(err)
+			}
+			env.API.BeforeCall = preflight
+		}
 	}
 	return a.result(execution.Run(ctx, env))
 }
@@ -99,6 +112,7 @@ func parseGlobal(argv []string) (options, []string, error) {
 	root := flag.NewFlagSet("sa2", flag.ContinueOnError)
 	root.SetOutput(io.Discard)
 	root.BoolVar(&opts.dev, "dev", false, "")
+	root.BoolVar(&opts.skipPreflight, "skip-preflight", false, "")
 	root.Func("api-url", "", func(value string) error { opts.apiURL = &value; return nil })
 	root.BoolVar(&opts.version, "version", false, "")
 	root.BoolVar(&opts.version, "v", false, "")

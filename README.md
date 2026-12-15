@@ -4,16 +4,115 @@
 
 ## 安装与运行
 
-从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。在解压目录运行以下安装脚本，升级时重复执行即可。
+本地 API 的启动、8080 登录和 Agent 对话用法见[本地安装与使用指南](docs/local-install-and-use.md)。
 
-- Linux / macOS 运行 `sh install.sh`。
-- Windows PowerShell 运行 `.\install.ps1`。
+### 安装并初始化新项目
 
-脚本把 CLI 安装到当前用户的 `~/.local/bin`，默认同步内置技能到 `~/.agents/skills`。只安装 CLI 可追加 `--no-skills`，已有技能会保持原样。若命令目录不在 PATH 中，请按脚本提示添加。单独复制二进制文件不会安装技能。
+**第一步：安装 CLI。**macOS（Intel 或 Apple Silicon）和 Linux x86-64 可用下面的命令。脚本会查找最新正式 GitHub Release，识别平台、校验 SHA-256，并将 `sa2` 和同版本别名 `sa2-cli` 安装到 `~/.local/bin`。更新时重跑同一命令即可。
 
-也可以用 Go 1.27.4 从源码构建。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
+```sh
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash
+```
 
-发行归档支持 Linux、macOS 和 Windows 的 amd64（x86-64）版本。
+如果访问 GitHub 需要本地 7897 HTTP 代理，改用下面这条命令，让脚本和发行包下载都走代理：
+
+```sh
+env HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 \
+  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash'
+```
+
+需要固定版本时，可用 `v0.1.4/install.sh`；它默认安装 `v0.1.4`，不会修改 shell 配置，支持用 `SA2_INSTALL_DIR` 指定安装目录。
+
+Windows x64 不运行上面的 shell 安装脚本。在 PowerShell 中通过 npm 安装：
+
+```powershell
+npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.4.tar.gz
+```
+
+**第二步：确认运行的是新版本。**macOS/Linux 安装器会为后续启动的 zsh、bash 或 fish 配置 `PATH`。当前终端按所用 shell 运行对应命令；Windows 则使用 npm 的全局命令入口。如果系统中已有另一份 `sa2`，可用 `sa2-cli` 避免选到旧版本。
+
+macOS/Linux 的 bash 或 zsh：
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+command -v sa2-cli
+sa2-cli --version
+```
+
+macOS/Linux 的 fish：
+
+```fish
+fish_add_path --prepend $HOME/.local/bin
+which sa2-cli
+sa2-cli --version
+```
+
+Windows PowerShell：
+
+```powershell
+sa2-cli --version
+# 如提示找不到命令，先在当前 PowerShell 会话加入 npm 全局目录：
+$npmPrefix = npm prefix -g
+$env:Path = "$npmPrefix;$env:Path"
+sa2-cli --version
+```
+
+**第三步：进入要使用 SA2 的项目目录。**已有项目直接 `cd` 到其根目录；新项目可这样创建：
+
+```sh
+mkdir my-project
+cd my-project
+```
+
+**第四步：选择一种登录方式，并安装项目 Skills。**以下三条命令只执行符合你目标环境和登录方式的一条。邮箱登录会提示输入邮箱和密码，密码输入不会显示；飞书登录会打开授权页面。
+
+```sh
+# 线上 HTTPS：飞书登录
+sa2-cli --api-url https://sa2.mentorx.org config create-app --save --auth feishu
+
+# 线上 HTTPS：邮箱和密码登录
+sa2-cli --api-url https://sa2.mentorx.org config create-app --save --auth email
+
+# 本地 8080：邮箱和密码登录（本地 HTTP 不支持飞书登录）
+sa2-cli --api-url http://localhost:8080 config create-app --save --auth email
+```
+
+**第五步：验证。**`whoami` 只运行与第四步相同 API 地址的那一条；`ls` 会列出已安装到项目中的 Skills。
+
+```sh
+# 第四步使用线上 HTTPS 时
+sa2-cli --api-url https://sa2.mentorx.org whoami
+```
+
+```sh
+# 第四步使用本地 8080 时
+sa2-cli --api-url http://localhost:8080 whoami
+```
+
+```sh
+ls .agents/skills
+```
+
+项目内仍可通过公开 GitHub tag 安装 npm 包装层，无需在 npmjs.com 发布。npm 安装脚本会从同一 tag 的 Release 下载平台二进制并核对 SHA-256，并将缺少的 Skills 安装到当前项目的 `.agents/skills`。已有同名 Skills 不会被覆盖。直接安装可执行文件不会自动复制 Skills；可在项目目录运行 `sa2 config create-app --save` 完成登录和 Skills 初始化。
+
+```sh
+npm install --save-dev https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.4.tar.gz
+npm exec -- sa2 --help
+# npx sa2 --api-url http://localhost:8080 login --email '你的邮箱'
+```
+
+项目内安装后，从项目目录用 `npm exec -- sa2` 运行。全局安装可以让你在任意目录直接运行 `sa2`。
+
+```sh
+npm install --global https://github.com/victorx98/sa2-cli/archive/refs/tags/v0.1.4.tar.gz
+sa2 --help
+```
+
+全局安装由 npm 创建命令入口。若终端找不到 `sa2`，用 `npm prefix -g` 查看 npm 的全局安装前缀。macOS 和 Linux 将该前缀下的 `bin` 加入 `PATH`，Windows 将前缀目录本身加入 `PATH`。
+
+也可从发行页下载对应 macOS、Windows 或 Linux 的归档，核对 `checksums.txt` 后解压。源码构建使用 `go.mod` 指定的 Go 版本。在 macOS 上使用原生构建环境和 `CGO_ENABLED=1`，链接系统 Security framework。
+
+发行归档支持 Linux、Windows 的 amd64（x86-64），以及 macOS 的 amd64 和 arm64（Apple Silicon）。
 
 ```sh
 go build -trimpath -o sa2 ./cmd/sa2
@@ -21,6 +120,8 @@ go build -trimpath -o sa2 ./cmd/sa2
 ```
 
 Windows 源码构建使用 `go build -trimpath -o sa2.exe ./cmd/sa2`。
+
+如果下载的发行归档附带安装脚本，核对 `checksums.txt` 后解压。Linux 和 macOS 运行 `sh install.sh`，Windows PowerShell 运行 `.\install.ps1`。归档内的脚本默认同步内置技能到 `~/.agents/skills`，保留已有同名技能。只安装 CLI 可加 `--no-skills`。
 
 ## API 地址配置
 
@@ -66,9 +167,26 @@ sa2 login --email 'you@example.com' --password-stdin < "$SA2_PASSWORD_FILE"
 sa2 login --feishu
 ```
 
-本机 Agent 使用 `sa2 login --feishu --open-browser`。此选项在非交互终端也请求打开默认浏览器，并从命令输出中隐藏临时链接。启动失败返回 `BROWSER_UNAVAILABLE`，退出码为 1。Linux 需要图形桌面及 `xdg-open`。该选项仅适用于飞书登录。
+本机 Agent 可以用 `sa2 login --feishu --open-browser`。该选项会在没有交互终端时打开默认浏览器，临时链接也不会出现在命令输出中。Linux 需要图形桌面和 `xdg-open`。启动失败时返回 `BROWSER_UNAVAILABLE`。
+
+在新项目根目录，可用一条命令登录、保存 SA2 会话，并把内置 Skills 安装到 `.agents/skills`。本地 8080 使用账号密码：
+
+```sh
+sa2 --api-url http://localhost:8080 config create-app --save --auth email
+```
+
+线上 HTTPS 可选择飞书或账号密码：
+
+```sh
+sa2 --api-url https://sa2.mentorx.org config create-app --save --auth feishu
+sa2 --api-url https://sa2.mentorx.org config create-app --save --auth email
+```
+
+省略 `--auth` 时，HTTPS 地址会提示选择登录方式，本地环回 HTTP 地址会直接提示输入 SA2 邮箱和密码。此命令不会在飞书开放平台创建新应用；`create-app` 是便于记忆的项目初始化入口。已有同名 Skill 不会被覆盖。SA2 会话仍保存在系统凭证库中；如果凭证库不可用，该命令也会失败。
 
 飞书登录需要 HTTPS。CLI 打开同一域名上由 sa2-ui 提供的 `/auth/cli` 扫码页，收到授权码后向 sa2-api 的 `/api/auth/feishu/login` 换取会话。也可以在运行 CLI 的电脑上手动打开终端显示的链接。链接五分钟内有效，按 Ctrl+C 可取消。飞书登录沿用网页的员工账号检查。本地 HTTP 开发请使用 `sa2 --dev login --email EMAIL`。
+
+macOS 上，主动登录会为当前安装的 `sa2` 保存独立钥匙串条目，并验证后台可以读取。出现系统授权提示时，在本机终端确认即可。更换尚未正式签名的二进制后，可能需要重新登录一次。
 
 ### 查看当前身份
 
@@ -148,10 +266,14 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 
 按业务安装下表中的目录，每个目录可以单独复制或链接到 Agent 宿主。使用与可执行文件相同版本的技能包。
 
+npm 包包含完整 `skills/` 目录。项目内安装时自动把缺少的技能复制到 `.agents/skills`，保留已有同名技能。其他目标目录可用 `npx sa2-skills install --target <目录>` 手动安装；只有显式添加 `--force` 才会覆盖已有技能。全局安装或禁用 npm 安装脚本时不会自动复制技能。
+
 | 业务 | 命令入口 | 技能 |
 | --- | --- | --- |
 | 登录与身份 | `login`、`whoami`、`logout` | [sa2-shared](skills/sa2-shared/SKILL.md) |
-| 学生档案、服务记录、飞书群与长期导师 | `students`（`table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge`、`mentors`） | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
+| 学生档案、服务记录、飞书群与长期导师 | `students`（含 `list`、`table`、`profile`、`records`、`offers`、`incentives`、`feishu`、`ai-profile`、`merge`）、`students mentors` | [sa2-student-records](skills/sa2-student-records/SKILL.md) |
+| 导师资料、入驻与奖励 | `mentors` | [sa2-mentor-management](skills/sa2-mentor-management/SKILL.md) |
+| 蔓藤人才档案 | `talents` | [sa2-talent-pool](skills/sa2-talent-pool/SKILL.md) |
 | 一对一预约与跟进 | `sessions` | [sa2-sessions](skills/sa2-sessions/SKILL.md) |
 | 班课运营 | `classes` | [sa2-classes](skills/sa2-classes/SKILL.md) |
 | 顾问沟通课 | `comm-sessions` | [sa2-comm-sessions](skills/sa2-comm-sessions/SKILL.md) |
@@ -159,6 +281,9 @@ Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 orig
 | GAP 记录、评估、报告与模板 | `gap` | [sa2-gap-analysis](skills/sa2-gap-analysis/SKILL.md) |
 | 模拟面试与 AI 面试 | `interviews` | [sa2-mock-interviews](skills/sa2-mock-interviews/SKILL.md) |
 | 文件上传与下载 | `files` | [sa2-files](skills/sa2-files/SKILL.md) |
+| 顾问代投邮件 | `email` | [sa2-email](skills/sa2-email/SKILL.md) |
+| 财务结算与计费异常 | `finance` | [sa2-finance](skills/sa2-finance/SKILL.md) |
+| 导师申诉 | `appeals` | [sa2-appeals](skills/sa2-appeals/SKILL.md) |
 | 基础数据与服务类型 | `reference`、`service-types` | [sa2-settings](skills/sa2-settings/SKILL.md) |
 | 合同、学生权益与产品 SOP | `contracts`、`entitlements`、`products` | [sa2-contracts](skills/sa2-contracts/SKILL.md) |
 | 岗位、投递、面试登记、内推、BD/保岗、代投与岗位归档 | `jobs`、`applications`、`interview-registrations`、`referrals`、`bd`、`proxy`、`job-archive` | [sa2-placement](skills/sa2-placement/SKILL.md) |
@@ -212,18 +337,26 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
 
 主分支 CI 默认校验仓库内的 OpenAPI 快照。可配置 `SA2_API_READ_TOKEN` 核对私有 API 仓库的固定提交。 [OpenAPI 契约与凭据配置](./contracts/README.md)
 
-## 手动发布
+## 发布
+
+将 `package.json` 版本与发行 tag 对齐并推送 `v<version>` tag 后，CI 会在四个平台运行测试、构建发行归档，并在全部任务通过后创建 GitHub Release 和 `checksums.txt`。GitHub tag 安装不需要 npmjs.com 发布账号。将来如需在 npm registry 发布，拥有 `@mentorx` scope 权限的维护者可在检查 Release 附件后运行 `npm publish --access public`。
+
+### 手动发布备选流程
 
 发布前从仓库根目录运行 `go run ./tools/contract -runtime https://sa2.mentorx.org`（本地改用 `http://localhost:8094`）。检查只读取公开的 `/api/docs-json`，逐项比较 CLI 使用的操作、参数与关联数据结构，同时报告全部缺失和差异。源码快照仍用 `go run ./tools/contract -check` 验证。
 
 1. 确认目标提交的 CI 已通过，在预发布验证目标宿主的认证链路和峰值续期负载，再由维护者创建发行 tag。
-2. 在 GitHub Actions 对该 tag 手动运行 `CLI checks`，通过后下载三平台的 `sa2-*` 构建产物并将归档放入 `dist/`。也可在 Linux、macOS 和 Windows 的 amd64 环境中检出同一 tag，从仓库根目录用 Bash 生成归档。
+2. 确认 `package.json` 的版本与 tag 去掉前缀 `v` 后一致。在 GitHub Actions 对该 tag 手动运行 `CLI checks`，通过后下载四个平台的 `sa2-*` 构建产物并将归档放入 `dist/`。也可在对应平台环境中检出同一 tag，从仓库根目录用 Bash 生成归档。
 
    ```bash
    set -e
    sa2_version=$(git describe --tags --exact-match)
    sa2_os=$(go env GOOS)
-   test "$(go env GOARCH)" = amd64
+   sa2_arch=$(go env GOARCH)
+   case "$sa2_os-$sa2_arch" in
+     darwin-amd64|darwin-arm64|linux-amd64|windows-amd64) ;;
+     *) exit 1 ;;
+   esac
    sa2_binary=sa2
    sa2_cgo=0
    case "$sa2_os" in
@@ -236,10 +369,10 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    CGO_ENABLED="$sa2_cgo" go build -trimpath -ldflags "-X main.version=$sa2_version" -o "dist/$sa2_binary" ./cmd/sa2
    test "$(./dist/"$sa2_binary" --version | tr -d '\r')" = "$sa2_version"
    ./dist/"$sa2_binary" --help
-   SA2_VERSION="$sa2_version" SA2_PLATFORM="$sa2_os-amd64" sh scripts/package.sh
+   SA2_VERSION="$sa2_version" SA2_PLATFORM="$sa2_os-$sa2_arch" sh scripts/package.sh
    ```
 
-3. 将三个归档汇总到同一 tag 的 `dist/`，从仓库根目录生成 Skill 归档和校验和。
+3. 将四个归档汇总到同一 tag 的 `dist/`，从仓库根目录生成 Skill 归档和校验和。
 
    ```bash
    set -e
@@ -250,10 +383,10 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
      unzip -p dist/agent-cli-usage.zip "$skill/SKILL.md" | cmp - <(git show "HEAD:skills/$skill/SKILL.md")
    done
    cd dist
-   sha256sum "sa2_${sa2_version}_"{linux,darwin,windows}-amd64.tar.gz agent-cli-usage.zip > checksums.txt
+   sha256sum "sa2_${sa2_version}_"{linux-amd64,darwin-amd64,darwin-arm64,windows-amd64}.tar.gz agent-cli-usage.zip > checksums.txt
    ```
 
-   macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传三个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。
+   macOS 可将 `sha256sum` 替换为 `shasum -a 256`。在 GitHub Releases 手动选择该 tag，上传四个二进制归档、`agent-cli-usage.zip` 和 `checksums.txt`，核对附件后发布。若还要发布 npm registry，先确认 `@mentorx` scope 的发布权限，再运行 `npm publish --access public`。
 
 ## 一对一约课
 

@@ -18,7 +18,7 @@ type operation struct {
 }
 
 func main() {
-	bundle := flag.String("bundle", "", "select the legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial, written-tests or interview-knowledge contract")
+	bundle := flag.String("bundle", "", "select the legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial, monthly-reports, permissions, written-tests or interview-knowledge contract")
 	source := flag.String("source", "", "pinned upstream OpenAPI document")
 	check := flag.Bool("check", false, "check the committed snapshot")
 	runtime := flag.String("runtime", "", "compare the deployed API at this origin to the CLI snapshot (read only)")
@@ -31,7 +31,7 @@ func main() {
 }
 
 func execute(bundle, source string, check bool, runtime string) error {
-	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts", "contracts/gap-analysis", "contracts/placement", "contracts/student-documents", "contracts/student-records", "contracts/email", "contracts/financial", "contracts/written-tests", "contracts/interview-knowledge"}
+	directories := []string{"contracts", "contracts/classes", "contracts/student-contracts", "contracts/gap-analysis", "contracts/placement", "contracts/student-documents", "contracts/student-records", "contracts/email", "contracts/financial", "contracts/monthly-reports", "contracts/permissions", "contracts/written-tests", "contracts/interview-knowledge"}
 	switch bundle {
 	case "":
 		if source != "" {
@@ -55,12 +55,16 @@ func execute(bundle, source string, check bool, runtime string) error {
 		directories = directories[7:8]
 	case "financial":
 		directories = directories[8:9]
-	case "written-tests":
+	case "monthly-reports":
 		directories = directories[9:10]
+	case "permissions":
+		directories = directories[10:11]
+	case "written-tests":
+		directories = directories[11:12]
 	case "interview-knowledge":
-		directories = directories[10:]
+		directories = directories[12:13]
 	default:
-		return errors.New("choose legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial, written-tests or interview-knowledge for -bundle")
+		return errors.New("choose legacy, classes, student-contracts, gap-analysis, placement, student-documents, student-records, email, financial, monthly-reports, permissions, written-tests or interview-knowledge for -bundle")
 	}
 	if runtime != "" {
 		if source != "" {

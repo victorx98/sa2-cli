@@ -41,3 +41,19 @@ func TestBusinessErrorKeepsStructuredServerDetails(t *testing.T) {
 		t.Fatalf("unexpected output: %s", raw)
 	}
 }
+
+func TestBusinessErrorOutputsRestrictedFields(t *testing.T) {
+	problem := publicError(&api.BusinessError{Status: 403, Code: "FIELD_WRITE_FORBIDDEN", RestrictedFields: []string{"/sectionVisibility"}})
+	raw, err := json.Marshal(problem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var result map[string]any
+	if err := json.Unmarshal(raw, &result); err != nil {
+		t.Fatal(err)
+	}
+	paths := result["restrictedFields"].([]any)
+	if len(paths) != 1 || paths[0] != "/sectionVisibility" {
+		t.Fatalf("restricted fields lost: %s", raw)
+	}
+}

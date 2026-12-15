@@ -13,6 +13,7 @@ import (
 )
 
 var Module = app.Module{Commands: []app.Command{
+	setupCommand,
 	{
 		Path:     "login",
 		Overview: "  login --email EMAIL [--password-stdin]  Sign in using an email and password\n  login --feishu [--open-browser]        Scan with Feishu on this computer",
@@ -96,6 +97,8 @@ func parseLogin(argv []string) (app.Invocation, error) {
 			return inv, clierr.Argument
 		}
 	}
+	inv.InteractiveLogin = !*stdin
+	inv.DesktopLogin = *openBrowser
 	inv.Run = func(ctx context.Context, e app.Env) (any, error) {
 		return e.Credentials.SignIn(ctx, e.Origin, func() (api.Result, error) {
 			if *feishu {

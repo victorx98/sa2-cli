@@ -1,6 +1,6 @@
 module github.com/victorx98/sa2-cli
 
-go 1.27.4
+go 1.26.11
 
 require (
 	github.com/danieljoos/wincred v1.2.3

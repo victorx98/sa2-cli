@@ -11,7 +11,7 @@ description: 使用 SuperAcademy sa2 CLI 查询和维护学生档案：找学生
 
 | 用户的意图 | 读这份说明 |
 | --- | --- |
-| 找学生、名下学生列表、我的学生多维表（按条件筛选、看已保存的视图） | [找学生与多维表](references/students.md) |
+| 学生人数、找学生、名下学生列表、我的学生多维表（按条件筛选、看已保存的视图） | [找学生与多维表](references/students.md) |
 | 姓名、性别、学生状态、教育经历、目标岗位、求职国家、合作机构；AI 画像 | [学生资料与 AI 画像](references/profile.md) |
 | 联系方式、生日、时区、MBTI、登录邮箱、护照签证、求职偏好、第三人称介绍；服务记录、投递统计、费用、结案问卷、历史月报；Offer；服务激励 | [服务记录、Offer 与激励](references/service-records.md) |
 | 绑定或解绑学生飞书群，立即推送月报、海投周报、内推汇总 | [飞书群与 Mira 推送](references/feishu.md) |

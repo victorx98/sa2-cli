@@ -5,3 +5,4 @@ dist/
 /.contract-source/
 /sa2
 /sa2.exe
+/npm/bin/

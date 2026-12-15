@@ -12,7 +12,7 @@ func (r Registry) help(w io.Writer, command Command) {
 		fmt.Fprint(w, command.Help)
 		return
 	}
-	fmt.Fprint(w, `sa2 [--dev | --api-url ORIGIN] <command>
+	fmt.Fprint(w, `sa2 [--dev | --api-url ORIGIN] [--skip-preflight] <command>
 
 `)
 	for _, c := range r.ordered {
@@ -23,6 +23,7 @@ func (r Registry) help(w io.Writer, command Command) {
 	fmt.Fprint(w, `
   --dev                                 Use local sa2-api at `+config.DevelopmentOrigin+`
   --api-url ORIGIN                      Overrides SA2_API_URL and config.json
+  --skip-preflight                     Defer role checks to the API
   --help                                Show help
   --version                             Show the CLI version
 

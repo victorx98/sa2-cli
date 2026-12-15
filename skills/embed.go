@@ -10,6 +10,9 @@ import (
 //go:embed sa2-shared sa2-student-records sa2-sessions sa2-comm-sessions sa2-classes sa2-monthly-reports sa2-mock-interviews sa2-files sa2-settings sa2-mentor-management sa2-talent-pool sa2-contracts sa2-gap-analysis sa2-placement sa2-resumes sa2-recomm-letters sa2-student-files sa2-email sa2-finance sa2-appeals sa2-written-tests sa2-interview-knowledge
 var Guides embed.FS
 
+//go:embed sa2-* agent-cli-usage
+var Installable embed.FS
+
 type Alias struct {
 	Name, Source, Description string
 }

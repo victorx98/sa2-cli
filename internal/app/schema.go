@@ -2,15 +2,19 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/victorx98/sa2-cli/internal/platform/catalog"
 	"github.com/victorx98/sa2-cli/internal/platform/clierr"
 )
 
 const schemaHelp = `sa2 schema [COMMAND...]
+sa2 schema list [--service NAME]
+sa2 schema OPERATION_ID [--role ROLE]
 Describes the executable commands of this build as JSON, without signing in.
 Each command lists its usage lines and its confirmation mode:
   none  runs directly (this does not mean read-only)
@@ -29,6 +33,58 @@ func schemaCommand(r *Registry) Command {
 		Help:       schemaHelp,
 		Operations: map[string]Confirmation{"": Direct},
 		Parser: Parser{Parse: func(argv []string) (Invocation, error) {
+			if len(argv) > 0 && (argv[0] == "list" || strings.Contains(argv[0], "_") || strings.Contains(argv[0], ".")) {
+				service := ""
+				role := ""
+				if argv[0] == "list" {
+					if len(argv) == 3 && argv[1] == "--service" && argv[2] != "" {
+						service = argv[2]
+					} else if len(argv) != 1 {
+						return Invocation{}, clierr.Argument
+					}
+				} else if len(argv) == 3 && argv[1] == "--role" && argv[2] != "" {
+					role = argv[2]
+				} else if len(argv) != 1 {
+					return Invocation{}, clierr.Argument
+				}
+				return Invocation{Access: Local, Run: func(context.Context, Env) (any, error) {
+					operations, err := catalog.AccessOperations(service)
+					if err != nil {
+						return nil, err
+					}
+					if argv[0] == "list" {
+						return map[string]any{"operations": operations}, nil
+					}
+					for _, operation := range operations {
+						if operation.ID == argv[0] || operation.Key == argv[0] {
+							if role == "" {
+								return operation, nil
+							}
+							var access struct {
+								RolesAnyOf []string `json:"rolesAnyOf"`
+							}
+							_ = json.Unmarshal(operation.Access, &access)
+							allowed := len(access.RolesAnyOf) == 0 || slices.ContainsFunc(access.RolesAnyOf, func(item string) bool { return strings.EqualFold(item, role) })
+							fields := make(map[string]string)
+							for path, rule := range operation.Fields {
+								state := "visible"
+								if len(rule.VisibleRoles) > 0 && !slices.ContainsFunc(rule.VisibleRoles, func(item string) bool { return strings.EqualFold(item, role) }) {
+									state = "restricted"
+									if slices.ContainsFunc(rule.MaskedRoles, func(item string) bool { return strings.EqualFold(item, role) }) {
+										state = "masked"
+									}
+								}
+								if len(rule.WritableRoles) > 0 && !slices.ContainsFunc(rule.WritableRoles, func(item string) bool { return strings.EqualFold(item, role) }) {
+									state += ",notWritable"
+								}
+								fields[path] = state
+							}
+							return map[string]any{"operation": operation, "role": role, "roleAllowed": allowed, "fields": fields}, nil
+						}
+					}
+					return nil, clierr.New("INVALID_ARGUMENT", "No API operation matches this ID.", 2)
+				}}, nil
+			}
 			for _, arg := range argv {
 				if arg == "--help" || arg == "-h" {
 					return Invocation{}, flag.ErrHelp

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -9,6 +10,20 @@ import (
 
 	"github.com/victorx98/sa2-cli/internal/testkit"
 )
+
+func TestCallPreflightRejectsBeforeTransport(t *testing.T) {
+	want := errors.New("preflight blocked")
+	client := Client{BeforeCall: func(method, path string) error {
+		if method != "GET" || path != "/api/example" {
+			t.Fatalf("unexpected request: %s %s", method, path)
+		}
+		return want
+	}}
+	err := client.Call(context.Background(), "https://fixture.invalid", []byte("test"), Call{Method: "GET", Path: "/api/example"}, nil)
+	if !errors.Is(err, want) {
+		t.Fatalf("got %v, want preflight error", err)
+	}
+}
 
 // The same verb can mean a read-only preview or an uncertain submission.
 // The policy must follow the caller's operation even for previously unknown routes.
@@ -68,6 +83,14 @@ func TestCallKeepsServerStatusAndMessage(t *testing.T) {
 		if !errors.As(err, &server) || server.Status != 400 || server.Code != "API_ERROR" || server.Message != tc.want {
 			t.Fatalf("unexpected error: %#v", err)
 		}
+	}
+}
+
+func TestRejectionKeepsRestrictedFields(t *testing.T) {
+	err := (Call{Method: "PUT", Path: "/api/report"}).rejection(403, "/api/report", []byte(`{"code":"FIELD_WRITE_FORBIDDEN","message":"Restricted fields in request","restrictedFields":["/sectionVisibility"]}`))
+	var server *BusinessError
+	if !errors.As(err, &server) || server.Code != "FIELD_WRITE_FORBIDDEN" || len(server.RestrictedFields) != 1 || server.RestrictedFields[0] != "/sectionVisibility" {
+		t.Fatalf("restricted fields lost: %#v", err)
 	}
 }
 

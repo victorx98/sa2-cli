@@ -2,6 +2,8 @@
 
 ## 名下学生列表
 
+问「SA 里有多少个学生」时，运行 `sa2 students count`。结果是 SA 度量视图合同数据中的去重学生数，汇报时注明有合同的学生这一口径。无合同的学生不计入此数。接口访问权限由 SA 判断。
+
 ```sh
 sa2 students list --page 1 --page-size 50
 sa2 students table status-summary
