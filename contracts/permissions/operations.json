@@ -1,4 +1,5 @@
 [
+  { "method": "get", "path": "/api/mentors/{mentorId}/profile" },
   { "method": "get", "path": "/api/students/{studentId}/profile" },
   { "method": "put", "path": "/api/students/{studentId}/profile" },
   { "method": "get", "path": "/api/students/{studentId}/mentors" },

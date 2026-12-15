@@ -1,4 +1,6 @@
-# SA2 CLI v0.1.5-rc.1
+# SA2 CLI v0.1.5
+
+导师详情已纳入离线权限目录。用 `sa2 schema MentorProfileController_getProfile --role Counselor` 查看邮箱、内部备注和服务评分的可见性。
 
 macOS 主动登录会为当前安装的可执行文件保存独立钥匙串会话，并验证后台能重新读取。旧条目的信任列表无需手动修改。更换未正式签名的二进制后，可能需要重新登录一次。
 

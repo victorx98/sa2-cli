@@ -87,6 +87,50 @@ func TestSchemaShowsRoleViewForMonthlyReport(t *testing.T) {
 	}
 }
 
+func TestSchemaShowsRoleViewForMentorProfile(t *testing.T) {
+	r := schemaRegistry()
+	for _, tc := range []struct {
+		role    string
+		visible map[string]bool
+	}{
+		{"Counselor", map[string]bool{"/email": true, "/counselorNote": true, "/serviceRatings": true}},
+		{"Admin", map[string]bool{"/email": true, "/counselorNote": false, "/serviceRatings": true}},
+		{"Mentor", map[string]bool{"/email": false, "/counselorNote": false, "/serviceRatings": false}},
+	} {
+		t.Run(tc.role, func(t *testing.T) {
+			cmd, args, ok := r.Lookup([]string{"schema", "MentorProfileController_getProfile", "--role", tc.role})
+			if !ok {
+				t.Fatal("schema command missing")
+			}
+			inv, err := cmd.Parse(args)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if inv.Access != Local {
+				t.Fatal("mentor profile schema must run offline")
+			}
+			result, err := inv.Run(t.Context(), Env{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			view := result.(map[string]any)
+			if view["roleAllowed"] != true {
+				t.Fatalf("role should be allowed to call the operation: %#v", view)
+			}
+			fields := view["fields"].(map[string]string)
+			for field, visible := range tc.visible {
+				want := "restricted"
+				if visible {
+					want = "visible"
+				}
+				if fields[field] != want {
+					t.Errorf("%s = %q, want %q", field, fields[field], want)
+				}
+			}
+		})
+	}
+}
+
 func describeQuery(t *testing.T, r Registry, argv ...string) []groupSchema {
 	t.Helper()
 	cmd, rest, ok := r.Lookup(append([]string{"schema"}, argv...))
