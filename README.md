@@ -194,7 +194,7 @@ macOS 上，主动登录会为当前安装的 `sa2` 保存独立钥匙串条目�
 sa2 whoami
 ```
 
-每次执行都会尝试续期，成功后更新刷新令牌并返回用户 ID、邮箱和角色。续期结果不明时需要重新登录。
+CLI 复用仍有效的短期访问令牌，临近过期时再续期。`whoami` 返回用户 ID、邮箱和角色。续期结果不明时需要重新登录。
 
 ```json
 {"data":{"id":"8b93fc3c-c385-43fd-bf90-bfe24a6c7faa","email":"you@example.com","roles":["student"]}}
@@ -258,7 +258,7 @@ sa2 --version
 | Windows | 当前运行身份可访问 Credential Manager。通用凭据以本机范围持久化。 |
 | Linux | 当前用户可访问已解锁的、持久加密的默认 Secret Service 集合。CLI 通过当前用户的 Unix session bus 连接。 |
 
-刷新令牌只保存在系统凭据库。密码和访问令牌只由 CLI 在进程内存中处理。应用状态目录只保存空锁文件。凭据库未配置、锁定或拒绝访问时，命令返回 `CREDENTIAL_STORE_UNAVAILABLE`。Linux SSH、容器和 CI 宿主需要预配独立 OS 账户、该账户的 Unix session bus 及持久加密的默认集合。通过 `DBUS_SESSION_BUS_ADDRESS` 指定非标准的 `unix:path=` 地址。
+刷新令牌和缓存的短期访问令牌只保存在系统凭据库。密码由 CLI 在进程内存中处理。应用状态目录只保存空锁文件。凭据库未配置、锁定或拒绝访问时，命令返回 `CREDENTIAL_STORE_UNAVAILABLE`。Linux SSH、容器和 CI 宿主需要预配独立 OS 账户、该账户的 Unix session bus 及持久加密的默认集合。通过 `DBUS_SESSION_BUS_ADDRESS` 指定非标准的 `unix:path=` 地址。
 
 Go 版使用独立凭据命名空间。切换前在旧版对使用过的各 origin 执行 `logout`，再在 Go 版重新登录。回滚时用对应版本重新登录。
 
@@ -320,7 +320,7 @@ sa2 skills read sa2-sessions references/errors.md   # 读取技能正文或引�
 sa2 schema sessions plan create                     # 查看命令用法和提交方式（none、flag、plan）
 ```
 
-既有安装可以继续使用原来的技能名称和目录。用 `sa2 --version` 或 `sa2 --help` 核对安装，用 `sa2 --dev whoami` 查看本地 API 身份并轮换会话令牌。
+既有安装可以继续使用原来的技能名称和目录。用 `sa2 --version` 或 `sa2 --help` 核对安装，用 `sa2 --dev whoami` 查看本地 API 会话的身份。
 
 ## 开发
 

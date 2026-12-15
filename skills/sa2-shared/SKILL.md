@@ -31,7 +31,7 @@ description: 登录 SA、登录sa、登录 SA2 或登录 SuperAcademy 时使用�
 - **只有邮箱**：保留指定邮箱，在用户能操作的终端启动 `sa2 login --email "$SA2_ACCOUNT_EMAIL"`，请用户在隐藏提示中输入密码。若宿主无法提供可交互终端，给出填好邮箱的命令让用户在本机终端完成。不要要求在聊天里补发密码或自行改用扫码。
 - **没有提供账号密码**（如“帮我登录 SA”“登录 sa2”）或明确要求飞书扫码：执行 `sa2 login --feishu --open-browser`，保持进程运行，提示用户在本机浏览器用飞书扫码，等待结果，最长五分钟。不要转发临时链接。HTTP 开发环境不支持扫码，说明限制并保留原环境。
 - **登录结果**：仅在命令成功后依据返回的 `data` 简述邮箱和角色，无需追加身份查询。失败时说明原因，不自动切换账号、登录方式或环境，不展示原始凭据或令牌。
-- **查看当前账号**：执行 `sa2 whoami`。每次调用都会刷新并轮换令牌，只在需要查看身份时执行。
+- **查看当前账号**：执行 `sa2 whoami`。CLI 复用仍有效的短期会话，临近过期时才续期。
 - **退出登录**：执行 `sa2 logout`，只删除所选环境的本地凭据，重复运行仍成功。
 
 ## 执行任务
@@ -62,7 +62,8 @@ description: 登录 SA、登录sa、登录 SA2 或登录 SuperAcademy 时使用�
 | `1` | `CONFIG_ERROR` 时检查配置文件的 JSON 格式和访问权限。 `CREDENTIAL_STORE_UNAVAILABLE` 时检查宿主凭据库及当前运行身份。 `SESSION_BUSY` 时等当前命令结束后再尝试。 `API_UNAVAILABLE` 时检查 API 连通性。 `SESSION_STORAGE_ERROR`、`INVALID_API_RESPONSE` 或 `INTERNAL_ERROR` 时报告命令名、错误码及退出码。 |
 | `1` | `AUTH_TIMEOUT` 时告知扫码已超时。`BROWSER_UNAVAILABLE` 时检查桌面和默认浏览器，可由用户在本机终端手动运行 `sa2 login --feishu`。 `CALLBACK_UNAVAILABLE` 时检查本机环回接口能否监听。 |
 | `2` | `INVALID_ARGUMENT` 时核对 API origin、参数及密码输入模式。 |
-| `3` | `LOGIN_REQUIRED` 表示会话缺失或无法确认续期结果。任务已授权且凭据可用时重新登录。 `AUTH_REJECTED` 时核对账号权限及登录方式。 |
+| `3` | `LOGIN_REQUIRED` 表示会话缺失或已被 SA2 拒绝。任务已授权且凭据可用时重新登录。 `AUTH_REJECTED` 时核对账号权限及登录方式。 |
+| `1` | `SESSION_REFRESH_OUTCOME_UNKNOWN` 表示上一次续期结果不明。保留响应中的 `httpStatus` 和 `requestId` 供排查，并重新登录。 |
 | `130` | `CANCELLED`，结束当前操作。 |
 
 ## 通用业务错误（退出码 1）
