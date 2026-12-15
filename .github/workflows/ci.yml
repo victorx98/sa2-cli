@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: cli-release-${{ github.ref == 'refs/heads/main' && 'main' || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   npm-package:
     runs-on: ubuntu-24.04
@@ -17,9 +21,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Prepare automatic patch release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: node scripts/release-version.js
       - run: npm run test:npm
       - run: bash scripts/test-install.sh
       - run: test "v$(node -p 'require("./package.json").version')" = "$(sed -n 's/^version=${SA2_VERSION:-\(v[^}]*\)}$/\1/p' install.sh)"
@@ -40,9 +48,17 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare automatic patch release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        shell: bash
+        run: node scripts/release-version.js
       - name: Check formatting, contracts and skills
         shell: bash
         run: |
@@ -98,6 +114,7 @@ jobs:
           SA2_BINARY: sa2${{ matrix.suffix }}
           SA2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
         run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then SA2_VERSION="v$(node -p 'require("./package.json").version')"; fi
           mkdir -p dist
           go build -trimpath -ldflags "-X main.version=$SA2_VERSION" -o "dist/$SA2_BINARY" ./cmd/sa2
           test "$(./dist/"$SA2_BINARY" --version | tr -d '\r')" = "$SA2_VERSION"
@@ -108,6 +125,7 @@ jobs:
           SA2_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'dev' }}
           SA2_PLATFORM: ${{ matrix.platform }}
         run: |
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then SA2_VERSION="v$(node -p 'require("./package.json").version')"; fi
           sh scripts/package.sh
           mkdir dist/unpacked
           tar -xzf "dist/sa2_${SA2_VERSION}_${SA2_PLATFORM}.tar.gz" -C dist/unpacked
@@ -135,15 +153,15 @@ jobs:
           $status = & "$env:USERPROFILE\.local\bin\sa2.exe" skills status | ConvertFrom-Json
           if (!$status.data.skills -or ($status.data.skills | Where-Object state -ne current)) { throw 'Unexpected status' }
       - name: Upload release archive
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
         uses: actions/upload-artifact@v4
         with:
           name: sa2-${{ matrix.platform }}
-          path: dist/sa2_${{ github.ref_name }}_${{ matrix.platform }}.tar.gz
+          path: dist/sa2_*.tar.gz
           if-no-files-found: error
 
   release:
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || (github.ref == 'refs/heads/main' && github.event_name == 'push')
     needs: [test, npm-package]
     runs-on: ubuntu-24.04
     permissions:
@@ -152,6 +170,22 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare release commit and tag
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node scripts/release-version.js)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json install.sh
+          git commit -m "Release SA2 CLI $version"
+          git tag "$version"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "$version"
       - uses: actions/download-artifact@v4
         with:
           pattern: sa2-*
@@ -160,7 +194,8 @@ jobs:
       - name: Verify package version and prepare checksums
         shell: bash
         run: |
-          test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+          release_version="v$(node -p 'require("./package.json").version')"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$release_version" = "$GITHUB_REF_NAME"; fi
           test "$(find dist -name 'sa2_*.tar.gz' | wc -l | tr -d ' ')" = 4
           git archive --format=zip --output=dist/agent-cli-usage.zip HEAD:skills
           (cd dist && sha256sum sa2_*.tar.gz agent-cli-usage.zip > checksums.txt)
@@ -169,11 +204,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          release_flags=(--verify-tag --notes-file docs/release-notes.md)
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          release_version="v$(node -p 'require("./package.json").version')"
+          release_flags=(--verify-tag --generate-notes)
+          if [[ "$release_version" == *-* ]]; then
             release_flags+=(--prerelease)
           fi
-          gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/agent-cli-usage.zip dist/checksums.txt "${release_flags[@]}"
+          if gh release view "$release_version" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$release_version" dist/*.tar.gz dist/agent-cli-usage.zip dist/checksums.txt "${release_flags[@]}"
 
   upstream-contract:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
