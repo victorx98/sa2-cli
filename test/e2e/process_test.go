@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -99,6 +100,11 @@ func TestChildProcess(t *testing.T) {
 	if os.Getenv("SA2_TEST_TIMEOUT") == "1" {
 		client.Timeout = 500 * time.Millisecond
 	}
+	if os.Getenv("SA2_TEST_FAULT") == "dial" {
+		transport.DialContext = func(context.Context, string, string) (net.Conn, error) {
+			return nil, &net.OpError{Op: "dial", Net: "tcp", Err: errors.New("test connection refused")}
+		}
+	}
 	runner := app.App{Registry: commands.Registry(),
 		In: os.Stdin, Out: os.Stdout, Err: os.Stderr, Version: "test",
 		LoadConfig: func() (config.Settings, error) {
@@ -157,11 +163,13 @@ func (h harness) command(input, fault string, args ...string) *exec.Cmd {
 }
 
 type observation struct {
-	exit   int
-	data   json.RawMessage
-	code   string
-	stderr string
-	err    error
+	exit       int
+	data       json.RawMessage
+	code       string
+	httpStatus int
+	requestID  string
+	stderr     string
+	err        error
 }
 
 func observe(cmd *exec.Cmd) observation {
@@ -182,13 +190,16 @@ func observe(cmd *exec.Cmd) observation {
 	var result struct {
 		Data  json.RawMessage `json:"data"`
 		Error struct {
-			Code string `json:"code"`
+			Code       string `json:"code"`
+			HTTPStatus int    `json:"httpStatus"`
+			RequestID  string `json:"requestId"`
 		} `json:"error"`
 	}
 	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
 		return observation{err: err}
 	}
-	return observation{exit: exit, data: result.Data, code: result.Error.Code, stderr: stderr.String()}
+	return observation{exit: exit, data: result.Data, code: result.Error.Code, httpStatus: result.Error.HTTPStatus,
+		requestID: result.Error.RequestID, stderr: stderr.String()}
 }
 
 func (h harness) expect(cmd *exec.Cmd, exit int, code string) json.RawMessage {
@@ -476,6 +487,39 @@ func TestFeishuLoginCancellationStopsCallback(t *testing.T) {
 	}
 }
 
+func TestProcessReusesAccessTokenUntilRefreshWindow(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		expiresIn int
+		refreshes int32
+	}{
+		{"valid access token", 600, 0},
+		{"access token about to expire", 5, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var refreshes atomic.Int32
+			h := startHarness(t, func(w http.ResponseWriter, r *http.Request) {
+				expiresIn := tc.expiresIn
+				if r.URL.Path == "/api/auth/refresh" {
+					refreshes.Add(1)
+					expiresIn = 600
+				}
+				writeJSON(w, http.StatusOK, map[string]any{
+					"accessToken": mockAccess, "refreshToken": mockRefresh, "expiresIn": expiresIn,
+					"user": map[string]any{"id": "user-id", "roles": []map[string]string{{"enName": "student"}}},
+				})
+			})
+			h.login()
+			for range 2 {
+				h.expect(h.command("", "", "whoami"), 0, "")
+			}
+			if got := refreshes.Load(); got != tc.refreshes {
+				t.Fatalf("refreshes = %d, want %d", got, tc.refreshes)
+			}
+		})
+	}
+}
+
 func TestProcessRefreshFailure(t *testing.T) {
 	cases := []struct {
 		name, fault, code      string
@@ -485,8 +529,8 @@ func TestProcessRefreshFailure(t *testing.T) {
 		{name: "pending write", fault: "pending", code: "CREDENTIAL_STORE_UNAVAILABLE", exit: 1, requests: 0},
 		{name: "save", fault: "save", code: "CREDENTIAL_STORE_UNAVAILABLE", exit: 1, requests: 1},
 		{name: "unauthorized", status: 401, code: "LOGIN_REQUIRED", exit: 3, requests: 1},
-		{name: "server unavailable", status: 503, code: "LOGIN_REQUIRED", exit: 3, requests: 1},
-		{name: "timeout", timeout: true, code: "LOGIN_REQUIRED", exit: 3, requests: 1},
+		{name: "server unavailable", status: 503, code: "SESSION_REFRESH_OUTCOME_UNKNOWN", exit: 1, requests: 1},
+		{name: "timeout", timeout: true, code: "SESSION_REFRESH_OUTCOME_UNKNOWN", exit: 1, requests: 1},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -506,6 +550,7 @@ func TestProcessRefreshFailure(t *testing.T) {
 						t.Error("timed out request connection was not closed")
 					}
 				case test.status != 0:
+					w.Header().Set("X-Request-ID", "test-refresh-request")
 					w.WriteHeader(test.status)
 					fmt.Fprint(w, mockRefresh+"error")
 				default:
@@ -517,14 +562,42 @@ func TestProcessRefreshFailure(t *testing.T) {
 			if test.timeout {
 				cmd.Env = append(cmd.Env, "SA2_TEST_TIMEOUT=1")
 			}
-			h.expect(cmd, test.exit, test.code)
+			if test.status == 0 {
+				h.expect(cmd, test.exit, test.code)
+			} else {
+				got := observe(cmd)
+				if got.err != nil || got.exit != test.exit || got.code != test.code ||
+					got.httpStatus != test.status || got.requestID != "test-refresh-request" {
+					t.Fatalf("refresh error did not preserve safe diagnostics: %+v", got)
+				}
+			}
 			if test.requests > 0 {
-				h.expect(h.command("", "", "whoami"), 3, "LOGIN_REQUIRED")
+				if test.status == http.StatusUnauthorized {
+					h.expect(h.command("", "", "whoami"), 3, "LOGIN_REQUIRED")
+				} else {
+					h.expect(h.command("", "", "whoami"), 1, "SESSION_REFRESH_OUTCOME_UNKNOWN")
+				}
 			}
 			if observed := int(requests.Load()); observed != test.requests {
 				t.Fatalf("refresh attempts = %d, want %d", observed, test.requests)
 			}
 		})
+	}
+}
+
+func TestProcessRefreshCanRetryAfterDialFailure(t *testing.T) {
+	var refreshes atomic.Int32
+	h := startHarness(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/auth/refresh" {
+			refreshes.Add(1)
+		}
+		reply(w, mockRefresh+"1")
+	})
+	h.login()
+	h.expect(h.command("", "dial", "whoami"), 1, "API_UNAVAILABLE")
+	h.expect(h.command("", "", "whoami"), 0, "")
+	if got := refreshes.Load(); got != 1 {
+		t.Fatalf("refresh attempts = %d, want 1", got)
 	}
 }
 
@@ -563,7 +636,7 @@ func TestProcessInterruptedAfterSendingRefresh(t *testing.T) {
 	if err := cmd.Wait(); err == nil {
 		t.Fatal("killed command exited successfully")
 	}
-	h.expect(h.command("", "", "whoami"), 3, "LOGIN_REQUIRED")
+	h.expect(h.command("", "", "whoami"), 1, "SESSION_REFRESH_OUTCOME_UNKNOWN")
 	select {
 	case <-received:
 		t.Fatal("the next process replayed the previous refresh token")

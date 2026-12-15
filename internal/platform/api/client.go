@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"regexp"
 	"time"
 )
 
@@ -17,9 +18,21 @@ var (
 	ErrInvalidRequest  = errors.New("invalid request")
 	ErrUnavailable     = errors.New("API unavailable")
 	ErrInvalidResponse = errors.New("invalid authentication response")
+	ErrExchangeNotSent = errors.New("authentication request could not connect")
 )
 
 const maxResponseSize = 1 << 20
+
+var safeRequestID = regexp.MustCompile(`^[A-Za-z0-9._:-]{1,128}$`)
+
+type ExchangeError struct {
+	Cause     error
+	Status    int
+	RequestID string
+}
+
+func (e *ExchangeError) Error() string { return e.Cause.Error() }
+func (e *ExchangeError) Unwrap() error { return e.Cause }
 
 type Identity struct {
 	ID    string   `json:"id"`
@@ -29,6 +42,7 @@ type Identity struct {
 
 type Result struct {
 	AccessToken  []byte `json:"-"`
+	ExpiresAt    time.Time
 	Identity     Identity
 	RefreshToken []byte
 }
@@ -61,16 +75,26 @@ func (c Client) Exchange(ctx context.Context, url string, input any) (Result, er
 	}
 	defer res.Body.Close()
 
+	var cause error
 	switch res.StatusCode {
 	case http.StatusOK:
-		return decodeSession(res.Body)
+		result, err := decodeSession(res.Body)
+		if err == nil {
+			return result, nil
+		}
+		cause = err
 	case http.StatusBadRequest:
-		return Result{}, ErrInvalidRequest
+		cause = ErrInvalidRequest
 	case http.StatusUnauthorized, http.StatusForbidden:
-		return Result{}, ErrRejected
+		cause = ErrRejected
 	default:
-		return Result{}, ErrUnavailable
+		cause = ErrUnavailable
 	}
+	requestID := res.Header.Get("X-Request-ID")
+	if !safeRequestID.MatchString(requestID) {
+		requestID = ""
+	}
+	return Result{}, &ExchangeError{Cause: cause, Status: res.StatusCode, RequestID: requestID}
 }
 
 func (c Client) post(ctx context.Context, url string, input any) (*http.Response, error) {
@@ -88,6 +112,10 @@ func (c Client) post(ctx context.Context, url string, input any) (*http.Response
 	req.Header.Set("Cache-Control", "no-store")
 	res, err := c.HTTP.Do(req)
 	if err != nil {
+		var connection *net.OpError
+		if errors.As(err, &connection) && connection.Op == "dial" {
+			return nil, errors.Join(ErrUnavailable, ErrExchangeNotSent)
+		}
 		return nil, ErrUnavailable
 	}
 	return res, nil
@@ -102,6 +130,7 @@ func decodeSession(body io.Reader) (Result, error) {
 	var response struct {
 		AccessToken  string `json:"accessToken"`
 		RefreshToken string `json:"refreshToken"`
+		ExpiresIn    int64  `json:"expiresIn"`
 		User         struct {
 			ID    string  `json:"id"`
 			Email *string `json:"email"`
@@ -119,9 +148,14 @@ func decodeSession(body io.Reader) (Result, error) {
 			roles = append(roles, role.Name)
 		}
 	}
+	var expiresAt time.Time
+	if response.ExpiresIn > 0 {
+		expiresAt = time.Now().Add(time.Duration(min(response.ExpiresIn, 3600)) * time.Second)
+	}
 	return Result{
 		Identity:     Identity{ID: response.User.ID, Email: response.User.Email, Roles: roles},
 		RefreshToken: []byte(response.RefreshToken),
 		AccessToken:  []byte(response.AccessToken),
+		ExpiresAt:    expiresAt,
 	}, nil
 }
