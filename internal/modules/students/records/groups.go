@@ -42,7 +42,7 @@ var profileGroup = &group{
 	specs: map[string]*spec{
 		"get": {method: get, path: profile},
 		"update": {method: put, path: profile, write: true, input: jsonInput, read: profile,
-			note: "Changes only the sections and fields in the body. counselorRoles reassigns the counselors on the student's contracts."},
+			note: "Changes only the sections and fields in the body. counselorRoles reassigns the counselors on the student's contracts. Only administrators can change nameZh or nameEn."},
 		"countries": {method: patch, path: profile + "/job-seeking-countries", write: true, input: jsonInput, read: profile,
 			note: "Replaces the student's job-seeking countries and regions."},
 		"add-job-title": {method: put, path: profile + "/job-titles/{jobTitleId}", write: true, read: profile},

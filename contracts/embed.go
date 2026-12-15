@@ -31,3 +31,9 @@ var MonthlyReportsOpenAPI []byte
 
 //go:embed permissions/openapi.cli.json
 var PermissionsOpenAPI []byte
+
+//go:embed written-tests/openapi.cli.json
+var WrittenTestsOpenAPI []byte
+
+//go:embed interview-knowledge/openapi.cli.json
+var InterviewKnowledgeOpenAPI []byte

@@ -1,0 +1,54 @@
+[
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/application-uploads"
+  },
+  {
+    "method": "post",
+    "path": "/api/interview-knowledge/applications/{id}/prep-packs"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/applications/{id}/prep-packs/latest"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/experiences"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/experiences/{id}"
+  },
+  {
+    "method": "post",
+    "path": "/api/interview-knowledge/exports"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/facets"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/materials"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/materials/{id}"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/questions"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/sources"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/sources/{id}/media-url"
+  },
+  {
+    "method": "get",
+    "path": "/api/interview-knowledge/students/{id}/weaknesses"
+  }
+]

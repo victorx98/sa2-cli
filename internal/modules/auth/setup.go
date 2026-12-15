@@ -44,7 +44,7 @@ func parseSetup(argv []string) (app.Invocation, error) {
 				return api.Result{}, err
 			}
 			if method == "feishu" {
-				code, err := waitForFeishuCode(ctx, e.Origin, e.Err)
+				code, err := waitForFeishuCode(ctx, e.Origin, e.Err, false)
 				if err != nil {
 					return api.Result{}, err
 				}

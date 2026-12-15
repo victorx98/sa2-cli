@@ -12,6 +12,7 @@ import (
 	"github.com/victorx98/sa2-cli/internal/modules/finance"
 	"github.com/victorx98/sa2-cli/internal/modules/gap"
 	"github.com/victorx98/sa2-cli/internal/modules/guides"
+	"github.com/victorx98/sa2-cli/internal/modules/interviewknowledge"
 	"github.com/victorx98/sa2-cli/internal/modules/mockinterviews"
 	"github.com/victorx98/sa2-cli/internal/modules/placement"
 	"github.com/victorx98/sa2-cli/internal/modules/recommletters"
@@ -22,6 +23,7 @@ import (
 	"github.com/victorx98/sa2-cli/internal/modules/studentfiles"
 	"github.com/victorx98/sa2-cli/internal/modules/students"
 	"github.com/victorx98/sa2-cli/internal/modules/talents"
+	"github.com/victorx98/sa2-cli/internal/modules/writtentests"
 )
 
 func Registry() app.Registry {
@@ -45,5 +47,7 @@ func Registry() app.Registry {
 		resumes.Module,
 		recommletters.Module,
 		studentfiles.Module,
+		writtentests.Module,
+		interviewknowledge.Module,
 	)
 }

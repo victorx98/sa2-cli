@@ -16,6 +16,8 @@ type Command struct {
 	// Overview is the entry in the public root help, including alignment and line breaks.
 	Overview string
 	Help     string
+	// Human enables terminal output and --human/--json for this command.
+	Human func(any) string
 	Parser
 }
 
@@ -38,6 +40,7 @@ const (
 )
 
 type Env struct {
+	Version     string
 	API         api.Client
 	Origin      string
 	Identity    api.Identity
@@ -50,6 +53,7 @@ type Env struct {
 type Invocation struct {
 	Access           Access
 	InteractiveLogin bool
+	DesktopLogin     bool
 	APIURL           *string
 	ValidateOrigin   func(string) error
 	Run              Handler

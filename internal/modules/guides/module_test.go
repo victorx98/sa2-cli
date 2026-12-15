@@ -42,7 +42,7 @@ func TestListStartsWithTheSharedSkill(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	list := out.(map[string]any)["skills"].([]Skill)
+	list := out.(catalog).Skills
 	if len(list) != 2 || list[0].Name != Base || list[0].Description != "先读这里。" {
 		t.Fatalf("listed %+v", list)
 	}

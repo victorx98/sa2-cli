@@ -20,7 +20,16 @@ const Base = "sa2-shared"
 
 const Help = `sa2 skills list
 sa2 skills read NAME [FILE]
-Lists or prints the agent skills bundled with this executable as JSON, without signing in.
+sa2 skills install
+sa2 skills update
+sa2 skills status
+sa2 skills uninstall
+Output defaults to text in a terminal and JSON in pipes and files.
+Append --json for scripts or --human for text (raw Markdown for read).
+
+Manage bundled skills offline in ~/.agents/skills. Install and update sync the
+bundled version. Uninstall removes managed skills. Local edits and unmanaged
+directories are preserved. Status is read-only. List and read use embedded files.
 Read sa2-shared first, then the skill for the business. FILE is a path inside the
 skill, such as references/booking.md; it defaults to SKILL.md.
 `
@@ -30,12 +39,19 @@ var Module = New(skills.Guides)
 // New serves the skills in guides, one directory per skill with a SKILL.md.
 func New(guides fs.FS) app.Module {
 	return app.Module{Commands: []app.Command{{
-		Path:       "skills",
-		Overview:   "  skills list | read NAME [FILE]        Read the agent skills bundled with this version",
-		Help:       Help,
-		Operations: map[string]app.Confirmation{"list": app.Direct, "read": app.Direct},
-		Parser:     app.Parser{Parse: func(argv []string) (app.Invocation, error) { return parse(guides, argv) }},
+		Path:     "skills",
+		Overview: "  skills list | read | install | update | status | uninstall    Manage agent skills offline",
+		Help:     Help,
+		Human:    human,
+		Operations: map[string]app.Confirmation{"list": app.Direct, "read": app.Direct,
+			"install": app.Direct, "update": app.Direct, "status": app.Direct, "uninstall": app.Direct},
+		Parser: app.Parser{Parse: func(argv []string) (app.Invocation, error) { return parse(guides, argv) }},
 	}}}
+}
+
+type catalog struct {
+	ReadFirst string  `json:"readFirst"`
+	Skills    []Skill `json:"skills"`
 }
 
 type Skill struct {
@@ -63,13 +79,21 @@ func parse(guides fs.FS, argv []string) (app.Invocation, error) {
 	local := func(result any) app.Invocation {
 		return app.Invocation{Access: app.Local, Run: func(context.Context, app.Env) (any, error) { return result, nil }}
 	}
+	if len(argv) == 1 {
+		switch argv[0] {
+		case "install", "update", "status", "uninstall":
+			return app.Invocation{Access: app.Local, Run: func(_ context.Context, env app.Env) (any, error) {
+				return manage(guides, argv[0], env.Version)
+			}}, nil
+		}
+	}
 	switch {
 	case argv[0] == "list" && len(argv) == 1:
 		list, err := List(guides)
 		if err != nil {
 			return app.Invocation{}, err
 		}
-		return local(map[string]any{"readFirst": Base, "skills": list}), nil
+		return local(catalog{Base, list}), nil
 	case argv[0] == "read" && (len(argv) == 2 || len(argv) == 3):
 		file := "SKILL.md"
 		if len(argv) == 3 {
@@ -128,7 +152,7 @@ func Read(guides fs.FS, name, file string) (Document, error) {
 	full := path.Join(name, file)
 	info, err := fs.Stat(guides, full)
 	if !fs.ValidPath(file) || strings.Contains(file, `\`) || err != nil || !info.Mode().IsRegular() {
-		return Document{}, clierr.New("INVALID_ARGUMENT", "This skill has no such file. Run sa2 skills read NAME to see its files.", 2)
+		return Document{}, clierr.New("INVALID_ARGUMENT", "This skill has no such file. Run sa2 skills read NAME --json to see its files.", 2)
 	}
 	raw, err := fs.ReadFile(guides, full)
 	if err != nil {

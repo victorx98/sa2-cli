@@ -4,6 +4,13 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+	"unicode"
+
+	"golang.org/x/term"
 
 	"github.com/victorx98/sa2-cli/internal/platform/api"
 	"github.com/victorx98/sa2-cli/internal/platform/clierr"
@@ -11,9 +18,20 @@ import (
 	"github.com/victorx98/sa2-cli/internal/platform/session"
 )
 
+func isTerminal(w io.Writer) bool {
+	f, ok := w.(*os.File)
+	return ok && term.IsTerminal(int(f.Fd()))
+}
+
 func (a App) result(data any, err error) int {
 	if err != nil {
 		return a.failure(err)
+	}
+	if a.human != nil {
+		if _, err := io.WriteString(a.Out, a.human(data)); err != nil {
+			return 1
+		}
+		return 0
 	}
 	if err := json.NewEncoder(a.Out).Encode(struct {
 		Data any `json:"data"`
@@ -25,6 +43,15 @@ func (a App) result(data any, err error) int {
 
 func (a App) failure(err error) int {
 	problem := publicError(err)
+	if a.human != nil {
+		fmt.Fprintf(a.Out, "Error [%s] %s\n", problem.Code, strings.Map(func(r rune) rune {
+			if unicode.IsControl(r) {
+				return ' '
+			}
+			return r
+		}, problem.Message))
+		return problem.Exit
+	}
 	_ = json.NewEncoder(a.Out).Encode(struct {
 		Error *clierr.Error `json:"error"`
 	}{problem})

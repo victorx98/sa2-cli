@@ -22,6 +22,7 @@ type App struct {
 	Registry    Registry
 	In          *os.File
 	Out         io.Writer
+	human       func(any) string
 	Err         *os.File
 	Version     string
 	LoadConfig  func() (config.Settings, error)
@@ -35,10 +36,14 @@ type options struct {
 	skipPreflight      bool
 	command            Command
 	invocation         Invocation
+	format             string
 }
 
 func (a App) Run(ctx context.Context, argv []string) int {
 	opts, err := a.Registry.parse(argv)
+	if opts.command.Human != nil && (opts.format == "--human" || (opts.format == "" && isTerminal(a.Out))) {
+		a.human = opts.command.Human
+	}
 	if err != nil {
 		return a.failure(err)
 	}
@@ -52,7 +57,7 @@ func (a App) Run(ctx context.Context, argv []string) int {
 		return 0
 	}
 	execution := opts.invocation
-	env := Env{In: a.In, Err: a.Err, API: a.API}
+	env := Env{Version: a.Version, In: a.In, Err: a.Err, API: a.API}
 	if execution.Access == Local {
 		return a.result(execution.Run(ctx, env))
 	}
@@ -75,7 +80,7 @@ func (a App) Run(ctx context.Context, argv []string) int {
 			return a.failure(err)
 		}
 	}
-	if execution.InteractiveLogin && a.Err != nil && term.IsTerminal(int(a.Err.Fd())) {
+	if execution.DesktopLogin || (execution.InteractiveLogin && a.Err != nil && term.IsTerminal(int(a.Err.Fd()))) {
 		ctx = session.WithUserInteraction(ctx)
 	}
 	vault, locks, err := a.OpenSession(ctx)
@@ -151,6 +156,21 @@ func (r Registry) parseCommand(opts *options, args []string) error {
 		return clierr.Argument
 	}
 	opts.command = cmd
+	if cmd.Human != nil {
+		args := make([]string, 0, len(rest))
+		for _, arg := range rest {
+			if arg != "--human" && arg != "--json" {
+				args = append(args, arg)
+				continue
+			}
+			if opts.format != "" {
+				opts.format = "--json"
+				return clierr.New("INVALID_ARGUMENT", "Choose only one output flag: --human or --json.", 2)
+			}
+			opts.format = arg
+		}
+		rest = args
+	}
 	invocation, err := cmd.Parse(rest)
 	opts.invocation = invocation
 	if invocation.APIURL != nil {

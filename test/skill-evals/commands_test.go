@@ -23,6 +23,10 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-finance", "finance settlements batch-mark-paid --month 2026-11 --input batch.json --out batch.plan", app.Authenticated},
 		{"sa2-appeals", "appeals approve --plan approve.plan --confirm", app.Authenticated},
 		{"sa2-shared", "login --feishu", app.CredentialStore},
+		{"sa2-shared", "login --feishu --open-browser", app.CredentialStore},
+		{"sa2-shared", "login --email 243099926@qq.com", app.CredentialStore},
+		{"sa2-shared", "login --email 243099926@qq.com --password-stdin", app.CredentialStore},
+		{"sa2-shared", "logout", app.CredentialStore},
 		{"sa2-shared", "schema sessions plan create", app.Local},
 		{"sa2-email", "email inbox list --is-read false", app.Authenticated},
 		{"sa2-email", "email reply --plan reply.plan --confirm", app.Authenticated},
@@ -77,6 +81,14 @@ func TestBusinessGuideCommands(t *testing.T) {
 		{"sa2-student-files", "student-files list --student-id " + id, app.Authenticated},
 		{"sa2-student-files", "student-files delete --student-id " + id + " --file-id " + id + " --out delete.plan", app.Authenticated},
 		{"sa2-recomm-letters", "recomm-letters bill --student-id " + id + " --letter-id " + id + " --contract-id " + id + " --mentor-id " + id + " --out bill.plan", app.Authenticated},
+		{"sa2-written-tests", "written-tests search --keyword Goldman", app.Authenticated},
+		{"sa2-written-tests", "written-tests contents --folder-id " + id, app.Authenticated},
+		{"sa2-written-tests", "written-tests folders move --folder-id " + id + " --to-root", app.Authenticated},
+		{"sa2-written-tests", "written-tests files delete --file-id " + id + " --confirm", app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge questions --companies Google --question-types coding", app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge prep-pack --application-id " + id + " --target-round first_interview", app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge generate-prep-pack --application-id " + id, app.Authenticated},
+		{"sa2-interview-knowledge", "interview-knowledge schema --operation export", app.Local},
 	}
 	registry := commands.Registry()
 	covered := map[string]bool{}

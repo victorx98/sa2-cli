@@ -8,17 +8,17 @@
 
 ### 安装并初始化新项目
 
-**第一步：安装 CLI。**macOS（Intel 或 Apple Silicon）和 Linux x86-64 可使用下面的无版本号命令。当前安装脚本位于 `20261214` 分支，会查找最新正式 GitHub Release，识别平台、校验 SHA-256，并将 `sa2` 和同版本别名 `sa2-cli` 安装到 `~/.local/bin`。以后更新时重跑同一命令即可。
+**第一步：安装 CLI。**macOS（Intel 或 Apple Silicon）和 Linux x86-64 可用下面的命令。脚本会查找最新正式 GitHub Release，识别平台、校验 SHA-256，并将 `sa2` 和同版本别名 `sa2-cli` 安装到 `~/.local/bin`。更新时重跑同一命令即可。
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/20261214/install | bash
+curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash
 ```
 
 如果访问 GitHub 需要本地 7897 HTTP 代理，改用下面这条命令，让脚本和发行包下载都走代理：
 
 ```sh
 env HTTPS_PROXY=http://127.0.0.1:7897 HTTP_PROXY=http://127.0.0.1:7897 \
-  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/20261214/install | bash'
+  bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/main/install | bash'
 ```
 
 需要固定版本时，可用 `v0.1.4/install.sh`；它默认安装 `v0.1.4`，不会修改 shell 配置，支持用 `SA2_INSTALL_DIR` 指定安装目录。
@@ -121,6 +121,8 @@ go build -trimpath -o sa2 ./cmd/sa2
 
 Windows 源码构建使用 `go build -trimpath -o sa2.exe ./cmd/sa2`。
 
+如果下载的发行归档附带安装脚本，核对 `checksums.txt` 后解压。Linux 和 macOS 运行 `sh install.sh`，Windows PowerShell 运行 `.\install.ps1`。归档内的脚本默认同步内置技能到 `~/.agents/skills`，保留已有同名技能。只安装 CLI 可加 `--no-skills`。
+
 ## API 地址配置
 
 普通命令默认通过生产站点 `https://sa2.mentorx.org` 的反向代理访问 `/api/...`。首次运行普通命令时，CLI 会在当前用户的配置目录下创建 `sa2-cli/config.json`，之后可编辑该文件修改默认 API 地址。
@@ -143,6 +145,10 @@ Windows 源码构建使用 `go build -trimpath -o sa2.exe ./cmd/sa2`。
 
 ## 命令示例
 
+### 通过 Agent 登录
+
+安装技能后，刷新宿主的技能列表或新开会话。对 Agent 说“帮我登录 SA”即可请求飞书扫码。指定邮箱时，Agent 会保留邮箱并引导你通过隐藏输入提供密码。宿主支持安全输入通道且已提供完整凭据时，可直接使用邮箱密码登录。请勿在聊天中粘贴密码。说“查看当前 SA 账号”或“退出 SA 登录”可以查询身份或退出。
+
 ### 邮箱登录
 
 ```sh
@@ -160,6 +166,8 @@ sa2 login --email 'you@example.com' --password-stdin < "$SA2_PASSWORD_FILE"
 ```sh
 sa2 login --feishu
 ```
+
+本机 Agent 可以用 `sa2 login --feishu --open-browser`。该选项会在没有交互终端时打开默认浏览器，临时链接也不会出现在命令输出中。Linux 需要图形桌面和 `xdg-open`。启动失败时返回 `BROWSER_UNAVAILABLE`。
 
 在新项目根目录，可用一条命令登录、保存 SA2 会话，并把内置 Skills 安装到 `.agents/skills`。本地 8080 使用账号密码：
 
@@ -282,14 +290,27 @@ npm 包包含完整 `skills/` 目录。项目内安装时自动把缺少的技�
 | 学生简历库 | `resumes` | [sa2-resumes](skills/sa2-resumes/SKILL.md) |
 | 学生推荐信 | `recomm-letters` | [sa2-recomm-letters](skills/sa2-recomm-letters/SKILL.md) |
 | 学生文件与服务文档 | `student-files` | [sa2-student-files](skills/sa2-student-files/SKILL.md) |
+| 笔试题库 | `written-tests`（`folders`、`files`） | [sa2-written-tests](skills/sa2-written-tests/SKILL.md) |
+| 面经资料库（只读，可生成面试准备包） | `interview-knowledge` | [sa2-interview-knowledge](skills/sa2-interview-knowledge/SKILL.md) |
 
-在 macOS 或 Linux 上，可从仓库根目录把所需目录链接到本地 Codex。例如，安装一对一课与身份工作流可以执行以下命令。
+`sa2 skills` 的六个子命令在终端默认显示文本，通过管道或重定向到文件时仍输出单行 JSON。脚本和 Agent 可在子命令后加 `--json` 固定格式，即使在伪终端中也能读取原有的 `data` 或 `error`。加 `--human` 可强制输出文本。两个选项互斥，退出码保持不变。
 
 ```sh
-mkdir -p "$HOME/.agents/skills"
-ln -s "$PWD/skills/sa2-shared" "$HOME/.agents/skills/sa2-shared"
-ln -s "$PWD/skills/sa2-sessions" "$HOME/.agents/skills/sa2-sessions"
+sa2 skills status                    # 终端显示状态表和汇总
+sa2 skills status --json             # 始终输出 JSON
+sa2 skills read sa2-shared --human > guide.md
 ```
+
+已单独安装 CLI 时，使用以下离线命令管理当前用户的技能。安装后按宿主要求刷新技能列表或开启新会话。
+
+```sh
+sa2 skills install     # 安装或同步全部内置业务技能
+sa2 skills status      # 只读，显示 CLI 版本、安装版本和各目录状态
+sa2 skills update      # 与 install 相同，使用当前二进制内置版本
+sa2 skills uninstall   # 仅卸载本工具管理且内容未改动的技能
+```
+
+每个受管目录用 `.sa2-cli.json` 记录版本与 SHA-256 摘要。同步会补齐缺失项（missing）、更新版本或内容过期项（outdated）、清理已下架项（retired），保留最新项（current）。手动新增、删除或修改文件的目录（modified）以及符号链接、无有效管理记录的目录（unmanaged）会跳过。请核对返回的状态，若要改为 CLI 管理，先将冲突目录备份并移出技能目录，再执行安装。旧版兼容名称不会重复安装。独立 ZIP 供需要手动部署的宿主使用。
 
 可执行文件也内置了同版本的技能和命令说明，两者都离线运行，不需要登录。宿主不能安装技能目录时，Agent 可以直接读取。
 
@@ -348,7 +369,7 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
    CGO_ENABLED="$sa2_cgo" go build -trimpath -ldflags "-X main.version=$sa2_version" -o "dist/$sa2_binary" ./cmd/sa2
    test "$(./dist/"$sa2_binary" --version | tr -d '\r')" = "$sa2_version"
    ./dist/"$sa2_binary" --help
-   tar -czf "dist/sa2_${sa2_version}_${sa2_os}-${sa2_arch}.tar.gz" -C dist "$sa2_binary"
+   SA2_VERSION="$sa2_version" SA2_PLATFORM="$sa2_os-$sa2_arch" sh scripts/package.sh
    ```
 
 3. 将四个归档汇总到同一 tag 的 `dist/`，从仓库根目录生成 Skill 归档和校验和。
