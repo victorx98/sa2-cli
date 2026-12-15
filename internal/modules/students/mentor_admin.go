@@ -292,4 +292,16 @@ func mentorAdmin(ctx context.Context, e app.Env, o mentorAdminOptions, d app.Dec
 	return result, nil
 }
 
-var mentorAdminCommand = app.Command{Path: "mentors", Overview: "  mentors                               Manage mentors and onboarding", Help: mentorAdminHelp, Operations: map[string]app.Confirmation{"search": app.Direct, "list": app.Direct, "leaderboard": app.Direct, "profile": app.Direct, "profile-update": app.PlanConfirmation, "note-update": app.PlanConfirmation, "create": app.PlanConfirmation, "unassign": app.FlagConfirmation, "invites": app.Direct, "invite": app.Direct, "invite-file": app.Direct, "invite-create": app.PlanConfirmation, "invite-draft": app.PlanConfirmation, "invite-review": app.PlanConfirmation, "rewards": app.Direct, "reward-update": app.PlanConfirmation, "guides": app.Direct, "guide-file": app.Direct, "guide-upload": app.FlagConfirmation, "guide-update": app.PlanConfirmation, "guide-delete": app.FlagConfirmation, "resources": app.Direct}, Parser: app.WithConfirmation(parseMentorAdmin, func(o mentorAdminOptions) (bool, string) { return o.confirm, o.plan }, mentorAdmin)}
+var mentorAdminCommand = app.Command{Path: "mentors", Overview: "  mentors                               Manage mentors and onboarding", Help: mentorAdminHelp, Descriptions: map[string]string{
+	"search": "Search mentors", "list": "List mentors", "leaderboard": "Show mentor leaderboard",
+	"profile":        "Get mentor profile, including permitted email, service ratings and counselor note",
+	"profile-update": "Update mentor profile", "note-update": "Update counselor note on a mentor",
+	"create": "Create mentor", "unassign": "Remove a mentor from a student",
+	"invites": "List mentor onboarding invitations", "invite": "Get an onboarding invitation",
+	"invite-file": "Download an invitation file", "invite-create": "Create an onboarding invitation",
+	"invite-draft": "Update an invitation draft", "invite-review": "Review an onboarding invitation",
+	"rewards": "List mentor rewards", "reward-update": "Update a mentor reward",
+	"guides": "List mentor guides", "guide-file": "Download a mentor guide file",
+	"guide-upload": "Upload a mentor guide", "guide-update": "Update a mentor guide",
+	"guide-delete": "Delete a mentor guide", "resources": "List mentor resources",
+}, Operations: map[string]app.Confirmation{"search": app.Direct, "list": app.Direct, "leaderboard": app.Direct, "profile": app.Direct, "profile-update": app.PlanConfirmation, "note-update": app.PlanConfirmation, "create": app.PlanConfirmation, "unassign": app.FlagConfirmation, "invites": app.Direct, "invite": app.Direct, "invite-file": app.Direct, "invite-create": app.PlanConfirmation, "invite-draft": app.PlanConfirmation, "invite-review": app.PlanConfirmation, "rewards": app.Direct, "reward-update": app.PlanConfirmation, "guides": app.Direct, "guide-file": app.Direct, "guide-upload": app.FlagConfirmation, "guide-update": app.PlanConfirmation, "guide-delete": app.FlagConfirmation, "resources": app.Direct}, Parser: app.WithConfirmation(parseMentorAdmin, func(o mentorAdminOptions) (bool, string) { return o.confirm, o.plan }, mentorAdmin)}

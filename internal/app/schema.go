@@ -114,6 +114,7 @@ type groupSchema struct {
 
 type commandSchema struct {
 	Command      string   `json:"command"`
+	Description  string   `json:"description,omitempty"`
 	Confirmation string   `json:"confirmation"`
 	Usage        []string `json:"usage,omitempty"`
 	genericUsage bool
@@ -134,7 +135,7 @@ func (r Registry) describe(query string) []groupSchema {
 				continue
 			}
 			index[path] = len(g.Commands)
-			g.Commands = append(g.Commands, commandSchema{Command: path, Confirmation: confirmationNames[policy]})
+			g.Commands = append(g.Commands, commandSchema{Command: path, Description: group.Descriptions[suffix], Confirmation: confirmationNames[policy]})
 		}
 		if len(g.Commands) == 0 {
 			continue

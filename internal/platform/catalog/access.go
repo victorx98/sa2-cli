@@ -9,13 +9,15 @@ import (
 )
 
 type AccessOperation struct {
-	ID      string                 `json:"id"`
-	Key     string                 `json:"key"`
-	Service string                 `json:"service"`
-	Method  string                 `json:"method"`
-	Path    string                 `json:"path"`
-	Access  json.RawMessage        `json:"access,omitempty"`
-	Fields  map[string]FieldAccess `json:"fields,omitempty"`
+	ID          string                 `json:"id"`
+	Key         string                 `json:"key"`
+	Service     string                 `json:"service"`
+	Method      string                 `json:"method"`
+	Path        string                 `json:"path"`
+	Summary     string                 `json:"summary,omitempty"`
+	Description string                 `json:"description,omitempty"`
+	Access      json.RawMessage        `json:"access,omitempty"`
+	Fields      map[string]FieldAccess `json:"fields,omitempty"`
 }
 
 type FieldAccess struct {
@@ -37,6 +39,8 @@ func AccessOperations(service string) ([]AccessOperation, error) {
 			} `json:"components"`
 			Paths map[string]map[string]struct {
 				OperationID string          `json:"operationId"`
+				Summary     string          `json:"summary"`
+				Description string          `json:"description"`
 				Access      json.RawMessage `json:"x-sa2-access"`
 				Responses   map[string]struct {
 					Content map[string]struct {
@@ -78,7 +82,7 @@ func AccessOperations(service string) ([]AccessOperation, error) {
 					key = "reports.monthly.get"
 				}
 				selected[method+" "+path] = AccessOperation{ID: operation.OperationID, Key: key, Service: name,
-					Method: strings.ToUpper(method), Path: path, Access: operation.Access,
+					Method: strings.ToUpper(method), Path: path, Summary: operation.Summary, Description: operation.Description, Access: operation.Access,
 					Fields: collectFieldAccess(doc.Components.Schemas,
 						operation.Responses["200"].Content["application/json"].Schema.Ref,
 						operation.Responses["200"].Content["application/json"].Schema.Items.Ref,

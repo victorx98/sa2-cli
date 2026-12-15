@@ -195,6 +195,16 @@ func TestSchemaDescribesEveryRegisteredCommand(t *testing.T) {
 	}
 }
 
+func TestSchemaIncludesCommandDescription(t *testing.T) {
+	r := NewRegistry(Module{[]Command{{Path: "items", Overview: "  items  Manage items",
+		Descriptions: map[string]string{"list": "List items"}, Operations: map[string]Confirmation{"list": Direct},
+		Parser: ConfirmationParser(func([]string) (Invocation, error) { return Invocation{}, nil })}}})
+	groups := describeQuery(t, r, "items")
+	if got := groups[0].Commands[0].Description; got != "List items" {
+		t.Fatalf("description %q", got)
+	}
+}
+
 func TestSchemaSelectsAPathWithItsHelp(t *testing.T) {
 	r := schemaRegistry()
 	groups := describeQuery(t, r, "records", "plan")
