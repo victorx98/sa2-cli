@@ -339,7 +339,7 @@ Linux 原生凭据测试使用隔离的 D-Bus 和 GNOME Keyring。安装这两�
 
 ## 发布
 
-将 `package.json` 版本与发行 tag 对齐并推送 `v<version>` tag 后，CI 会在四个平台运行测试、构建发行归档，并在全部任务通过后创建 GitHub Release 和 `checksums.txt`。GitHub tag 安装不需要 npmjs.com 发布账号。将来如需在 npm registry 发布，拥有 `@mentorx` scope 权限的维护者可在检查 Release 附件后运行 `npm publish --access public`。
+PR 合并到 `main` 后，CI 会自动递增补丁版本，在四个平台运行测试并构建归档；全部通过后创建版本 tag 和 GitHub Release（含 `checksums.txt`）。发行 commit 只存在于版本 tag，不回写 `main`。交互式 CLI 距上次检查尝试满 30 分钟后，在下一次运行命令时检查最新稳定版；失败后最多重试三次，仍失败则等待 30 分钟。发现新版本时在终端错误输出中提示一次安装命令，检查失败不影响原命令。GitHub tag 安装不需要 npmjs.com 发布账号；npm registry 目前不自动发布。
 
 ### 手动发布备选流程
 

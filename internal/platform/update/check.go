@@ -1,0 +1,131 @@
+package update
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+)
+
+const latestURL = "https://api.github.com/repos/victorx98/sa2-cli/releases/latest"
+const checkInterval = 30 * time.Minute
+const maxAttempts = 4 // Initial request plus three retries.
+
+type cached struct {
+	Checked time.Time `json:"checked"`
+	Tag     string    `json:"tag"`
+}
+
+// Check reports a newer stable release on stderr. Network failures never affect CLI commands.
+func Check(ctx context.Context, current string, out io.Writer) {
+	if !validVersion(current) {
+		return
+	}
+	cacheDir, err := os.UserCacheDir()
+	if err != nil {
+		return
+	}
+	path := filepath.Join(cacheDir, "sa2-cli", "update.json")
+	var state cached
+	if raw, err := os.ReadFile(path); err == nil {
+		_ = json.Unmarshal(raw, &state)
+	}
+	if time.Since(state.Checked) >= checkInterval || state.Checked.IsZero() {
+		defer func() {
+			state.Checked = time.Now()
+			if os.MkdirAll(filepath.Dir(path), 0700) == nil {
+				if raw, err := json.Marshal(state); err == nil {
+					_ = os.WriteFile(path, raw, 0600)
+				}
+			}
+		}()
+		client := &http.Client{Timeout: 800 * time.Millisecond}
+		tag, err := fetchLatest(ctx, client, latestURL)
+		if err != nil {
+			return
+		}
+		state.Tag = tag
+	} else {
+		return
+	}
+	if newer(state.Tag, current) {
+		if runtime.GOOS == "windows" {
+			fmt.Fprintf(out, "SA2 CLI %s is available (current %s). Download and install: https://github.com/victorx98/sa2-cli/releases/tag/%s\n", state.Tag, current, state.Tag)
+		} else {
+			fmt.Fprintf(out, "SA2 CLI %s is available (current %s). Upgrade: curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/%s/install.sh | sh\n", state.Tag, current, state.Tag)
+		}
+	}
+}
+
+func fetchLatest(ctx context.Context, client *http.Client, url string) (string, error) {
+	var lastErr error
+	for attempt := 0; attempt < maxAttempts; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		request, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+		if err != nil {
+			return "", err
+		}
+		request.Header.Set("Accept", "application/vnd.github+json")
+		response, err := client.Do(request)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		if response.StatusCode != http.StatusOK {
+			lastErr = fmt.Errorf("latest release returned HTTP %d", response.StatusCode)
+			response.Body.Close()
+			continue
+		}
+		var release struct {
+			Tag string `json:"tag_name"`
+		}
+		err = json.NewDecoder(io.LimitReader(response.Body, 4096)).Decode(&release)
+		response.Body.Close()
+		if err != nil || !validVersion(release.Tag) {
+			lastErr = fmt.Errorf("invalid latest release response")
+			continue
+		}
+		return release.Tag, nil
+	}
+	return "", lastErr
+}
+
+func validVersion(v string) bool {
+	parts := strings.Split(strings.TrimPrefix(v, "v"), ".")
+	if len(parts) != 3 || !strings.HasPrefix(v, "v") {
+		return false
+	}
+	for _, part := range parts {
+		if part == "" {
+			return false
+		}
+		if _, err := strconv.ParseUint(part, 10, 32); err != nil {
+			return false
+		}
+	}
+	return true
+}
+
+func newer(latest, current string) bool {
+	if !validVersion(latest) || !validVersion(current) {
+		return false
+	}
+	a, b := strings.Split(latest[1:], "."), strings.Split(current[1:], ".")
+	for i := range a {
+		x, _ := strconv.ParseUint(a[i], 10, 32)
+		y, _ := strconv.ParseUint(b[i], 10, 32)
+		if x != y {
+			return x > y
+		}
+	}
+	return false
+}
