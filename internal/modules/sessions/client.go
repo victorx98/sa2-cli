@@ -62,10 +62,7 @@ func (c Client) Run(ctx context.Context, cmd Command) (any, error) {
 		}
 		var rows []map[string]any
 		err := c.get(ctx, "/api/"+v["kind"]+"s/find", q, &rows)
-		if v["purpose"] == "identity" {
-			return projectRows(rows, "id", "nameZh", "nameEn", "email"), err
-		}
-		return projectRows(rows, "id", "nameZh", "nameEn", "type"), err
+		return rows, err
 	case "options":
 		return c.options(ctx, v)
 	case "slots":
@@ -76,7 +73,7 @@ func (c Client) Run(ctx context.Context, cmd Command) (any, error) {
 	case "get":
 		var row map[string]any
 		err := c.get(ctx, "/api/services/sessions/"+v["id"], nil, &row)
-		return summary(row), err
+		return row, err
 	case "list":
 		q := url.Values{}
 		for name, k := range map[string]string{
@@ -95,9 +92,6 @@ func (c Client) Run(ctx context.Context, cmd Command) (any, error) {
 			TotalPages int              `json:"totalPages"`
 		}
 		err := c.get(ctx, "/api/services/sessions", q, &page)
-		for i, r := range page.Data {
-			page.Data[i] = summary(r)
-		}
 		return map[string]any{"sessions": page.Data, "total": page.Total, "page": page.Page, "pageSize": page.PageSize, "totalPages": page.TotalPages, "timezone": "UTC"}, err
 	case "plan":
 		return c.preview(ctx, cmd)
@@ -105,25 +99,6 @@ func (c Client) Run(ctx context.Context, cmd Command) (any, error) {
 		return c.operation(ctx, cmd)
 	}
 	return nil, ErrArgument
-}
-func project(r map[string]any, keys ...string) map[string]any {
-	out := map[string]any{}
-	for _, k := range keys {
-		if value, ok := r[k]; ok {
-			out[k] = value
-		}
-	}
-	return out
-}
-func projectRows(rows []map[string]any, keys ...string) []map[string]any {
-	out := make([]map[string]any, 0, len(rows))
-	for _, r := range rows {
-		out = append(out, project(r, keys...))
-	}
-	return out
-}
-func summary(r map[string]any) map[string]any {
-	return project(r, "id", "sessionId", "sourceType", "readOnly", "studentUserId", "mentorUserId", "contractId", "sessionType", "sessionTypeId", "entitlementServiceType", "title", "status", "scheduledAt", "durationMins", "bookingTimeZone", "visibleToMentorOnly", "revision", "updatedAt")
 }
 func (c Client) options(ctx context.Context, v map[string]string) (any, error) {
 	var ms, cs, balances []map[string]any
@@ -189,7 +164,7 @@ func (c Client) options(ctx context.Context, v map[string]string) (any, error) {
 			return nil, err
 		}
 	}
-	return map[string]any{"mentor": project(ms[0], "id", "nameEn", "nameZh", "type"), "contracts": projectRows(cs, "id", "title", "status", "product"), "contractId": chosen, "sessionTypes": bookable, "balances": balances}, nil
+	return map[string]any{"mentor": ms[0], "contracts": cs, "contractId": chosen, "sessionTypes": bookable, "balances": balances}, nil
 }
 func (c Client) preview(ctx context.Context, cmd Command) (any, error) {
 	if err := session.CheckNewPlanPath(cmd.Values["out"]); err != nil {

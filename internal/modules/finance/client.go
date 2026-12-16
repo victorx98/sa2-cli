@@ -177,7 +177,7 @@ func (c client) read(action string, o options) (object, error) {
 			if rec["id"] == nil || rec["status"] == nil {
 				return nil, invalid
 			}
-			rows[i] = pick(rec, "id serviceReferenceId payableType mentorId mentorName serviceName billingCycle status reasonCode retryCount resolvedAt createdAt updatedAt")
+			rows[i] = rec
 		}
 	}
 	if action == "list" && !q.Has("allCounselors") {

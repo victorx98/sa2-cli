@@ -56,6 +56,37 @@ func TestListUsesDocumentedFilters(t *testing.T) {
 	}
 }
 
+func TestSessionReadPreservesCreator(t *testing.T) {
+	c := Client{Origin: "https://booking.invalid", Token: []byte("memory-only")}
+	c.API = api.Client{HTTP: &http.Client{Transport: testkit.Transport(func(r *http.Request) (*http.Response, error) {
+		row := map[string]any{"id": fakeID, "createdByCounselorId": "counselor-id", "counselorName": map[string]any{"zh": "张老师"}, "newServerField": "retained"}
+		if r.URL.Path == "/api/services/sessions" {
+			return reply(200, map[string]any{"data": []any{row}, "page": 1, "pageSize": 20, "total": 1, "totalPages": 1})
+		}
+		return reply(200, row)
+	})}}
+	for _, args := range [][]string{{"get", "--id", fakeID}, {"list"}} {
+		cmd, err := Parse(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := c.Run(context.Background(), cmd)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row, ok := out.(map[string]any)
+		if !ok {
+			t.Fatalf("unexpected output %T", out)
+		}
+		if args[0] == "list" {
+			row = row["sessions"].([]map[string]any)[0]
+		}
+		if row["createdByCounselorId"] != "counselor-id" || row["newServerField"] != "retained" {
+			t.Fatalf("fields lost: %v", row)
+		}
+	}
+}
+
 func TestPreviewCommitAndUnknownOutcome(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "booking.plan")
 	previewID := ""

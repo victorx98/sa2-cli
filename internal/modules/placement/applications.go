@@ -230,7 +230,7 @@ func (c client) applications(ctx context.Context, o options, decision app.Decisi
 		if err := c.get(ctx, applicationsQuery, o.query, &page); err != nil {
 			return nil, err
 		}
-		return page.output("applications", project(page.Data, applicationFields, o.full)), nil
+		return page.output("applications", page.Data), nil
 	case "history":
 		history, err := c.history(ctx, o.id)
 		return map[string]any{"applicationId": o.id, "history": history}, err
