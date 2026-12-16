@@ -6,8 +6,6 @@ import (
 	"os/signal"
 	"time"
 
-	"golang.org/x/term"
-
 	"github.com/victorx98/sa2-cli/cmd/sa2/commands"
 	"github.com/victorx98/sa2-cli/internal/app"
 	"github.com/victorx98/sa2-cli/internal/platform/api"
@@ -31,11 +29,9 @@ func main() {
 		OpenSession: session.Open,
 	}
 	code := runner.Run(ctx, os.Args[1:])
-	if term.IsTerminal(int(os.Stderr.Fd())) {
-		checkCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
-		update.Check(checkCtx, version, os.Stderr)
-		cancel()
-	}
+	checkCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	update.Check(checkCtx, version, os.Stderr)
+	cancel()
 	stop()
 	os.Exit(code)
 }

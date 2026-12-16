@@ -33,6 +33,10 @@ func Check(ctx context.Context, current string, out io.Writer) {
 		return
 	}
 	path := filepath.Join(cacheDir, "sa2-cli", "update.json")
+	check(ctx, current, out, path, &http.Client{Timeout: 800 * time.Millisecond}, latestURL)
+}
+
+func check(ctx context.Context, current string, out io.Writer, path string, client *http.Client, url string) {
 	var state cached
 	if raw, err := os.ReadFile(path); err == nil {
 		_ = json.Unmarshal(raw, &state)
@@ -46,14 +50,10 @@ func Check(ctx context.Context, current string, out io.Writer) {
 				}
 			}
 		}()
-		client := &http.Client{Timeout: 800 * time.Millisecond}
-		tag, err := fetchLatest(ctx, client, latestURL)
-		if err != nil {
-			return
+		tag, err := fetchLatest(ctx, client, url)
+		if err == nil {
+			state.Tag = tag
 		}
-		state.Tag = tag
-	} else {
-		return
 	}
 	if newer(state.Tag, current) {
 		if runtime.GOOS == "windows" {

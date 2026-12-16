@@ -5,8 +5,11 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)
@@ -63,5 +66,38 @@ func TestVersionComparison(t *testing.T) {
 		if got := newer(tc.latest, tc.current); got != tc.want {
 			t.Errorf("newer(%q, %q) = %v, want %v", tc.latest, tc.current, got, tc.want)
 		}
+	}
+}
+
+func TestCachedUpdateIsShownOnEveryCommand(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "update.json")
+	if err := os.WriteFile(path, []byte(`{"checked":"`+time.Now().Format(time.RFC3339Nano)+`","tag":"v0.1.8"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	client := &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		t.Fatal("fresh cache should not make a network request")
+		return nil, nil
+	})}
+	for range 2 {
+		var out strings.Builder
+		check(context.Background(), "v0.1.7", &out, path, client, latestURL)
+		if !strings.Contains(out.String(), "SA2 CLI v0.1.8 is available") {
+			t.Fatalf("missing update reminder: %q", out.String())
+		}
+	}
+}
+
+func TestNetworkFailureKeepsCachedUpdate(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "update.json")
+	if err := os.WriteFile(path, []byte(`{"checked":"2020-01-01T00:00:00Z","tag":"v0.1.8"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	client := &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return nil, errors.New("network unavailable")
+	})}
+	var out strings.Builder
+	check(context.Background(), "v0.1.7", &out, path, client, latestURL)
+	if !strings.Contains(out.String(), "SA2 CLI v0.1.8 is available") {
+		t.Fatalf("cached update lost after network failure: %q", out.String())
 	}
 }
