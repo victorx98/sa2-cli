@@ -432,9 +432,8 @@ func TestPlanFileGuards(t *testing.T) {
 	}
 }
 
-// The skills promise the CLI never exposes the meeting link, the notes or the
-// cancellation reason, so the agent is told to ask the web page instead.
-func TestSessionProjectionOmitsMeetingAndNotes(t *testing.T) {
+// Read commands preserve server fields needed to identify the booking actor.
+func TestSessionReadPreservesServerFields(t *testing.T) {
 	f := &fixture{}
 	h := startHarness(t, f.serve)
 	h.login()
@@ -444,6 +443,7 @@ func TestSessionProjectionOmitsMeetingAndNotes(t *testing.T) {
 			"scheduledAt": "2027-12-02T14:00:00Z", "durationMins": 90,
 			"bookingTimeZone": "America/New_York", "visibleToMentorOnly": false,
 			"revision": "r1", "updatedAt": "2027-11-01T00:00:00Z",
+			"createdByCounselorId": "creator-id", "counselorName": map[string]any{"zh": "张老师"},
 			"description": "仅导师可见的备注", "cancelledReason": "学生要求取消",
 			"meeting": map[string]any{
 				"meetingId": "meeting-id", "meetingUrl": "https://meeting.invalid/j/abc",
@@ -463,14 +463,9 @@ func TestSessionProjectionOmitsMeetingAndNotes(t *testing.T) {
 	if err := json.Unmarshal(stdout.Bytes(), &result); err != nil {
 		t.Fatal(err)
 	}
-	for _, field := range []string{"meeting", "meetingUrl", "meetingId", "description", "cancelledReason"} {
-		if _, ok := result.Data[field]; ok {
-			t.Fatalf("the CLI projection must not expose %s", field)
-		}
-	}
-	for _, field := range []string{"id", "status", "title", "scheduledAt", "durationMins", "bookingTimeZone", "revision"} {
+	for _, field := range []string{"id", "status", "title", "scheduledAt", "durationMins", "bookingTimeZone", "revision", "meeting", "description", "cancelledReason", "createdByCounselorId", "counselorName"} {
 		if _, ok := result.Data[field]; !ok {
-			t.Fatalf("the CLI projection must keep %s", field)
+			t.Fatalf("the CLI must keep %s", field)
 		}
 	}
 }

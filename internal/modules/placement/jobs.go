@@ -188,7 +188,7 @@ func (c client) jobs(ctx context.Context, o options, decision app.Decision) (any
 		if err := c.get(ctx, jobsQuery, o.query, &page); err != nil {
 			return nil, err
 		}
-		return page.output("jobs", project(page.Data, jobFields, o.full)), nil
+		return page.output("jobs", page.Data), nil
 	case "total":
 		var total struct {
 			Total int `json:"total"`

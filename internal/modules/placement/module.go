@@ -76,7 +76,7 @@ sa2 jobs expire --id ID --type direct|proxy|referral|bd [--application-id ID] [-
 sa2 jobs unable-to-apply --id ID --type direct|proxy|referral|bd [--confirm]
 sa2 jobs schema
 
-list hides long descriptions unless --full is given. --student-id on list leaves out jobs
+list returns all fields from the API. --full is accepted for compatibility. --student-id on list leaves out jobs
 the student already applied to. student-jobs returns the job IDs already linked to a student.
 Writes preview by default. Repeat the command with --confirm to commit.
 `

@@ -18,8 +18,8 @@ const maxPageBytes = 16 << 20
 var outcomeUnknown = clierr.New("PLACEMENT_OUTCOME_UNKNOWN",
 	"The change may have been saved. Read the job or the application history before retrying.", 1)
 
-// Compact output keeps what an operator needs to identify and judge a record.
-// --full returns the server's complete items.
+// These fields are used for focused mutation previews. Read lists return the
+// server's complete items so newly added fields remain visible.
 var jobFields = []string{"id", "jobId", "title", "companyName", "jobType", "workMode", "level", "jobLocations",
 	"countryCode", "postDate", "application_deadline", "status", "h1b", "usCitizenship", "jobLink", "bdJobKind",
 	"matchScore", "jobCategories", "normalizedJobTitles", "minimumEducationalRequirement", "experienceRequirement",

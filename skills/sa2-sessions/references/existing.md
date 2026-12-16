@@ -46,7 +46,7 @@
   `durationMins` 再原样回填。旧课缺时长时停止并核实原约定，请用户明确确认时长后再计划，避免猜测并改变预占。
 - 新协议的改期只能改开始时间、时长和时区，**改不了标题、备注、备注可见性和权益**。这些不属于
   改期范围，不要尝试用改期命令改变它们，也不要用先取消再创建代替改期。
-- `sa2 sessions get` 不返回会议链接、备注和取消原因。需要时请用户在网页查看，不要编造。
+- `sa2 sessions get` 返回服务端的完整课次对象。需要会议链接、备注或取消原因时，先检查返回值；字段缺失时再到网页核对，不要编造。
 - 业务 `FORBIDDEN` 是身份无权，不是登录过期；不要重新登录、换账号或换环境重试。服务端只允许
   Counselor、PartnerCounselor、Admin 写入，CLI 不在本地校验角色。
 - `sa2 sessions operation` 返回的 `errorCode` 可能为 `MEETING_REJECTED`、`PROVIDER_OUTCOME_UNKNOWN`、

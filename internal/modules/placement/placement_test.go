@@ -108,7 +108,7 @@ func writeFile(t *testing.T, content string) string {
 	return path
 }
 
-func TestJobListSendsFiltersAndHidesLongFields(t *testing.T) {
+func TestJobListSendsFiltersAndPreservesFields(t *testing.T) {
 	query := url.Values{"page": {"2"}, "pageSize": {"50"}, "jobApplicationType": {"referral"}, "keyword": {"data"},
 		"companies": {"Acme", "Beta"}, "jobTitles": {"Data Analyst"}, "countryCode": {"US"}, "studentId": {studentID}}
 	env := fixture(t, exchange{method: "GET", path: jobsQuery + "?" + query.Encode(),
@@ -120,7 +120,7 @@ func TestJobListSendsFiltersAndHidesLongFields(t *testing.T) {
 	}
 	jobs := out["jobs"].([]any)
 	job := jobs[0].(map[string]any)
-	if job["title"] != "Analyst" || job["jobDescription"] != nil || out["total"] != float64(1) {
+	if job["title"] != "Analyst" || job["jobDescription"] != "long" || out["total"] != float64(1) {
 		t.Fatalf("unexpected output %v", out)
 	}
 }
@@ -303,7 +303,7 @@ func TestApplicationListAndStudentJobs(t *testing.T) {
 		"studentId": {studentID, jobID}, "applicationRecordsScope": {"mine"}}
 	env := fixture(t, exchange{method: "GET", path: applicationsQuery + "?" + query.Encode(), body: page(application("submitted", "proxy"), 1)})
 	out, err := invoke(t, env, "applications", "list", "--status", "submitted,interviewed", "--student-id", studentID+","+jobID, "--scope", "mine")
-	if err != nil || out["applications"].([]any)[0].(map[string]any)["jobDescription"] != nil {
+	if err != nil || out["applications"].([]any)[0].(map[string]any)["jobDescription"] != "x" {
 		t.Fatalf("list %v %v", out, err)
 	}
 	ids := url.Values{"studentId": {studentID}}.Encode()
