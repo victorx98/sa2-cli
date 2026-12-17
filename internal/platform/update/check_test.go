@@ -70,6 +70,17 @@ func TestVersionComparison(t *testing.T) {
 	}
 }
 
+func TestUpdateHeadingColor(t *testing.T) {
+	plain := updateHeading("v0.1.12", "v0.1.11", false)
+	colored := updateHeading("v0.1.12", "v0.1.11", true)
+	if strings.Contains(plain, "\x1b[") || !strings.Contains(plain, "[SA2_UPDATE_AVAILABLE]") {
+		t.Fatalf("plain update heading: %q", plain)
+	}
+	if colored != "\n\x1b[1;31m"+strings.TrimSpace(plain)+"\x1b[0m\n" {
+		t.Fatalf("colored update heading: %q", colored)
+	}
+}
+
 func TestCachedUpdateIsShownOnEveryCommand(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "update.json")
 	if err := os.WriteFile(path, []byte(`{"checked":"`+time.Now().Format(time.RFC3339Nano)+`","tag":"v0.1.8"}`), 0600); err != nil {
@@ -84,7 +95,8 @@ func TestCachedUpdateIsShownOnEveryCommand(t *testing.T) {
 		check(context.Background(), "v0.1.7", &out, path, client, latestURL)
 		if !strings.Contains(out.String(), "[SA2_UPDATE_AVAILABLE]") ||
 			!strings.Contains(out.String(), "v0.1.8 (installed: v0.1.7)") ||
-			!strings.Contains(out.String(), "include this update notice in your reply") {
+			!strings.Contains(out.String(), "after the business result (including a table)") ||
+			!strings.Contains(out.String(), "SA2 CLI 更新：当前 v0.1.7，可用 v0.1.8") {
 			t.Fatalf("missing update reminder: %q", out.String())
 		}
 	}
