@@ -56,6 +56,8 @@ description: 登录 SA、登录sa、登录 SA2 或登录 SuperAcademy 时使用�
 
 业务 stdout 是单行 JSON。成功读取 `data`，失败依据 `error.code` 选择动作。交互提示来自 stderr，帮助和版本为文本。
 
+每次执行 `sa2` 后也检查 stderr。出现 `[SA2_UPDATE_AVAILABLE]` 时，在给用户的回复中明确说明已安装版本、可用版本和升级方式；即使业务查询成功也要转达。不要自行执行升级命令。
+
 | 退出码 | 处理 |
 | --- | --- |
 | `0` | 登录和身份查询返回身份信息，退出返回 `{"loggedOut":true}`。 |

@@ -82,7 +82,9 @@ func TestCachedUpdateIsShownOnEveryCommand(t *testing.T) {
 	for range 2 {
 		var out strings.Builder
 		check(context.Background(), "v0.1.7", &out, path, client, latestURL)
-		if !strings.Contains(out.String(), "SA2 CLI v0.1.8 is available") {
+		if !strings.Contains(out.String(), "[SA2_UPDATE_AVAILABLE]") ||
+			!strings.Contains(out.String(), "v0.1.8 (installed: v0.1.7)") ||
+			!strings.Contains(out.String(), "include this update notice in your reply") {
 			t.Fatalf("missing update reminder: %q", out.String())
 		}
 	}
@@ -98,7 +100,7 @@ func TestNetworkFailureKeepsCachedUpdate(t *testing.T) {
 	})}
 	var out strings.Builder
 	check(context.Background(), "v0.1.7", &out, path, client, latestURL)
-	if !strings.Contains(out.String(), "SA2 CLI v0.1.8 is available") {
+	if !strings.Contains(out.String(), "[SA2_UPDATE_AVAILABLE]") {
 		t.Fatalf("cached update lost after network failure: %q", out.String())
 	}
 }
@@ -130,7 +132,7 @@ func TestAPIErrorFallsBackToLatestPageRedirect(t *testing.T) {
 	})}
 	var out strings.Builder
 	check(context.Background(), "v0.1.9", &out, path, client, latestURL)
-	if apiAttempts != 1 || pageAttempts != 1 || strings.Join(order, ",") != "api,page" || !strings.Contains(out.String(), "v0.1.10 is available") {
+	if apiAttempts != 1 || pageAttempts != 1 || strings.Join(order, ",") != "api,page" || !strings.Contains(out.String(), "[SA2_UPDATE_AVAILABLE]") || !strings.Contains(out.String(), "v0.1.10 (installed: v0.1.9)") {
 		t.Fatalf("api=%d page=%d order=%v output=%q", apiAttempts, pageAttempts, order, out.String())
 	}
 	var state cached

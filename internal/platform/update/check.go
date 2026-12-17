@@ -71,11 +71,13 @@ func check(ctx context.Context, current string, out io.Writer, path string, clie
 		}
 	}
 	if newer(state.Tag, current) {
+		fmt.Fprintf(out, "\n[SA2_UPDATE_AVAILABLE] SA2 CLI update available: %s (installed: %s).\n", state.Tag, current)
 		if runtime.GOOS == "windows" {
-			fmt.Fprintf(out, "SA2 CLI %s is available (current %s). Download and install: https://github.com/victorx98/sa2-cli/releases/tag/%s\n", state.Tag, current, state.Tag)
+			fmt.Fprintf(out, "Install: https://github.com/victorx98/sa2-cli/releases/tag/%s\n", state.Tag)
 		} else {
-			fmt.Fprintf(out, "SA2 CLI %s is available (current %s). Upgrade: curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/%s/install.sh | sh\n", state.Tag, current, state.Tag)
+			fmt.Fprintf(out, "Upgrade: curl -fsSL https://raw.githubusercontent.com/victorx98/sa2-cli/%s/install.sh | sh\n", state.Tag)
 		}
+		fmt.Fprintln(out, "Agent: include this update notice in your reply to the user; do not run the upgrade automatically.")
 	}
 }
 
