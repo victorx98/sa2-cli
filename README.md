@@ -495,4 +495,6 @@ sa2 appeals approve --id A --amount 50 --out approve.plan
 sa2 appeals approve --plan approve.plan --confirm
 ```
 
+## 测试版本提示，是否在新版本发布之后旧版本有提示
+
 写操作均须先预览，核对影响并取得授权后在 15 分钟内确认。批量付款可能部分成功，重审可能停在已重开状态，遇到未确认结果请先回查。
