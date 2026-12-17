@@ -484,11 +484,15 @@ sa2 email reply --id EMAIL_ID --input reply.json --out reply.plan
 
 Admin、FinanceAdmin 使用 [finance](skills/sa2-finance/SKILL.md) 核对月度应付、查询服务明细、设置付款参数、标记已付和重试计费异常。仅输出脱敏 JSON。标记已付前须确认已完成实际付款。
 
+仅 Admin、FinanceAdmin 可撤回「待支付」结算的导师确认。先核对预览中的月份、导师、结算 ID 和金额，取得明确同意后再确认。已支付不可撤回。撤回后回到「待导师确认」，顾问可继续或重新处理申诉，导师重新确认后才能支付。
+
 Admin、MentorManager 可处理全部[申诉](skills/sa2-appeals/SKILL.md)，FinanceAdmin 可查看全部，Counselor 可处理本人负责的记录。批准金额为 USD 调整差额。CLI 不提供导师自助操作。
 
 ```sh
 sa2 finance summary --month 2026-11
 sa2 finance settlements ready --month 2026-11
+sa2 finance settlements withdraw-confirmation --month 2026-11 --settlement-id S --out withdraw.plan
+sa2 finance settlements withdraw-confirmation --plan withdraw.plan --confirm
 sa2 appeals list --status PENDING
 sa2 appeals preview --id A --amount 50
 sa2 appeals approve --id A --amount 50 --out approve.plan

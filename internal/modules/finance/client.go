@@ -91,7 +91,7 @@ func (c client) call(method, path string, q url.Values, body any) (object, error
 	}
 	var out object
 	var target any = &out
-	if method == "PUT" {
+	if method == "PUT" || method == "PATCH" && strings.HasSuffix(path, "/withdraw-confirmation") {
 		target = nil
 	}
 	err := c.e.API.Call(c.ctx, c.e.Origin, c.e.Token, r, target)
@@ -250,6 +250,8 @@ func (c client) run(o options, apply bool) (any, error) {
 		x, err = c.params(o)
 	case c.op.name == "billing-blocked retry":
 		x, err = c.retry(o)
+	case c.op.name == "settlements withdraw-confirmation":
+		x, err = c.withdraw(o)
 	default:
 		x, err = c.payment(o)
 	}

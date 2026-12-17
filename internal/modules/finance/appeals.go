@@ -56,6 +56,24 @@ func (c client) appeal(o options) (inspection, error) {
 	if reopen && !decided || !reopen && !pending {
 		return x, conflict
 	}
+	// Only the list endpoint exposes settlementLocked. Recheck on plan submission.
+	month, _ := a["paymentMonth"].(string)
+	mentor, _ := obj(a["mentor"])["id"].(string)
+	if month == "" || mentor == "" {
+		return x, invalid
+	}
+	rows, err := c.find("list", options{"month": month, "mentor-id": mentor}, "id", []string{o["id"]})
+	if err != nil {
+		return x, err
+	}
+	row := rows[o["id"]]
+	locked, ok := row["settlementLocked"].(bool)
+	if !ok || row["paymentMonth"] != month || obj(row["mentor"])["id"] != mentor || row["status"] != a["status"] {
+		return x, invalid
+	}
+	if locked {
+		return x, clierr.New("APPEAL_ALREADY_SETTLED", "This month is confirmed or paid. Appeals can only be processed while awaiting mentor confirmation.", 1)
+	}
 	path := "mentor-appeals/" + o["id"] + "/"
 	x.body = object{}
 	x.view = object{"action": action, "appeal": a, "reopen": reopen, "impact": "Approval may adjust USD payables and entitlements. Reopening may reverse them. Decisions may notify the mentor."}

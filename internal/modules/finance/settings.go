@@ -45,14 +45,16 @@ func (c client) params(o options) (inspection, error) {
 }
 
 // No individual GET exists for blocked records or ready settlements.
-func (c client) find(action, month, key string, ids []string) (map[string]object, error) {
+func (c client) find(action string, filters options, key string, ids []string) (map[string]object, error) {
 	found := map[string]object{}
 	wanted := map[string]bool{}
 	for _, id := range ids {
 		wanted[id] = true
 	}
+	q := options{"month": filters["month"], "mentor-id": filters["mentor-id"], "page-size": "100"}
 	for page := 1; ; page++ {
-		res, err := c.read(action, options{"month": month, "page": strconv.Itoa(page), "page-size": "100"})
+		q["page"] = strconv.Itoa(page)
+		res, err := c.read(action, q)
 		if err != nil {
 			return nil, err
 		}
@@ -80,7 +82,7 @@ func (c client) retry(o options) (inspection, error) {
 	var x inspection
 	id := o["id"]
 	lookup := func() (object, error) {
-		rows, err := c.find("billing-blocked list", "", "id", []string{id})
+		rows, err := c.find("billing-blocked list", nil, "id", []string{id})
 		return rows[id], err
 	}
 	row, err := lookup()

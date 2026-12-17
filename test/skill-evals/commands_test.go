@@ -20,6 +20,8 @@ func TestBusinessGuideCommands(t *testing.T) {
 		access      app.Access
 	}{
 		{"sa2-shared", "whoami", app.CredentialStore},
+		{"sa2-finance", "finance settlements withdraw-confirmation --month 2026-11 --settlement-id S --out withdraw.plan", app.Authenticated},
+		{"sa2-finance", "finance settlements withdraw-confirmation --plan withdraw.plan --confirm", app.Authenticated},
 		{"sa2-finance", "finance settlements batch-mark-paid --month 2026-11 --input batch.json --out batch.plan", app.Authenticated},
 		{"sa2-appeals", "appeals approve --plan approve.plan --confirm", app.Authenticated},
 		{"sa2-shared", "login --feishu", app.CredentialStore},
