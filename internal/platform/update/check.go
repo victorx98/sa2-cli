@@ -39,7 +39,7 @@ func Check(ctx context.Context, current string, out io.Writer) {
 		return
 	}
 	path := filepath.Join(cacheDir, "sa2-cli", "update.json")
-	check(ctx, current, out, path, &http.Client{Timeout: 800 * time.Millisecond}, latestURL)
+	check(ctx, current, out, path, &http.Client{Timeout: 3 * time.Second}, latestURL)
 }
 
 func check(ctx context.Context, current string, out io.Writer, path string, client *http.Client, url string) {
