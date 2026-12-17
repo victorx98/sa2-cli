@@ -1102,6 +1102,7 @@
           "status": {
             "description": "Settlement status. (结算状态)",
             "enum": [
+              "WITHDRAWN",
               "READY_TO_PAY",
               "PAID"
             ],
@@ -1427,6 +1428,9 @@
             "description": "Service type for student entitlement deduction. [学生权益扣减的服务类型]",
             "nullable": true,
             "type": "string"
+          },
+          "settlementLocked": {
+            "type": "boolean"
           },
           "status": {
             "description": "Status (PENDING/APPROVED/REJECTED/WITHDRAWN). [状态：待处理/已批准/已驳回/已撤回]",
@@ -2844,6 +2848,10 @@
             ],
             "description": "Sessions Data (会话数据)"
           },
+          "settlementVersion": {
+            "description": "Version required for confirmation of open months",
+            "type": "string"
+          },
           "summary": {
             "allOf": [
               {
@@ -3114,7 +3122,14 @@
         "summary": "List blocked billing records",
         "tags": [
           "Financial/BillingBlockedRecords"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "financeadmin"
+          ]
+        }
       }
     },
     "/api/financial/billing-blocked-records/{id}/retry": {
@@ -3151,7 +3166,14 @@
         "summary": "Retry a blocked billing record",
         "tags": [
           "Financial/BillingBlockedRecords"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "financeadmin"
+          ]
+        }
       }
     },
     "/api/financial/mentor-appeals": {
@@ -3309,7 +3331,16 @@
         "summary": "List mentor appeals",
         "tags": [
           "Financial/MentorAppeals"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "MentorManager",
+            "FinanceAdmin"
+          ]
+        }
       }
     },
     "/api/financial/mentor-appeals/{appealId}": {
@@ -3354,7 +3385,16 @@
         "summary": "Get appeal detail with service reference and payable history",
         "tags": [
           "Financial/MentorAppeals"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "MentorManager",
+            "FinanceAdmin"
+          ]
+        }
       }
     },
     "/api/financial/mentor-appeals/{appealId}/approval-preview": {
@@ -3409,7 +3449,15 @@
         "summary": "Get mentor appeal approval preview",
         "tags": [
           "Financial/MentorAppeals"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "MentorManager"
+          ]
+        }
       }
     },
     "/api/financial/mentor-appeals/{id}/approve": {
@@ -3463,7 +3511,15 @@
         "summary": "Approve mentor appeal",
         "tags": [
           "Financial/MentorAppeals"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "MentorManager"
+          ]
+        }
       }
     },
     "/api/financial/mentor-appeals/{id}/reject": {
@@ -3517,7 +3573,15 @@
         "summary": "Reject mentor appeal",
         "tags": [
           "Financial/MentorAppeals"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "MentorManager"
+          ]
+        }
       }
     },
     "/api/financial/mentor-appeals/{id}/reopen": {
@@ -3574,7 +3638,15 @@
         "summary": "Reopen mentor appeal",
         "tags": [
           "Financial/MentorAppeals"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "MentorManager"
+          ]
+        }
       }
     },
     "/api/financial/mentor-confirm/details": {
@@ -3630,7 +3702,10 @@
         "summary": "Get settlement details for mentor confirmation",
         "tags": [
           "Financial/MentorConfirm"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/financial/paid": {
@@ -3714,7 +3789,10 @@
         "summary": "Get paid mentor list",
         "tags": [
           "Financial/Paid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/financial/payment-params/{currency}/{settlementMonth}": {
@@ -3764,7 +3842,10 @@
         "summary": "Get payment parameters",
         "tags": [
           "Financial/MentorPaymentParams"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       },
       "put": {
         "description": "Creates or updates default payment parameters for a currency and settlement month. Supports both full and partial updates. [为币种+结算月份创建或更新默认支付参数，支持完整更新和部分更新]",
@@ -3815,7 +3896,10 @@
         "summary": "Create or update payment parameters",
         "tags": [
           "Financial/MentorPaymentParams"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/financial/ready-to-pay": {
@@ -3899,7 +3983,10 @@
         "summary": "Get ready-to-pay mentor list",
         "tags": [
           "Financial/ReadyToPay"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/financial/settlement-summary": {
@@ -3952,7 +4039,10 @@
         "summary": "Get monthly settlement summary",
         "tags": [
           "Financial/SettlementSummary"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/financial/settlements/batch/paid": {
@@ -3993,7 +4083,14 @@
         "summary": "Batch mark settlements as paid",
         "tags": [
           "Financial/MentorSettlements"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "financeadmin"
+          ]
+        }
       }
     },
     "/api/financial/settlements/{settlementId}/paid": {
@@ -4048,7 +4145,53 @@
         "summary": "Mark settlement as paid",
         "tags": [
           "Financial/MentorSettlements"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "financeadmin"
+          ]
+        }
+      }
+    },
+    "/api/financial/settlements/{settlementId}/withdraw-confirmation": {
+      "patch": {
+        "operationId": "SettlementsController_withdrawConfirmation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "settlementId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Confirmation withdrawn"
+          },
+          "409": {
+            "description": "Settlement already paid or withdrawn"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Withdraw an unpaid mentor settlement confirmation",
+        "tags": [
+          "Financial/MentorSettlements"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "financeadmin"
+          ]
+        }
       }
     },
     "/api/financial/wait-mentor-confirm": {
@@ -4129,7 +4272,10 @@
         "summary": "Get wait mentor confirm settlement data",
         "tags": [
           "Financial/WaitMentorConfirm"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     }
   }

@@ -82,8 +82,11 @@ func TestDecisions(t *testing.T) {
 		writes := 0
 		f := func(r *http.Request) (int, string) {
 			path := r.URL.Path
+			if path == "/api/financial/mentor-appeals" {
+				return 200, appealPage(status, "false")
+			}
 			if r.Method == "GET" {
-				return 200, `{"appeal":{"id":"A","counselor":{"id":"me"},"approvedAmount":"-5","rejectionReason":"no","status":"` + status + `"}}`
+				return 200, `{"appeal":{"id":"A","mentor":{"id":"M"},"paymentMonth":"2026-11","counselor":{"id":"me"},"approvedAmount":"-5","rejectionReason":"no","status":"` + status + `"}}`
 			}
 			var body object
 			if json.NewDecoder(r.Body).Decode(&body) != nil {
@@ -273,8 +276,10 @@ func TestReprocessApprovalImpact(t *testing.T) {
 			reopens, checks, approvals := 0, 0, 0
 			f := func(r *http.Request) (int, string) {
 				switch r.Method + " " + r.URL.Path {
+				case "GET /api/financial/mentor-appeals":
+					return 200, appealPage(status, "false")
 				case "GET /api/financial/mentor-appeals/A":
-					return 200, `{"appeal":{"id":"A","status":"` + status + `","approvedAmount":"5.00"}}`
+					return 200, `{"appeal":{"id":"A","mentor":{"id":"M"},"paymentMonth":"2026-11","status":"` + status + `","approvedAmount":"5.00"}}`
 				case "POST /api/financial/mentor-appeals/A/approval-preview":
 					var b object
 					if json.NewDecoder(r.Body).Decode(&b) != nil || b["appealAmount"] != float64(5) || b["isReprocess"] != (status == "APPROVED") {
@@ -330,5 +335,100 @@ func TestFinancialInputLimits(t *testing.T) {
 		if validate(tc.valid) != nil || validate(tc.invalid) == nil {
 			t.Errorf("invalid boundary for %s", tc.args)
 		}
+	}
+}
+
+func appealPage(status, locked string) string {
+	return `{"data":[{"id":"A","mentor":{"id":"M"},"paymentMonth":"2026-11","counselor":{"id":"me"},"status":"` + status + `","settlementLocked":` + locked + `}]}`
+}
+
+func TestAppealSettlementLock(t *testing.T) {
+	locked := "true"
+	status := "PENDING"
+	f := func(r *http.Request) (int, string) {
+		switch r.Method + " " + r.URL.Path {
+		case "GET /api/financial/mentor-appeals/A":
+			return 200, `{"appeal":{"id":"A","mentor":{"id":"M"},"paymentMonth":"2026-11","counselor":{"id":"me"},"status":"` + status + `"}}`
+		case "GET /api/financial/mentor-appeals":
+			q := r.URL.Query()
+			if q.Get("mentorId") != "M" || q.Get("paymentMonth") != "2026-11" || q.Has("allCounselors") {
+				t.Fatal(q)
+			}
+			return 200, appealPage(status, locked)
+		default:
+			t.Fatal(r.Method, r.URL)
+			return 500, ""
+		}
+	}
+	plan := filepath.Join(t.TempDir(), "review.plan")
+	for _, args := range []string{"preview --amount 1", "approve --amount 1 --out " + plan, "reject --reason no --out " + plan} {
+		run(t, "Counselor", f, "appeals "+args+" --id A", "APPEAL_ALREADY_SETTLED")
+	}
+	status = "APPROVED"
+	for _, args := range []string{"reopen --out " + plan, "reprocess --decision reject --reason no --out " + plan} {
+		run(t, "Counselor", f, "appeals "+args+" --id A", "APPEAL_ALREADY_SETTLED")
+	}
+	locked = "null"
+	run(t, "Counselor", f, "appeals reopen --id A --out "+plan, "INVALID_RESPONSE")
+	locked = "false"
+	run(t, "Counselor", f, "appeals reopen --id A --out "+plan, "")
+	locked = "true"
+	run(t, "Counselor", f, "appeals reopen --plan "+plan+" --confirm", "APPEAL_ALREADY_SETTLED")
+}
+
+func TestWithdrawConfirmation(t *testing.T) {
+	cmd := "finance settlements withdraw-confirmation"
+	plan := filepath.Join(t.TempDir(), "withdraw.plan")
+	preview := cmd + " --month 2026-11 --settlement-id S --out " + plan
+	apply := cmd + " --plan " + plan + " --confirm"
+	for _, role := range []string{"Counselor", "MentorManager", "Mentor", "Student"} {
+		run(t, role, nil, preview, "FORBIDDEN")
+	}
+	const ready = `{"data":[{"settlementId":"S","mentorId":"M","totalAmount":10,"paymentInfo":null}]}`
+	data := ready
+	after := "UNCONFIRMED"
+	writes := 0
+	f := func(r *http.Request) (int, string) {
+		switch r.Method + " " + r.URL.Path {
+		case "GET /api/financial/ready-to-pay":
+			if r.URL.Query().Get("settlementMonth") != "2026-11" {
+				t.Fatal(r.URL)
+			}
+			return 200, data
+		case "PATCH /api/financial/settlements/S/withdraw-confirmation":
+			if r.Body != nil {
+				t.Fatal("unexpected body")
+			}
+			writes++
+			return 204, ""
+		case "GET /api/financial/mentor-confirm/details":
+			if r.URL.Query().Get("providerUserId") != "M" || r.URL.Query().Get("settlementMonth") != "2026-11" {
+				t.Fatal(r.URL)
+			}
+			return 200, `{"summary":{"settlementMonth":"2026-11","settlementStatus":"` + after + `"}}`
+		}
+		t.Fatal(r.URL)
+		return 500, ""
+	}
+	run(t, "FinanceAdmin", f, preview, "")
+	data = `{"data":[]}`
+	run(t, "FinanceAdmin", f, apply, "CONFLICT")
+	data = strings.Replace(ready, "10", "12", 1)
+	run(t, "FinanceAdmin", f, apply, "STALE_FINANCIAL_PLAN")
+	if writes != 0 {
+		t.Fatal(writes)
+	}
+	data = ready
+	result := run(t, "FinanceAdmin", f, apply, "")
+	if writes != 1 || !strings.Contains(result, "UNCONFIRMED") {
+		t.Fatal(writes, result)
+	}
+	after = "PAID"
+	preview += ".second"
+	apply = cmd + " --plan " + plan + ".second --confirm"
+	run(t, "Admin", f, preview, "")
+	run(t, "Admin", f, apply, "FINANCIAL_OUTCOME_UNKNOWN")
+	if writes != 2 {
+		t.Fatal(writes)
 	}
 }

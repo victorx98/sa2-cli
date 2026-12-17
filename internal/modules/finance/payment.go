@@ -12,7 +12,7 @@ import (
 func (c client) payment(o options) (inspection, error) {
 	var x inspection
 	ids := o.ids()
-	rows, err := c.find("settlements ready", o["month"], "settlementId", ids)
+	rows, err := c.find("settlements ready", o, "settlementId", ids)
 	if err != nil {
 		return x, err
 	}
@@ -124,4 +124,33 @@ func (c client) verifyPaid(o options, expected, receipt object) bool {
 	}
 	row := obj(list(paid["data"])[0])
 	return row["mentorId"] == mentor && row["totalAmount"] == expected["totalAmount"] && row["paidCurrency"] == receipt["paymentCurrency"] && row["actualAmount"] == receipt["actualAmount"] && row["paidAt"] == receipt["paidAt"]
+}
+
+// Withdrawal does not require a payment method or exchange rate.
+func (c client) withdraw(o options) (inspection, error) {
+	var x inspection
+	id := o["settlement-id"]
+	rows, err := c.find("settlements ready", o, "settlementId", []string{id})
+	if err != nil {
+		return x, err
+	}
+	row := rows[id]
+	mentor, _ := row["mentorId"].(string)
+	if _, ok := row["totalAmount"].(float64); !ok || mentor == "" || row["paidAt"] != nil {
+		return x, conflict
+	}
+	x.state = pick(row, "settlementId mentorId mentorName totalAmount")
+	x.view = object{"month": o["month"], "settlement": x.state, "impact": "Returns this month to awaiting mentor confirmation. Counselors can review appeals again. Payment requires a new confirmation."}
+	x.submit = func() (object, error) {
+		if _, err := c.call("PATCH", "settlements/"+id+"/withdraw-confirmation", nil, nil); err != nil {
+			return nil, err
+		}
+		details, err := c.read("settlements details", options{"mentor-id": mentor, "month": o["month"]})
+		summary := obj(details["summary"])
+		if err != nil || summary["settlementMonth"] != o["month"] || summary["settlementStatus"] != "UNCONFIRMED" {
+			return nil, api.ErrOutcomeUnknown
+		}
+		return object{"settlementId": id, "mentorId": mentor, "month": o["month"], "settlementStatus": "UNCONFIRMED"}, nil
+	}
+	return x, nil
 }

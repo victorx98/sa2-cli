@@ -31,6 +31,7 @@ var Module = app.Module{Commands: []app.Command{
 		{"settlements ready", "month", filters, false},
 		{"settlements paid", "month", filters, false},
 		{"settlements details", "month mentor-id", "", false},
+		{"settlements withdraw-confirmation", "month settlement-id", "", true},
 		{"settlements mark-paid", "month settlement-id", "paid-at", true},
 		{"settlements batch-mark-paid", "month input", "paid-at", true},
 		{"payment-params get", "month currency", "", false},
@@ -68,7 +69,7 @@ func group(root, title string, ops []operation) app.Command {
 	}
 	c.Help += "Use YYYY-MM for months. Preview writes with --out FILE, submit the same operation with --plan FILE --confirm within 15 minutes.\n"
 	if root == "finance" {
-		c.Help += "Batch input is JSON with settlementIds. Marking paid records an existing payment. Rates allow up to four decimal places. Deduction rates are fractions.\n"
+		c.Help += "Only ready settlements can be withdrawn. Payment requires mentor reconfirmation.\nBatch input is JSON with settlementIds. Marking paid records an existing payment. Rates allow up to four decimal places. Deduction rates are fractions.\n"
 	} else {
 		c.Help += "Scope: mine or all. Decision: approve (--amount USD adjustment) or reject (--reason TEXT). Approval comments allow 495 characters, rejection reasons 1000.\n"
 	}

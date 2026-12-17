@@ -32,6 +32,10 @@
     "path": "/api/financial/settlements/{settlementId}/paid"
   },
   {
+    "method": "patch",
+    "path": "/api/financial/settlements/{settlementId}/withdraw-confirmation"
+  },
+  {
     "method": "get",
     "path": "/api/financial/mentor-confirm/details"
   },
