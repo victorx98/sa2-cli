@@ -29,7 +29,7 @@ func main() {
 		OpenSession: session.Open,
 	}
 	code := runner.Run(ctx, os.Args[1:])
-	checkCtx, cancel := context.WithTimeout(ctx, 4*time.Second)
+	checkCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	update.Check(checkCtx, version, os.Stderr)
 	cancel()
 	stop()

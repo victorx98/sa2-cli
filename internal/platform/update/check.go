@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -15,12 +16,15 @@ import (
 )
 
 const latestURL = "https://api.github.com/repos/victorx98/sa2-cli/releases/latest"
+const latestPageURL = "https://github.com/victorx98/sa2-cli/releases/latest"
 const checkInterval = 30 * time.Minute
+const failureInterval = 2 * time.Minute
 const maxAttempts = 4 // Initial request plus three retries.
 
 type cached struct {
 	Checked time.Time `json:"checked"`
 	Tag     string    `json:"tag"`
+	Failed  bool      `json:"failed,omitempty"`
 }
 
 // Check reports a newer stable release on stderr. Network failures never affect CLI commands.
@@ -41,7 +45,11 @@ func check(ctx context.Context, current string, out io.Writer, path string, clie
 	if raw, err := os.ReadFile(path); err == nil {
 		_ = json.Unmarshal(raw, &state)
 	}
-	if time.Since(state.Checked) >= checkInterval || state.Checked.IsZero() {
+	interval := checkInterval
+	if state.Failed || state.Tag == "" {
+		interval = failureInterval
+	}
+	if time.Since(state.Checked) >= interval || state.Checked.IsZero() {
 		defer func() {
 			state.Checked = time.Now()
 			if os.MkdirAll(filepath.Dir(path), 0700) == nil {
@@ -50,7 +58,14 @@ func check(ctx context.Context, current string, out io.Writer, path string, clie
 				}
 			}
 		}()
-		tag, err := fetchLatest(ctx, client, url)
+		tag, err := fetchLatestAttempts(ctx, client, url, 1)
+		if err != nil {
+			tag, err = fetchLatestPage(ctx, client, latestPageURL)
+			if err != nil {
+				tag, err = fetchLatestAttempts(ctx, client, url, maxAttempts-1)
+			}
+		}
+		state.Failed = err != nil
 		if err == nil {
 			state.Tag = tag
 		}
@@ -64,9 +79,47 @@ func check(ctx context.Context, current string, out io.Writer, path string, clie
 	}
 }
 
+// fetchLatestPage reads GitHub's stable latest-release redirect without downloading HTML.
+func fetchLatestPage(ctx context.Context, client *http.Client, pageURL string) (string, error) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodHead, pageURL, nil)
+	if err != nil {
+		return "", err
+	}
+	noRedirect := *client
+	noRedirect.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	response, err := noRedirect.Do(request)
+	if err != nil {
+		return "", err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusFound {
+		return "", fmt.Errorf("latest release page returned HTTP %d", response.StatusCode)
+	}
+	location, err := url.Parse(response.Header.Get("Location"))
+	if err != nil {
+		return "", err
+	}
+	if location.Host != "" && (location.Scheme != "https" || location.Host != "github.com") {
+		return "", fmt.Errorf("unexpected latest release redirect")
+	}
+	const prefix = "/victorx98/sa2-cli/releases/tag/"
+	if !strings.HasPrefix(location.Path, prefix) {
+		return "", fmt.Errorf("unexpected latest release redirect")
+	}
+	tag := strings.TrimPrefix(location.Path, prefix)
+	if !validVersion(tag) {
+		return "", fmt.Errorf("invalid latest release tag")
+	}
+	return tag, nil
+}
+
 func fetchLatest(ctx context.Context, client *http.Client, url string) (string, error) {
+	return fetchLatestAttempts(ctx, client, url, maxAttempts)
+}
+
+func fetchLatestAttempts(ctx context.Context, client *http.Client, url string, attempts int) (string, error) {
 	var lastErr error
-	for attempt := 0; attempt < maxAttempts; attempt++ {
+	for attempt := 0; attempt < attempts; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return "", err
 		}

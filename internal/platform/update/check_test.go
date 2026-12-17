@@ -2,6 +2,7 @@ package update
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -99,5 +100,75 @@ func TestNetworkFailureKeepsCachedUpdate(t *testing.T) {
 	check(context.Background(), "v0.1.7", &out, path, client, latestURL)
 	if !strings.Contains(out.String(), "SA2 CLI v0.1.8 is available") {
 		t.Fatalf("cached update lost after network failure: %q", out.String())
+	}
+}
+
+func TestAPIErrorFallsBackToLatestPageRedirect(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "update.json")
+	apiAttempts, pageAttempts := 0, 0
+	var order []string
+	client := &http.Client{Transport: roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		response := &http.Response{Body: io.NopCloser(strings.NewReader("")), Header: make(http.Header)}
+		switch request.URL.Host {
+		case "api.github.com":
+			apiAttempts++
+			order = append(order, "api")
+			return nil, errors.New("connection reset")
+		case "github.com":
+			pageAttempts++
+			order = append(order, "page")
+			if request.Method != http.MethodHead {
+				t.Errorf("fallback used %s, want HEAD", request.Method)
+			}
+			response.StatusCode = http.StatusFound
+			response.Header.Set("Location", "https://github.com/victorx98/sa2-cli/releases/tag/v0.1.10")
+			return response, nil
+		default:
+			t.Fatalf("unexpected host %s", request.URL.Host)
+			return nil, nil
+		}
+	})}
+	var out strings.Builder
+	check(context.Background(), "v0.1.9", &out, path, client, latestURL)
+	if apiAttempts != 1 || pageAttempts != 1 || strings.Join(order, ",") != "api,page" || !strings.Contains(out.String(), "v0.1.10 is available") {
+		t.Fatalf("api=%d page=%d order=%v output=%q", apiAttempts, pageAttempts, order, out.String())
+	}
+	var state cached
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &state); err != nil || state.Failed || state.Tag != "v0.1.10" {
+		t.Fatalf("cache=%+v error=%v", state, err)
+	}
+}
+
+func TestFailedCheckRetriesAfterShortInterval(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "update.json")
+	client := &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return nil, errors.New("network unavailable")
+	})}
+	check(context.Background(), "v0.1.9", io.Discard, path, client, latestURL)
+	var state cached
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &state); err != nil || !state.Failed {
+		t.Fatalf("cache=%+v error=%v", state, err)
+	}
+	state.Checked = time.Now().Add(-failureInterval - time.Second)
+	raw, _ = json.Marshal(state)
+	if err := os.WriteFile(path, raw, 0600); err != nil {
+		t.Fatal(err)
+	}
+	attempts := 0
+	client.Transport = roundTripFunc(func(request *http.Request) (*http.Response, error) {
+		attempts++
+		return nil, errors.New("network unavailable")
+	})
+	check(context.Background(), "v0.1.9", io.Discard, path, client, latestURL)
+	if attempts != maxAttempts+1 {
+		t.Fatalf("got %d attempts after failure interval, want %d", attempts, maxAttempts+1)
 	}
 }
