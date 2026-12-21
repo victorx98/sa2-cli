@@ -238,3 +238,19 @@ func TestPrivatePlanPermissions(t *testing.T) {
 		t.Fatal("accepted a shared plan")
 	}
 }
+
+func TestEntitlementAcceptsChinaMentorHours(t *testing.T) {
+	args := []string{"plan", "create", "--student-id", fakeID, "--mentor-id", fakeID, "--contract-id", fakeID, "--type-id", fakeID, "--start", "2027-01-05T09:00:00+08:00", "--timezone", "Asia/Shanghai", "--duration", "60", "--title", "t", "--out", "p", "--entitlement"}
+	for _, group := range []string{"Internal", "External", "ExternalChina"} {
+		cmd, err := Parse(append(args, group))
+		if err != nil {
+			t.Fatalf("%s: %v", group, err)
+		}
+		if cmd.Values["entitlement"] != group {
+			t.Fatalf("%s parsed as %q", group, cmd.Values["entitlement"])
+		}
+	}
+	if _, err := Parse(append(args, "China")); !errors.Is(err, ErrArgument) {
+		t.Fatalf("accepted unknown entitlement: %v", err)
+	}
+}
