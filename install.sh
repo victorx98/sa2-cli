@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-version=${SA2_VERSION:-v0.1.6}
+version=${SA2_VERSION:-v0.1.16}
 release_base=${SA2_RELEASE_BASE:-https://github.com/victorx98/sa2-cli/releases/download/$version}
 install_dir=${SA2_INSTALL_DIR:-${HOME}/.local/bin}
 

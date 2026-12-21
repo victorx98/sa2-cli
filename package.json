@@ -1,6 +1,6 @@
 {
   "name": "@mentorx/sa2-cli",
-  "version": "0.1.6",
+  "version": "0.1.16",
   "description": "SuperAcademy command line client and Agent skills",
   "bin": {
     "sa2": "npm/run.js",
