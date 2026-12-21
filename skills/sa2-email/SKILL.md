@@ -1,6 +1,6 @@
 ---
 name: sa2-email
-description: 使用 SuperAcademy sa2 CLI 处理顾问代投邮件。查学生收件箱、未读、附件、会话、笔试面邀、拒信和 Offer，整理分类、同步、分析、关联投递，撰写中英文草稿、回复、定时发送和核对投递。邮箱绑定、凭据和分类维护请用网页。
+description: 使用 SuperAcademy sa2 CLI 处理顾问代投邮件。查学生收件箱、未读、附件、会话、笔试面邀、拒信和 Offer，整理分类、同步、分析、关联投递，撰写中英文邮件、回复和核对投递。邮箱绑定、凭据和分类维护请用网页。
 ---
 
 # 代投邮件
@@ -14,9 +14,9 @@ description: 使用 SuperAcademy sa2 CLI 处理顾问代投邮件。查学生收
 | 未读、每日汇总、同步、整理 | [收件箱](references/inbox.md) |
 | 笔试面邀、截止时间、分析 | [分析](references/analysis.md) |
 | 匹配投递、采纳建议 | [投递](references/applications.md) |
-| 中英文写信、回复或定时 | [写信](references/compose.md) |
-| 编辑和发送草稿 | [草稿](references/drafts.md) |
-| 查询发送结果、取消和重试 | [投递核对](references/delivery.md) |
+| 中英文写信、回复 | [写信](references/compose.md) |
+| 邮箱端草稿 | [草稿](references/drafts.md) |
+| 查询发送结果 | [投递核对](references/delivery.md) |
 | 文件上传和下载 | [附件](references/attachments.md) |
 | 处理错误 | [错误](references/errors.md) |
 

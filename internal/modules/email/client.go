@@ -135,6 +135,9 @@ func (o options) run(ctx context.Context, e app.Env, d app.Decision) (any, error
 		ctx, cancel = context.WithTimeout(ctx, time.Minute)
 		defer cancel()
 	}
+	if o.name == "attachments download" {
+		return c.download(ctx, req, v["out"])
+	}
 	var last object
 	for {
 		out, err := c.call(ctx, req)
@@ -148,8 +151,19 @@ func (o options) run(ctx context.Context, e app.Env, d app.Decision) (any, error
 		if err != nil {
 			return nil, err
 		}
-		if o.name == "attachments download" {
-			return c.download(ctx, out, v["out"])
+		if o.name == "inbox get" || o.name == "reply-context" {
+			req.Path = strings.TrimSuffix(req.Path, "/reply-context") + "/content"
+			content, err := c.call(ctx, req)
+			if err != nil {
+				return nil, err
+			}
+			if o.name == "reply-context" {
+				out["sourceBodyText"] = content["bodyText"]
+				out["sourceBodyHtml"] = content["bodyHtml"]
+			} else {
+				out["bodyText"] = content["bodyText"]
+				out["bodyHtml"] = content["bodyHtml"]
+			}
 		}
 		if o.name == "drafts get" && out["status"] != "draft" {
 			return nil, clierr.New("NOT_FOUND", "Draft not found.", 1)
