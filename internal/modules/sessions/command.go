@@ -25,12 +25,13 @@ sa2 sessions options --student-id ID --mentor-id ID [--contract-id ID]
 sa2 sessions slots --student-id ID --mentor-id ID --from YYYY-MM-DD --to YYYY-MM-DD --timezone ZONE [--duration MIN]
 sa2 sessions list [--student-id ID] [--mentor-id ID] [--from YYYY-MM-DD --to YYYY-MM-DD] [--status STATUS] [--page N] [--page-size 1-100]
 sa2 sessions get --id ID
-sa2 sessions plan create --student-id ID --mentor-id ID --contract-id ID --type-id ID --entitlement Internal|External --start RFC3339 --timezone ZONE --duration MIN --title TEXT [--notes TEXT] [--notes-visibility shared|mentor-only] --out FILE
+sa2 sessions plan create --student-id ID --mentor-id ID --contract-id ID --type-id ID --entitlement Internal|External|ExternalChina --start RFC3339 --timezone ZONE --duration MIN --title TEXT [--notes TEXT] [--notes-visibility shared|mentor-only] --out FILE
 sa2 sessions plan reschedule --id ID --start RFC3339 --timezone ZONE --duration MIN --out FILE
 sa2 sessions plan cancel --id ID --reason TEXT --out FILE
 sa2 sessions create|reschedule|cancel --plan FILE --confirm
 sa2 sessions operation --request-id ID
 sa2 sessions wait --request-id ID [--timeout 60s]
+ExternalChina deducts external hours taught by China-based mentors.
 Ranges are half open. List dates are UTC; slots dates use the specified time zone.
 `
 
@@ -131,7 +132,7 @@ func validateValues(cmd Command) (Command, error) {
 	if purpose := values["purpose"]; purpose != "" && (purpose != "identity" || values["kind"] != "student") {
 		return cmd, ErrArgument
 	}
-	if group := values["entitlement"]; group != "" && group != "Internal" && group != "External" {
+	if group := values["entitlement"]; group != "" && !slices.Contains([]string{"Internal", "External", "ExternalChina"}, group) {
 		return cmd, ErrArgument
 	}
 	if visibility := values["notes-visibility"]; visibility != "" && visibility != "shared" && visibility != "mentor-only" {
