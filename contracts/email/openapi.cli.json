@@ -74,30 +74,11 @@
         ],
         "type": "object"
       },
-      "AttachmentDownloadUrlResponseDto": {
-        "properties": {
-          "expiresAt": {
-            "description": "URL expiration timestamp (ISO 8601)",
-            "type": "string"
-          },
-          "expiresIn": {
-            "description": "URL expiration in seconds",
-            "type": "number"
-          },
-          "url": {
-            "description": "Presigned S3 download URL",
-            "type": "string"
-          }
-        },
-        "required": [
-          "url",
-          "expiresIn",
-          "expiresAt"
-        ],
-        "type": "object"
-      },
       "AttachmentManifest": {
         "properties": {
+          "contentBase64": {
+            "type": "string"
+          },
           "fileSize": {
             "type": "number"
           },
@@ -183,12 +164,30 @@
             ],
             "type": "string"
           },
+          "autoSyncEligible": {
+            "description": "Whether this account is currently included in automatic scheduled syncs",
+            "type": "boolean"
+          },
+          "autoSyncSkipReason": {
+            "description": "Reason automatic scheduled sync is currently skipping this account, if any",
+            "enum": [
+              "inactive",
+              "needs_reauth",
+              "no_daitou_assigned"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
           },
           "emailAddress": {
             "type": "string"
+          },
+          "gmailNeedsReauth": {
+            "description": "Whether the Gmail OAuth grant requires student re-authorization",
+            "type": "boolean"
           },
           "gmailTokenExpiresAt": {
             "description": "OAuth access token expiry (ISO 8601), null for App-Password",
@@ -197,6 +196,18 @@
           },
           "gmailUserId": {
             "description": "Gmail OAuth user id (sub), null for App-Password",
+            "type": "string"
+          },
+          "healthStatus": {
+            "description": "Computed account connection and sync health status",
+            "enum": [
+              "healthy",
+              "needs_reauth",
+              "auth_failed",
+              "never_synced",
+              "partial_error",
+              "sync_paused"
+            ],
             "type": "string"
           },
           "id": {
@@ -216,11 +227,34 @@
             "format": "date-time",
             "type": "string"
           },
+          "lastSyncErrorSummary": {
+            "description": "Short error summary from the most recent sync job, if any",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastSyncStatus": {
+            "description": "Status of the most recent sync job for this account",
+            "enum": [
+              "pending",
+              "processing",
+              "succeeded",
+              "partial_success",
+              "failed"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "lastSyncUid": {
             "type": "number"
           },
           "studentId": {
             "type": "string"
+          },
+          "supportsRemoteDraft": {
+            "type": "boolean"
+          },
+          "supportsRemoteSchedule": {
+            "type": "boolean"
           },
           "supportsSentSync": {
             "type": "boolean"
@@ -1724,7 +1758,19 @@
         "summary": "Get email account by account ID",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin",
+            "student"
+          ]
+        }
       }
     },
     "/api/email/accounts/from-options": {
@@ -1777,7 +1823,18 @@
         "summary": "Get From-account options for the compose page",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/accounts/student-filter-options": {
@@ -1846,7 +1903,18 @@
         "summary": "Get student filter options for email list filtering",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/categories": {
@@ -1906,7 +1974,18 @@
         "summary": "List categories for a student (lazy seeds system 4 if absent)",
         "tags": [
           "Email Category"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/categories/emails/batch/category": {
@@ -1943,7 +2022,14 @@
         "summary": "Batch set emails' category",
         "tags": [
           "Email Category"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselor",
+            "PlacementCounselorManager"
+          ]
+        }
       }
     },
     "/api/email/emails": {
@@ -2175,7 +2261,18 @@
         "summary": "Get email list",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/tab-counts": {
@@ -2245,7 +2342,18 @@
         "summary": "Get email tab counts",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}": {
@@ -2290,7 +2398,18 @@
         "summary": "Get email detail",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}/analyze": {
@@ -2337,7 +2456,18 @@
         "summary": "Trigger email AI analysis",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}/application-link": {
@@ -2367,7 +2497,18 @@
         "summary": "Remove an email's application link",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       },
       "post": {
         "description": "Attach an inbox email to a proxy job application by anchoring on the application's latest outgoing send. Used when the sender's reply lacks References headers so automated matching cannot resolve it.",
@@ -2405,7 +2546,18 @@
         "summary": "Manually bind an email to a job application",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}/attachments": {
@@ -2459,12 +2611,22 @@
         "summary": "List attachments of an inbox email",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}/attachments/{attachmentId}/download": {
       "get": {
-        "description": "On first download the bytes are fetched from the mail server and cached in S3; subsequent downloads are served from the cache.",
         "operationId": "EmailController_downloadAttachment",
         "parameters": [
           {
@@ -2503,11 +2665,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AttachmentDownloadUrlResponseDto"
+                  "format": "binary",
+                  "type": "string"
                 }
               }
             },
-            "description": "Presigned download URL"
+            "description": "Attachment bytes"
           },
           "404": {
             "description": "Email or attachment no longer exists"
@@ -2521,10 +2684,85 @@
             "bearer": []
           }
         ],
-        "summary": "Get a presigned download URL for an inbox email attachment",
+        "summary": "Download an attachment from the mailbox",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
+      }
+    },
+    "/api/email/emails/{id}/content": {
+      "get": {
+        "operationId": "EmailController_content",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "viewMode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "bodyHtml": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "bodyText": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Email"
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}/reply-context": {
@@ -2561,7 +2799,18 @@
         "summary": "Get reply context",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/emails/{id}/thread": {
@@ -2612,26 +2861,18 @@
         "summary": "Get all emails in the same thread (conversation)",
         "tags": [
           "Email"
-        ]
-      }
-    },
-    "/api/email/operations/attachment": {
-      "post": {
-        "operationId": "EmailOperationsController_upload",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
         ],
-        "tags": [
-          "Email"
-        ]
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/operations/commit": {
@@ -2677,7 +2918,18 @@
         ],
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/operations/emails/{id}/{field}": {
@@ -2723,7 +2975,18 @@
         ],
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/operations/preview": {
@@ -2752,7 +3015,18 @@
         ],
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/operations/{requestId}": {
@@ -2780,7 +3054,18 @@
         ],
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sent-records": {
@@ -2938,7 +3223,18 @@
         "summary": "Get sent records list",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sent-records/{id}": {
@@ -2975,7 +3271,18 @@
         "summary": "Get sent record detail",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sent-records/{id}/delivery/reconcile": {
@@ -3011,7 +3318,18 @@
         "summary": "Reconcile an uncertain delivery against the Sent mailbox",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sent-records/{id}/thread": {
@@ -3048,7 +3366,18 @@
         "summary": "Get all emails in the same thread (conversation) for a sent record",
         "tags": [
           "Email"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sync/jobs/{jobId}": {
@@ -3084,7 +3413,18 @@
         "summary": "Get email sync job status",
         "tags": [
           "email-sync"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sync/students/{studentId}/latest": {
@@ -3120,7 +3460,18 @@
         "summary": "Get latest email sync job for a student",
         "tags": [
           "email-sync"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     },
     "/api/email/sync/{studentId}": {
@@ -3176,7 +3527,18 @@
         "summary": "Trigger email sync for a student",
         "tags": [
           "email-sync"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner",
+            "admin"
+          ]
+        }
       }
     }
   }

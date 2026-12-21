@@ -41,6 +41,10 @@
   },
   {
     "method": "get",
+    "path": "/api/email/emails/{id}/content"
+  },
+  {
+    "method": "get",
     "path": "/api/email/emails/{id}/reply-context"
   },
   {
@@ -82,10 +86,6 @@
   {
     "method": "post",
     "path": "/api/email/emails/{id}/application-link"
-  },
-  {
-    "method": "post",
-    "path": "/api/email/operations/attachment"
   },
   {
     "method": "post",

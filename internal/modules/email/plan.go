@@ -1,15 +1,14 @@
 package email
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	"mime/multipart"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -28,8 +27,10 @@ type file struct {
 	SHA  string
 }
 type plan struct {
-	Body  object
-	Files []file
+	Body      object
+	InputPath string
+	BodyHash  string
+	Files     []file
 }
 
 func requiredInput(name string) []string {
@@ -155,10 +156,9 @@ func (o options) prepare(c client) (plan, error) {
 	return p, nil
 }
 func (o options) planned(ctx context.Context, c client, d app.Decision) (any, error) {
-	kind := "email " + o.name
-	// Older update plans did not check for a competing HTML representation.
-	if o.name == "drafts update" {
-		kind += " v2"
+	kind := "email " + o.name + " remote-v1"
+	if o.name != "compose" && o.name != "reply" && o.name != "inbox delete" {
+		return nil, clierr.New("MAILBOX_REQUIRED", "Use the original mailbox for this operation.", 1)
 	}
 	if !d {
 		if err := session.CheckNewPlanPath(o.v["out"]); err != nil {
@@ -175,14 +175,19 @@ func (o options) planned(ctx context.Context, c client, d app.Decision) (any, er
 		if out["requestId"] != p.Body["requestId"] || out["result"] != nil {
 			return nil, api.ErrInvalidResponse
 		}
-		if o.name == "drafts update" && p.Body["bodyText"] != nil {
-			before, _ := out["before"].(object)
-			html, hasHTML := before["bodyHtml"]
-			if !hasHTML {
-				return nil, api.ErrInvalidResponse
+		if text, ok := p.Body["bodyText"].(string); ok {
+			if o.v["input"] == "-" {
+				return nil, clierr.New("INPUT_FILE_REQUIRED", "Use an input file so the body can be read again at confirmation.", 1)
 			}
-			if html != nil && html != "" {
-				return nil, clierr.New("EMAIL_HTML_DRAFT", "Edit this HTML draft in the web app. A plain-text edit could leave the old HTML visible to recipients.", 1)
+			p.InputPath, err = filepath.Abs(o.v["input"])
+			if err != nil {
+				return nil, clierr.Argument
+			}
+			p.BodyHash = fmt.Sprintf("%x", sha256.Sum256([]byte(text)))
+			delete(p.Body, "bodyText")
+			if params, ok := out["params"].(object); ok {
+				delete(params, "bodyText")
+				delete(params, "bodyHtml")
 			}
 		}
 		if _, err = app.PreviewPlan(o.v["out"], kind, c.Origin, c.Identity.ID, 15*time.Minute, p); err != nil {
@@ -204,6 +209,18 @@ func (o options) planned(ctx context.Context, c client, d app.Decision) (any, er
 	if p.Body["action"] != o.name || !args.UUID(id) {
 		return nil, session.ErrPlanFile
 	}
+	if o.name == "compose" || o.name == "reply" {
+		data, err := load(p.InputPath)
+		var input object
+		if err != nil || len(data) > 128<<10 || json.Unmarshal(data, &input) != nil {
+			return nil, session.ErrPlanFile
+		}
+		text, ok := input["bodyText"].(string)
+		if !ok || fmt.Sprintf("%x", sha256.Sum256([]byte(text))) != p.BodyHash {
+			return nil, session.ErrPlanFile
+		}
+		p.Body["bodyText"] = text
+	}
 	manifest, _ := p.Body["attachments"].([]any)
 	if len(manifest) != len(p.Files) {
 		return nil, session.ErrPlanFile
@@ -221,26 +238,7 @@ func (o options) planned(ctx context.Context, c client, d app.Decision) (any, er
 		contents[i] = data
 	}
 	for i, data := range contents {
-		f := p.Files[i]
-		var b bytes.Buffer
-		w := multipart.NewWriter(&b)
-		part, err := w.CreateFormFile("file", "attachment")
-		if err != nil {
-			return nil, err
-		}
-		if _, err = part.Write(data); err != nil {
-			return nil, err
-		}
-		if err = w.Close(); err != nil {
-			return nil, err
-		}
-		res, err := c.call(ctx, api.Call{Method: "POST", Path: "operations/attachment", RawBody: &b, Headers: map[string]string{"Content-Type": w.FormDataContentType()}, Safety: api.SafeWrite})
-		if err != nil {
-			return nil, err
-		}
-		if res["sha256"] != f.SHA {
-			return nil, api.ErrInvalidResponse
-		}
+		manifest[i].(object)["contentBase64"] = base64.StdEncoding.EncodeToString(data)
 	}
 	out, err := c.call(ctx, api.Call{Method: "POST", Path: "operations/commit", Body: p.Body, Headers: map[string]string{"X-Idempotency-Key": id}})
 	result, _ := out["result"].(object)
@@ -253,35 +251,28 @@ func (o options) planned(ctx context.Context, c client, d app.Decision) (any, er
 	}
 	return out, err
 }
-func (c client) download(ctx context.Context, out object, path string) (any, error) {
-	raw, _ := out["url"].(string)
-	target, err := api.SignedURL(raw)
+func (c client) download(ctx context.Context, req api.Call, path string) (any, error) {
+	req.Path = "/api/email/" + req.Path
+	req.Headers = map[string]string{"Accept": "application/octet-stream"}
+	var n int64
+	err := c.API.Stream(ctx, c.Origin, c.Token, req, func(res *http.Response) error {
+		if res.StatusCode != 200 || !strings.HasPrefix(res.Header.Get("Content-Type"), "application/octet-stream") {
+			return api.ErrInvalidResponse
+		}
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			return clierr.Argument
+		}
+		n, err = io.Copy(f, io.LimitReader(res.Body, 50<<20+1))
+		closeErr := f.Close()
+		if err != nil || closeErr != nil || n > 50<<20 {
+			os.Remove(path)
+			return api.ErrInvalidResponse
+		}
+		return nil
+	})
 	if err != nil {
 		return nil, err
-	}
-	ctx, cancel := context.WithTimeout(ctx, time.Minute)
-	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, "GET", target, nil)
-	if err != nil {
-		return nil, api.ErrInvalidResponse
-	}
-	res, err := c.API.TransferHTTP().Do(req)
-	if err != nil {
-		return nil, api.ErrUnavailable
-	}
-	defer res.Body.Close()
-	if res.StatusCode != 200 {
-		return nil, api.ErrUnavailable
-	}
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-	if err != nil {
-		return nil, clierr.Argument
-	}
-	n, err := io.Copy(f, io.LimitReader(res.Body, 50<<20+1))
-	closeErr := f.Close()
-	if err != nil || closeErr != nil || n > 50<<20 {
-		os.Remove(path)
-		return nil, api.ErrInvalidResponse
 	}
 	return object{"path": path, "bytes": n}, nil
 }

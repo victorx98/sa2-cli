@@ -38,7 +38,10 @@ func TestReadsAndFlags(t *testing.T) {
 	calls := 0
 	transport := func(r *http.Request) (*http.Response, error) {
 		calls++
-		if calls < 3 {
+		if calls == 2 && r.URL.Path == "/api/email/emails/"+id+"/content" {
+			return response(`{"bodyText":"marker"}`), nil
+		}
+		if calls < 4 {
 			if r.Method != "GET" || r.URL.Path != "/api/email/emails/"+id {
 				t.Fatal(r.URL)
 			}
@@ -51,7 +54,7 @@ func TestReadsAndFlags(t *testing.T) {
 		return response(`{"isRead":true}`), nil
 	}
 	out, err := execute(t, transport, "inbox", "get", "--id", id)
-	if err != nil || len(out.(object)) != 2 {
+	if err != nil || out.(object)["bodyText"] != "marker" {
 		t.Fatal(out, err)
 	}
 	for _, confirm := range [][]string{nil, {"--confirm"}} {
@@ -60,7 +63,7 @@ func TestReadsAndFlags(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if calls != 3 {
+	if calls != 4 {
 		t.Fatal(calls)
 	}
 }
@@ -86,7 +89,7 @@ func TestComposePlan(t *testing.T) {
 			request = m["requestId"].(string)
 			return response(fmt.Sprintf(`{"requestId":%q,"params":{}}`, request)), nil
 		}
-		if r.URL.Path != "/api/email/operations/commit" || m["requestId"] != request || r.Header.Get("X-Idempotency-Key") != request {
+		if r.URL.Path != "/api/email/operations/commit" || m["bodyText"] != "text" || m["requestId"] != request || r.Header.Get("X-Idempotency-Key") != request {
 			t.Fatal(r.URL)
 		}
 		return response(fmt.Sprintf(`{"requestId":%q,"result":{"id":"record","status":"sending"}}`, request)), nil
@@ -96,6 +99,10 @@ func TestComposePlan(t *testing.T) {
 	}
 	if _, err := execute(t, transport, "compose", "--input", input, "--out", plan); err != nil {
 		t.Fatal(err)
+	}
+	stored, err := os.ReadFile(plan)
+	if err != nil || strings.Contains(string(stored), "bodyText") {
+		t.Fatal("compose plan contains body")
 	}
 	if _, err := execute(t, transport, "reply", "--plan", plan, "--confirm"); err == nil {
 		t.Fatal("wrong action accepted")
@@ -120,7 +127,7 @@ func TestAttachmentsAndStalePlan(t *testing.T) {
 			if err := json.NewDecoder(r.Body).Decode(&m); err != nil {
 				t.Fatal(err)
 			}
-			return response(fmt.Sprintf(`{"requestId":%q}`, m["requestId"])), nil
+			return response(fmt.Sprintf(`{"requestId":%q,"params":{"toAddress":"reply@example.org","subject":"Re: hello","bodyText":"private"}}`, m["requestId"])), nil
 		default:
 			t.Fatal("unexpected upload or submission")
 			return nil, nil
@@ -141,10 +148,19 @@ func TestAttachmentsAndStalePlan(t *testing.T) {
 	}
 	write(path, "original")
 	write(input, fmt.Sprintf(`{"bodyText":"test","attachments":[{"path":%q}]}`, path))
-	if _, err := execute(t, transport, "reply", "--id", id, "--input", input, "--out", plan); err != nil {
+	preview, err := execute(t, transport, "reply", "--id", id, "--input", input, "--out", plan)
+	if err != nil {
 		t.Fatal(err)
 	}
+	params := preview.(object)["params"].(object)
+	if params["toAddress"] != "reply@example.org" || params["subject"] != "Re: hello" || params["bodyText"] != nil {
+		t.Fatal(params)
+	}
 	write(path, "changed")
+	stored, err := os.ReadFile(plan)
+	if err != nil || strings.Contains(string(stored), "bodyText") {
+		t.Fatal("compose plan contains body")
+	}
 	if _, err := execute(t, transport, "reply", "--plan", plan, "--confirm"); err == nil {
 		t.Fatal("sent modified file")
 	}
@@ -172,7 +188,8 @@ func TestContractCoverage(t *testing.T) {
 		}
 		check(r.method, path)
 	}
-	for _, name := range []string{"preview", "commit", "attachment"} {
+	check("get", "emails/{id}/content")
+	for _, name := range []string{"preview", "commit"} {
 		check("post", "operations/"+name)
 	}
 }

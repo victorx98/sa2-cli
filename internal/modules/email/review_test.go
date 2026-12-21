@@ -1,6 +1,7 @@
 package email
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -50,13 +51,9 @@ func TestDraftBodySafety(t *testing.T) {
 				}
 				return response(fmt.Sprintf(`{"requestId":%q,"before":{"bodyHtml":%s}}`, m["requestId"], tc.html)), nil
 			}, "drafts", "update", "--id", id, "--input", input, "--out", path)
-			if tc.reject {
-				requireCode(t, err, "EMAIL_HTML_DRAFT")
-				if _, e := os.Stat(path); !os.IsNotExist(e) {
-					t.Fatal("unsafe plan written")
-				}
-			} else if err != nil {
-				t.Fatal(err)
+			requireCode(t, err, "MAILBOX_REQUIRED")
+			if _, e := os.Stat(path); !os.IsNotExist(e) {
+				t.Fatal("unsafe plan written")
 			}
 		})
 	}
@@ -75,7 +72,11 @@ func TestMailboxFilters(t *testing.T) {
 func composePlan(t *testing.T, ttl time.Duration) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "plan")
-	_, err := app.PreviewPlan(path, "email compose", "https://api.example.org", id, ttl, plan{Body: object{"action": "compose", "requestId": id}})
+	input := path + ".input"
+	if err := os.WriteFile(input, []byte(`{"bodyText":"test"}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	_, err := app.PreviewPlan(path, "email compose remote-v1", "https://api.example.org", id, ttl, plan{InputPath: input, BodyHash: fmt.Sprintf("%x", sha256.Sum256([]byte("test"))), Body: object{"action": "compose", "requestId": id}})
 	if err != nil {
 		t.Fatal(err)
 	}
