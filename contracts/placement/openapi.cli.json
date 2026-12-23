@@ -5507,6 +5507,11 @@
             "nullable": true,
             "type": "string"
           },
+          "referralChannel": {
+            "description": "How a domestic manual referral was obtained. Null unless the viewer is internal staff. [内推渠道，仅内部员工可见]",
+            "nullable": true,
+            "type": "string"
+          },
           "referralInterestMaterials": {
             "allOf": [
               {
@@ -7477,6 +7482,11 @@
           "normalJobTitle": {
             "description": "Normalized job title. [标准化职位标题]",
             "example": "Software Engineer",
+            "type": "string"
+          },
+          "referralChannel": {
+            "description": "How the domestic referral was obtained. Required when marketCode is domestic, ignored otherwise. [内推渠道，国内岗位必填]",
+            "maxLength": 200,
             "type": "string"
           },
           "resumeSubmittedDate": {
