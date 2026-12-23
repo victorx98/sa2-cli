@@ -64,3 +64,59 @@ func TestRuntimeChecksAllOperationsAndReferencedProperties(t *testing.T) {
 		t.Fatalf("missing independent differences: %v", err)
 	}
 }
+
+func TestRuntimeReviewContractWithGeneratedAccess(t *testing.T) {
+	const base = `{
+		"openapi":"3.0.0","info":{},
+		"paths":{"/applications":{"post":{"responses":{"409":{"$ref":"#/components/schemas/Review"}}}}},
+		"components":{"schemas":{"Review":{"properties":{
+			"code":{"type":"string","enum":["DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED"]},
+			"windowDays":{"type":"number"}
+		}}}}
+	}`
+	var pinned, live map[string]any
+	for _, doc := range []*map[string]any{&pinned, &live} {
+		if err := json.Unmarshal([]byte(base), doc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	op := []operation{{"post", "/applications"}}
+	post := func(doc map[string]any) map[string]any {
+		return object(object(object(doc["paths"])["/applications"])["post"])
+	}
+	props := func(doc map[string]any) map[string]any {
+		return object(object(object(object(doc["components"])["schemas"])["Review"])["properties"])
+	}
+	post(pinned)["x-sa2-access"] = map[string]any{"auth": "jwt"}
+	object(props(pinned)["windowDays"])["x-sa2-visible-roles"] = []any{"admin"}
+	if err := compareOperations(op, pinned, live); err != nil {
+		t.Fatal(err)
+	}
+	if post(pinned)["x-sa2-access"] == nil || object(props(pinned)["windowDays"])["x-sa2-visible-roles"] == nil {
+		t.Fatal("comparison mutated the pinned permissions")
+	}
+	post(live)["x-sa2-access"] = map[string]any{"auth": "public"}
+	if compareOperations(op, pinned, live) == nil {
+		t.Fatal("missed changed access")
+	}
+	delete(post(live), "x-sa2-access")
+	object(live["paths"])["/other"] = map[string]any{"get": map[string]any{"x-sa2-access": map[string]any{"auth": "jwt"}}}
+	if compareOperations(op, pinned, live) == nil {
+		t.Fatal("missed missing policy on an API that publishes access rules")
+	}
+	delete(object(live["paths"]), "/other")
+	object(props(live)["windowDays"])["x-sa2-visible-roles"] = []any{"student"}
+	if compareOperations(op, pinned, live) == nil {
+		t.Fatal("missed changed field visibility")
+	}
+	delete(object(props(live)["windowDays"]), "x-sa2-visible-roles")
+	object(props(live)["code"])["enum"] = []any{"OTHER_CONFLICT"}
+	if compareOperations(op, pinned, live) == nil {
+		t.Fatal("missed changed review code")
+	}
+	object(props(live)["code"])["enum"] = object(props(pinned)["code"])["enum"]
+	delete(props(live), "windowDays")
+	if compareOperations(op, pinned, live) == nil {
+		t.Fatal("missed missing review window")
+	}
+}

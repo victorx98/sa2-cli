@@ -68,6 +68,7 @@ func compareOperations(operations []operation, pinned, live map[string]any) erro
 		return errors.New("empty CLI operation list")
 	}
 	var differences []error
+	publishedAccess := publishesOperationAccess(live)
 	for _, op := range operations {
 		label := strings.ToUpper(op.Method) + " " + op.Path
 		want, err := project(pinned, []operation{op})
@@ -81,11 +82,50 @@ func compareOperations(operations []operation, pinned, live map[string]any) erro
 		}
 		delete(want, "info")
 		delete(got, "info")
-		if !reflect.DeepEqual(wireShape(want, "", false), wireShape(got, "", false)) {
+		expected := object(wireShape(want, "", false))
+		actual := object(wireShape(got, "", false))
+		if !publishedAccess {
+			omitUnpublishedAccess(expected, actual, op)
+		}
+		if !reflect.DeepEqual(expected, actual) {
 			differences = append(differences, fmt.Errorf("%s: deployed contract differs", label))
 		}
 	}
 	return errors.Join(differences...)
+}
+
+func publishesOperationAccess(doc map[string]any) bool {
+	for _, path := range object(doc["paths"]) {
+		for _, operation := range object(path) {
+			if _, ok := object(operation)["x-sa2-access"]; ok {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// The API generator enriches the CLI snapshot with access rules that live
+// Swagger may omit. Compare published rules and keep the pinned document intact.
+func omitUnpublishedAccess(expected, actual map[string]any, op operation) {
+	operationSchema := func(doc map[string]any) map[string]any {
+		return object(object(object(doc["paths"])[op.Path])[op.Method])
+	}
+	delete(operationSchema(expected), "x-sa2-access")
+	schemas := func(doc map[string]any) map[string]any {
+		return object(object(doc["components"])["schemas"])
+	}
+	liveSchemas := schemas(actual)
+	for name, schema := range schemas(expected) {
+		properties := object(object(liveSchemas[name])["properties"])
+		for field, property := range object(object(schema)["properties"]) {
+			for _, annotation := range []string{"x-sa2-visible-roles", "x-sa2-masked-roles", "x-sa2-writable-roles"} {
+				if _, published := object(properties[field])[annotation]; !published {
+					delete(object(property), annotation)
+				}
+			}
+		}
+	}
 }
 
 // Names inside properties, schemas and similar dictionaries can themselves be "description".

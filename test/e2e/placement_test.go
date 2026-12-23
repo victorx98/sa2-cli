@@ -44,9 +44,9 @@ func TestApplicationStatusPreviewThenCommit(t *testing.T) {
 				t.Errorf("sent %s", raw)
 			}
 			if body["duplicateReview"] == nil {
-				writeJSON(w, 409, map[string]any{"statusCode": 409, "code": "JOB_ALREADY_APPLIED_WITHIN_5_DAYS",
+				writeJSON(w, 409, map[string]any{"statusCode": 409, "code": "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED",
 					"message": "Review matching applications before continuing.",
-					"details": map[string]any{"candidateCount": 1, "duplicates": []map[string]any{{"candidateKey": "k", "matchToken": "t"}}}})
+					"details": map[string]any{"windowDays": 5, "candidateCount": 1, "duplicates": []map[string]any{{"candidateKey": "k", "matchToken": "t"}}}})
 				return
 			}
 			status = "submitted"
@@ -86,11 +86,11 @@ func TestApplicationStatusPreviewThenCommit(t *testing.T) {
 	var failure struct {
 		Error struct {
 			Code    string
-			Details struct{ CandidateCount int }
+			Details struct{ CandidateCount, WindowDays int }
 		}
 	}
-	if err := json.Unmarshal(stdout.Bytes(), &failure); err != nil || failure.Error.Code != "JOB_ALREADY_APPLIED_WITHIN_5_DAYS" ||
-		failure.Error.Details.CandidateCount != 1 {
+	if err := json.Unmarshal(stdout.Bytes(), &failure); err != nil || failure.Error.Code != "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED" ||
+		failure.Error.Details.CandidateCount != 1 || failure.Error.Details.WindowDays != 5 {
 		t.Fatalf("duplicate review %s", stdout.Bytes())
 	}
 

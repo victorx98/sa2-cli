@@ -24,7 +24,7 @@ func TestBusinessErrorIncludesServerDetails(t *testing.T) {
 
 func TestBusinessErrorKeepsStructuredServerDetails(t *testing.T) {
 	details := json.RawMessage(`{"candidateCount":1,"duplicates":[{"candidateKey":"k","matchToken":"t"}]}`)
-	problem := publicError(&api.BusinessError{Status: 409, Code: "JOB_ALREADY_APPLIED_WITHIN_5_DAYS", Message: "Review matches.", Details: details})
+	problem := publicError(&api.BusinessError{Status: 409, Code: "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED", Message: "Review matches.", Details: details})
 	raw, err := json.Marshal(problem)
 	if err != nil {
 		t.Fatal(err)
@@ -36,7 +36,7 @@ func TestBusinessErrorKeepsStructuredServerDetails(t *testing.T) {
 			Duplicates     []map[string]string
 		}
 	}
-	if err := json.Unmarshal(raw, &result); err != nil || result.Code != "JOB_ALREADY_APPLIED_WITHIN_5_DAYS" ||
+	if err := json.Unmarshal(raw, &result); err != nil || result.Code != "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED" ||
 		result.Details.CandidateCount != 1 || result.Details.Duplicates[0]["matchToken"] != "t" {
 		t.Fatalf("unexpected output: %s", raw)
 	}

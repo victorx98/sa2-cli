@@ -8,7 +8,7 @@
 | `STALE_APPLICATION` | 预览之后投递状态被改过，`error.lastStatus` 是现在的状态 | 重新预览，向用户说明变化并重新取得同意 |
 | `APPLICATION_NOT_FOUND` | 在该学生名下找不到这条投递 | 用 `applications list --student-id` 核对学生和投递 ID；可能是学生选错或当前身份看不到 |
 | `JOB_NOT_FOUND` | 该投递类型下没有这个在架岗位 | 核对岗位 ID 和 `--type`；岗位可能已经下架 |
-| `JOB_ALREADY_APPLIED_WITHIN_5_DAYS` | 5 天内已投过相同或相近的岗位，`error.details.duplicates` 列出重复项 | 按[投递记录](applications.md)中"5 天内重复投递"的步骤请用户逐个确认 |
+| `DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED` | 5 天内已投过相同或相近的岗位，`error.details.duplicates` 列出重复项 | 按[投递记录](applications.md)中"5 天内重复投递"的步骤请用户逐个确认 |
 | `USE_INTERVIEW_REGISTRATIONS` | 当前身份应在面试登记里改这条投递的面试结果 | 按[面试登记](interviews.md)操作：`error.registered` 为 `false` 先登记，为 `true` 直接更新 |
 | `INTERVIEW_REGISTRATION_NOT_FOUND` | 当前身份的面试登记里没有这条投递 | 用 `interview-registrations candidates --student-id` 核对。`registered` 为 `false` 时先登记；为 `true` 说明学生不归当前身份管，不要绕过，请负责的顾问处理 |
 | `INTERVIEW_ALREADY_REGISTERED` | 这条投递已经登记过 | 改用 `round`、`offer` 或 `status` 更新 |

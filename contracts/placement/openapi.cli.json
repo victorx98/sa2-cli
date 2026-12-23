@@ -965,7 +965,7 @@
             "type": "array"
           },
           "stageBreakdown": {
-            "description": "Student service-stage breakdown. [学生阶段分布]",
+            "description": "Students per target title and 求职类型. [学生求职类型分布]",
             "items": {
               "$ref": "#/components/schemas/BdAnalyticsStageBreakdownEntryResponseDto"
             },
@@ -1395,11 +1395,11 @@
       "BdAnalyticsStageBreakdownEntryResponseDto": {
         "properties": {
           "includedInDemand": {
-            "description": "Whether the stage is included in BD demand. [是否计入BD匹配需求]",
+            "description": "Whether the 求职类型 is included in BD demand. [是否计入BD匹配需求]",
             "type": "boolean"
           },
-          "serviceStage": {
-            "description": "Student service stage. [学生服务阶段]",
+          "placementType": {
+            "description": "求职类型: internship, full_time, both, (blank), or a non-standard value as typed. [学生求职类型]",
             "type": "string"
           },
           "studentCount": {
@@ -1413,7 +1413,7 @@
         },
         "required": [
           "title",
-          "serviceStage",
+          "placementType",
           "studentCount",
           "includedInDemand"
         ],
@@ -3003,7 +3003,7 @@
             "type": "string"
           },
           "h1b": {
-            "description": "Required: yes or no for standard BD jobs; guaranteed jobs retain na. Updates validate against the resolved job kind. [普通 BD 岗位必填 yes/no；保岗岗位保留 na；更新按实际岗位类型校验]",
+            "description": "Required: yes, no, or maybe (pending/negotiable) for standard BD jobs; guaranteed jobs retain na. Updates validate against the resolved job kind. [普通 BD 岗位必填 yes/no/maybe（待定/面议）；保岗岗位保留 na；更新按实际岗位类型校验]",
             "type": "string"
           },
           "jobCategories": {
@@ -3180,7 +3180,7 @@
             "type": "string"
           },
           "h1b": {
-            "description": "Required: yes or no for standard BD jobs; guaranteed jobs retain na. Updates validate against the resolved job kind. [普通 BD 岗位必填 yes/no；保岗岗位保留 na；更新按实际岗位类型校验]",
+            "description": "Required: yes, no, or maybe (pending/negotiable) for standard BD jobs; guaranteed jobs retain na. Updates validate against the resolved job kind. [普通 BD 岗位必填 yes/no/maybe（待定/面议）；保岗岗位保留 na；更新按实际岗位类型校验]",
             "type": "string"
           },
           "jobCategories": {
@@ -3304,9 +3304,13 @@
             "type": "string"
           },
           "placementType": {
-            "type": "string"
-          },
-          "serviceStage": {
+            "description": "求职类型 from 求职设置; decides which job types the student matches",
+            "enum": [
+              "internship",
+              "full_time",
+              "both"
+            ],
+            "nullable": true,
             "type": "string"
           },
           "studentId": {
@@ -4345,6 +4349,14 @@
           "locations": {
             "nullable": true,
             "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submittedAt": {
+            "description": "Set with status when all earlier referrals are reviewed, not only recent ones.",
+            "format": "date-time",
+            "type": "string"
           }
         },
         "required": [
@@ -4365,6 +4377,10 @@
               "$ref": "#/components/schemas/DuplicateApplicationGroupDto"
             },
             "type": "array"
+          },
+          "windowDays": {
+            "example": 150,
+            "type": "number"
           }
         },
         "required": [
@@ -4394,7 +4410,7 @@
         "properties": {
           "code": {
             "enum": [
-              "JOB_ALREADY_APPLIED_WITHIN_5_DAYS"
+              "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED"
             ],
             "type": "string"
           },
@@ -7414,7 +7430,7 @@
             "type": "string"
           },
           "jobLink": {
-            "description": "Job link URL. [职位链接]",
+            "description": "Job link URL. Required unless marketCode is domestic. [职位链接，国内岗位选填]",
             "example": "https://example.com/job/123",
             "type": "string"
           },
@@ -7444,8 +7460,16 @@
             "example": "San Francisco, CA",
             "type": "string"
           },
+          "marketCode": {
+            "description": "Where the job is. Defaults to overseas. [国内/海外岗位，默认海外]",
+            "enum": [
+              "domestic",
+              "overseas"
+            ],
+            "type": "string"
+          },
           "mentorId": {
-            "description": "Mentor user ID (UUID string). [导师用户ID(UUID字符串)]",
+            "description": "Mentor user ID (UUID string). Required unless marketCode is domestic. [导师用户ID(UUID字符串)，国内岗位选填]",
             "example": "123e4567-e89b-12d3-a456-426614174000",
             "format": "uuid",
             "type": "string"
@@ -7470,12 +7494,10 @@
         },
         "required": [
           "studentId",
-          "mentorId",
           "contractId",
           "jobType",
           "resumeSubmittedDate",
           "jobTitle",
-          "jobLink",
           "companyName"
         ],
         "type": "object"
@@ -8191,6 +8213,8 @@
           "field": {
             "enum": [
               "studentName",
+              "proxyType",
+              "questionnaireStatus",
               "questionnaireType",
               "product",
               "studentStatus",
@@ -8495,6 +8519,8 @@
           "field": {
             "enum": [
               "studentName",
+              "proxyType",
+              "questionnaireStatus",
               "questionnaireType",
               "product",
               "studentStatus",
@@ -10921,15 +10947,113 @@
         ],
         "type": "object"
       },
+      "StudentContractWithDatesItemDto": {
+        "properties": {
+          "contractEndDate": {
+            "description": "Contract end date (合同结束日期)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "contractNumber": {
+            "description": "Contract number",
+            "type": "string"
+          },
+          "createdAt": {
+            "description": "Created at",
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency": {
+            "description": "Currency",
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "description": "Contract ID (UUID)",
+            "type": "string"
+          },
+          "productName": {
+            "description": "Product name from snapshot",
+            "type": "string"
+          },
+          "productSnapshotId": {
+            "description": "Product snapshot ID",
+            "type": "string"
+          },
+          "signingDate": {
+            "description": "Contract signing date (签约日期)",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "status": {
+            "description": "New Student Status of the contract; null for viewers outside internal staff",
+            "enum": [
+              "Active",
+              "At risk",
+              "Completed - ended",
+              "Completed - placed",
+              "Completed - refunded",
+              "In progress",
+              "No refund, Service Continues",
+              "On hold",
+              "Switch-to-China",
+              "Urgent"
+            ],
+            "nullable": true,
+            "type": "string",
+            "x-sa2-masked-roles": [
+              "student",
+              "mentor",
+              "PartnerCounselor",
+              "ProxyPartner"
+            ],
+            "x-sa2-visible-roles": [
+              "counselor",
+              "PlacementCounselor",
+              "PlacementCounselorManager",
+              "SupportCounselor",
+              "sales",
+              "SalesAdmin",
+              "Market",
+              "bd",
+              "TalentAdmin",
+              "admin"
+            ]
+          },
+          "studentId": {
+            "description": "Student ID (UUID)",
+            "type": "string"
+          },
+          "totalAmount": {
+            "description": "Total amount",
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "Updated at",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "studentId",
+          "contractNumber",
+          "productName",
+          "status",
+          "totalAmount",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object"
+      },
       "StudentContractsWithStatsResponseDto": {
         "properties": {
           "data": {
             "description": "All contracts for the student [该学生的全部合同]",
             "items": {
-              "items": {
-                "type": "studentContractWithDatesItemDto"
-              },
-              "type": "array"
+              "$ref": "#/components/schemas/StudentContractWithDatesItemDto"
             },
             "type": "array"
           },
@@ -10944,10 +11068,19 @@
             "format": "date-time",
             "nullable": true,
             "type": "string"
+          },
+          "validContractIds": {
+            "description": "Contracts eligible for resume upload, newest first",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
           }
         },
         "required": [
-          "data"
+          "data",
+          "validContractIds"
         ],
         "type": "object"
       },
@@ -11768,7 +11901,13 @@
         "summary": "Fix the rows of one category and week for download",
         "tags": [
           "Job Archive"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin"
+          ]
+        }
       }
     },
     "/api/admin/job-archive/exports/{id}/confirm": {
@@ -11804,7 +11943,13 @@
         "summary": "Record that every part of the export was saved",
         "tags": [
           "Job Archive"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin"
+          ]
+        }
       }
     },
     "/api/admin/job-archive/exports/{id}/delete": {
@@ -11843,7 +11988,13 @@
         "summary": "Delete the next batches of a confirmed export's rows; repeat until done",
         "tags": [
           "Job Archive"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin"
+          ]
+        }
       }
     },
     "/api/admin/job-archive/exports/{id}/parts/{part}": {
@@ -11891,7 +12042,13 @@
         "summary": "Download one part as gzipped CSV (PostgreSQL COPY format)",
         "tags": [
           "Job Archive"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin"
+          ]
+        }
       }
     },
     "/api/admin/job-archive/table-stats": {
@@ -11921,7 +12078,13 @@
         "summary": "Largest tables with their dead rows",
         "tags": [
           "Job Archive"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin"
+          ]
+        }
       }
     },
     "/api/admin/job-archive/weeks": {
@@ -11948,7 +12111,13 @@
         "summary": "Expired, unapplied recommended jobs by category and expiry week",
         "tags": [
           "Job Archive"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin"
+          ]
+        }
       }
     },
     "/api/contracts/students/{studentId}/with-stats": {
@@ -11992,7 +12161,70 @@
         "summary": "Get all contracts for a student with date stats",
         "tags": [
           "Contracts"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "bd",
+            "TalentAdmin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student contracts",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own contracts",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Staff access by role",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "counselor",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_contract"
+          }
+        }
       }
     },
     "/api/dashboard/counselor/job-recommendation-reminders": {
@@ -12035,7 +12267,13 @@
         "summary": "Get counselor BD job recommendation reminders",
         "tags": [
           "Counselor Dashboard"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor"
+          ]
+        }
       }
     },
     "/api/files/upload": {
@@ -12074,7 +12312,10 @@
         "summary": "Upload file to S3",
         "tags": [
           "S3 Files"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/interview-registration-grid/candidates": {
@@ -12156,7 +12397,17 @@
         "summary": "The student's applications for the register dialog, closest match first",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/delete": {
@@ -12194,7 +12445,17 @@
         "summary": "Remove ticked registrations from the list (admins and 代投主管)",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/layout": {
@@ -12221,7 +12482,17 @@
         "summary": "Team layout, the user's own hidden fields and last settings, and the fields",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/people-options": {
@@ -12266,7 +12537,17 @@
         "summary": "People a people column can be filtered by or set to",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/query": {
@@ -12303,7 +12584,17 @@
         "summary": "Registrations filtered, sorted, grouped and paged",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/student-grade": {
@@ -12350,7 +12641,17 @@
         "summary": "学生定级 shown in the register dialog",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/{id}/cell": {
@@ -12389,7 +12690,17 @@
         "summary": "Set one editable cell of a registration",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/{id}/milestone": {
@@ -12428,7 +12739,17 @@
         "summary": "Correct when the invitation or the offer arrived",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/{id}/offer": {
@@ -12476,7 +12797,17 @@
         "summary": "Record the offer, or correct its time and attachment",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/interview-registration-grid/{id}/rounds/{round}": {
@@ -12544,7 +12875,17 @@
         "summary": "Save a round's time, 是否参与 and status",
         "tags": [
           "Interview Registration Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/job-market-stats/overview": {
@@ -12585,7 +12926,17 @@
         "summary": "Open US postings of every tracked job title in one month",
         "tags": [
           "Job Market Stats"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/job-market-stats/titles/{titleKey}": {
@@ -12634,7 +12985,17 @@
         "summary": "Distributions and monthly trend of one tracked job title",
         "tags": [
           "Job Market Stats"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/applications/china-actions": {
@@ -12721,7 +13082,16 @@
         "summary": "Create a domestic China job action",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/applications/china-recommendations/batch": {
@@ -12810,7 +13180,15 @@
         "summary": "Batch recommend domestic China jobs to a proxy student",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/applications/proxy": {
@@ -12863,7 +13241,7 @@
                 }
               }
             },
-            "description": "JOB_ALREADY_APPLIED_WITHIN_5_DAYS: Review matching applications before continuing."
+            "description": "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED: Review matching applications before continuing."
           }
         },
         "security": [
@@ -12874,7 +13252,18 @@
         "summary": "Create a proxy job application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/applications/proxy/mismatched": {
@@ -12918,7 +13307,18 @@
         "summary": "Mark proxy job application as mismatched",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/applications/proxy/{applicationId}": {
@@ -12958,7 +13358,20 @@
         "summary": "Delete proxy job application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/applications/proxy/{applicationId}/adopt-email-suggestion": {
@@ -13011,12 +13424,23 @@
         "summary": "Adopt an AI email status suggestion for a proxy application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/applications/proxy/{applicationId}/student": {
       "patch": {
-        "description": "Reassigns the studentId of a proxy job application in place. Refunds one ProxyApplication entitlement to the original student and charges one to the new student atomically. Refuses if the new student already has an active proxy application for the same job. [原地更换代投申请的学生。原子地退还原学生一次 ProxyApplication 权益并向新学生扣一次。若新学生在同一岗位已存在 active 代投记录则拒绝。]",
+        "description": "Reassigns the studentId of a proxy job application in place. Refunds any existing charge and charges the new student only for a visible, previously billed application in the same transaction. Refuses if the new student already has an active proxy application for the same job. [原地更换代投申请的学生。同一事务内退还原有扣次，仅当记录可见且原先已扣次时向新学生扣一次。若新学生在同一岗位已存在 active 代投记录则拒绝。]",
         "operationId": "PlacementDirectController_changeProxyStudent",
         "parameters": [
           {
@@ -13095,7 +13519,20 @@
         "summary": "Reassign proxy job application student",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/bd-applications/{applicationId}/mentor": {
@@ -13146,7 +13583,18 @@
         "summary": "Assign BD owner for a BD application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/bd-company-registrations": {
@@ -13217,7 +13665,14 @@
         "summary": "List BD company registrations",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       },
       "post": {
         "description": "Creates a company registration record. [创建保岗企业登记记录]",
@@ -13253,7 +13708,14 @@
         "summary": "Create BD company registration",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-company-registrations/parse": {
@@ -13303,7 +13765,14 @@
         "summary": "Parse BD company registration file",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-company-registrations/with-jobs": {
@@ -13341,7 +13810,14 @@
         "summary": "Create a BD company registration with guaranteed jobs",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-company-registrations/{id}": {
@@ -13371,7 +13847,14 @@
         "summary": "Delete BD company registration",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       },
       "get": {
         "description": "Returns one company registration record. BD users can only access records assigned to them. [查询单条保岗企业登记详情；BD 仅可查看分配给自己的记录]",
@@ -13406,7 +13889,14 @@
         "summary": "Get BD company registration detail",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       },
       "patch": {
         "description": "Updates a company registration and synchronizes company-owned fields to linked guaranteed jobs. BD users can only edit records assigned to them; admins can edit any record. [更新保岗企业登记并同步企业级字段至关联保岗岗位；BD 仅可修改分配给自己的记录，管理员可修改任意记录]",
@@ -13451,7 +13941,14 @@
         "summary": "Update BD company registration",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-company-registrations/{id}/jobs": {
@@ -13488,7 +13985,14 @@
         "summary": "List guaranteed jobs for a BD company registration",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-company-registrations/{id}/status": {
@@ -13528,7 +14032,14 @@
         "summary": "Update BD company registration status",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs": {
@@ -13566,7 +14077,14 @@
         "summary": "Create BD job",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/analyze": {
@@ -13612,7 +14130,20 @@
         "summary": "Analyze BD job JD",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/parse-jd": {
@@ -13662,7 +14193,20 @@
         "summary": "Parse JD file to text",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/recommendations/batch": {
@@ -13700,7 +14244,19 @@
         "summary": "Batch recommend BD applications",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/{jobId}": {
@@ -13730,7 +14286,14 @@
         "summary": "Delete BD job",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       },
       "patch": {
         "description": "Updates a BD job. Standard jobs may transfer the publisher with createdBy; guaranteed jobs derive publisher and company-owned fields from the linked company registration. [更新 BD 岗位；普通 BD 岗位可通过 createdBy 调整发布者，保岗岗位取关联企业的负责人及企业级字段]",
@@ -13775,7 +14338,14 @@
         "summary": "Update BD job",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/{jobId}/activate": {
@@ -13805,7 +14375,14 @@
         "summary": "Activate BD job",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/{jobId}/expire": {
@@ -13835,7 +14412,14 @@
         "summary": "Expire BD job",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/bd-jobs/{jobId}/matching-students": {
@@ -13935,7 +14519,20 @@
         "summary": "Query BD matching students",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/interview-registrations/{id}/register": {
@@ -13983,7 +14580,17 @@
         "summary": "Create a job application from a manual interview registration",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/interview-registrations/{id}/register-existing": {
@@ -14032,7 +14639,17 @@
         "summary": "Register an interview on an application the student already has",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/interview-registrations/{id}/status": {
@@ -14080,7 +14697,17 @@
         "summary": "Change interview registration application status",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/interview-registrations/{id}/upload": {
@@ -14117,7 +14744,17 @@
         "summary": "Delete an unreferenced interview registration upload",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/job-applications/{id}/rollback": {
@@ -14171,7 +14808,22 @@
         "summary": "Rollback job application status",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "bd",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/job-applications/{id}/status": {
@@ -14268,7 +14920,24 @@
         "summary": "Update job application status",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "bd",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/job-positions": {
@@ -14309,7 +14978,18 @@
         "summary": "Create a new job position",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/job-positions/{id}/expire": {
@@ -14359,7 +15039,21 @@
         "summary": "Mark job position as expired",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/job-positions/{id}/unable-to-apply": {
@@ -14403,7 +15097,21 @@
         "summary": "Mark a job position as unable to apply",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/placement/referral-companies": {
@@ -14533,7 +15241,18 @@
         "summary": "List referral companies",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "student",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       },
       "post": {
         "operationId": "PlacementReferralCompanyController_createReferralCompany",
@@ -14568,7 +15287,14 @@
         "summary": "Create a referral company",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/referral-companies/{id}": {
@@ -14598,7 +15324,14 @@
         "summary": "Soft-delete a referral company",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin"
+          ]
+        }
       },
       "get": {
         "operationId": "PlacementReferralCompanyController_getReferralCompany",
@@ -14633,7 +15366,18 @@
         "summary": "Get a referral company",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin",
+            "student",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       },
       "patch": {
         "operationId": "PlacementReferralCompanyController_updateReferralCompany",
@@ -14678,7 +15422,14 @@
         "summary": "Update a referral company",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/referral-companies/{id}/mentors": {
@@ -14725,7 +15476,14 @@
         "summary": "Attach a mentor to a referral company",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/referral-companies/{id}/mentors/{mentorLinkId}": {
@@ -14764,7 +15522,14 @@
         "summary": "Detach a mentor from a referral company",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin"
+          ]
+        }
       },
       "patch": {
         "description": "Binds an unmatched source name to a real mentor, or updates its availability/note. [将未匹配的原始姓名关联到导师，或更新可推状态与备注]",
@@ -14819,7 +15584,14 @@
         "summary": "Claim or update a referral company mentor",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "admin"
+          ]
+        }
       }
     },
     "/api/placement/referrals/manual": {
@@ -14863,7 +15635,8 @@
                       "properties": {
                         "code": {
                           "enum": [
-                            "REFERRAL_ALREADY_EXISTS"
+                            "REFERRAL_ALREADY_EXISTS",
+                            "REFERRAL_DUPLICATE_SAME_DAY"
                           ],
                           "type": "string"
                         },
@@ -14908,7 +15681,18 @@
         "summary": "Create manual referral application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/referrals/manual/virtual-job-link": {
@@ -14945,7 +15729,18 @@
         "summary": "Generate virtual job link for manual referral",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/referrals/recommendations/batch": {
@@ -14985,7 +15780,7 @@
                 }
               }
             },
-            "description": "JOB_ALREADY_APPLIED_WITHIN_5_DAYS: Review matching applications before continuing."
+            "description": "DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED: Review matching applications before continuing."
           }
         },
         "security": [
@@ -14996,7 +15791,18 @@
         "summary": "Batch recommend referral applications",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/placement/referrals/{applicationId}/mentor": {
@@ -15047,7 +15853,18 @@
         "summary": "Assign mentor for a referral application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/proxy-permission/accounts": {
@@ -15077,7 +15894,14 @@
         "summary": "代投账号资料: Zoho mailbox, passwords and past holders of each account",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-permission/accounts/{userId}": {
@@ -15124,7 +15948,14 @@
         "summary": "Save the 代投账号资料 fields sent; empty clears one",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-permission/counselors/{counselorId}/students": {
@@ -15173,7 +16004,14 @@
         "summary": "Batch remove students from a counselor (type='daitou')",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       },
       "get": {
         "operationId": "ProxyPermissionController_listCounselorStudents",
@@ -15228,7 +16066,14 @@
         "summary": "Get students assigned to a counselor for proxy permission",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       },
       "post": {
         "operationId": "ProxyPermissionController_batchAddStudents",
@@ -15273,7 +16118,14 @@
         "summary": "Batch add students to a counselor for proxy permission (type='daitou')",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-permission/counselors/{counselorId}/students/count": {
@@ -15316,7 +16168,14 @@
         "summary": "Get total count of students assigned to a counselor for proxy permission",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-permission/reset-password": {
@@ -15376,7 +16235,14 @@
         "summary": "Batch reset passwords for one or more PlacementCounselor users",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-permission/students/search": {
@@ -15440,7 +16306,14 @@
         "summary": "Search students and their available proxy contracts",
         "tags": [
           "Proxy Permission"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-students": {
@@ -15577,7 +16450,16 @@
         "summary": "代投学生列表（mine / all）",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-students-grid/people-options": {
@@ -15621,7 +16503,16 @@
         "summary": "People a people column can be filtered by",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       }
     },
     "/api/proxy-students-grid/query": {
@@ -15658,7 +16549,16 @@
         "summary": "Proxy students filtered, sorted, grouped and paged",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       }
     },
     "/api/proxy-students-grid/teacher-load": {
@@ -15688,7 +16588,16 @@
         "summary": "Each 代投 teacher's summed weekly quota over P0–P2 students (managers and admins)",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       }
     },
     "/api/proxy-students-grid/views": {
@@ -15715,7 +16624,16 @@
         "summary": "Shared views (公共, 锁定) and the user's own (个人), with the fields",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       },
       "post": {
         "operationId": "ProxyStudentsGridController_createView",
@@ -15750,7 +16668,16 @@
         "summary": "Create a view; 公共 and 锁定 ones by placement managers and admins",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       }
     },
     "/api/proxy-students-grid/views/{viewId}": {
@@ -15794,7 +16721,16 @@
         "summary": "Delete a view (409 when shared views changed)",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       },
       "patch": {
         "operationId": "ProxyStudentsGridController_updateView",
@@ -15838,7 +16774,16 @@
         "summary": "Rename, protect, move first or configure a view (409 when shared views changed)",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       }
     },
     "/api/proxy-students-grid/{studentId}/cell": {
@@ -15887,7 +16832,16 @@
         "summary": "Save a cell of the student's row, or of a split student's 国内 row (line=domestic); answers with the student's rows",
         "tags": [
           "Proxy Students Grid"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "counselor"
+          ]
+        }
       }
     },
     "/api/proxy-students/pending-questionnaire": {
@@ -15945,7 +16899,14 @@
         "summary": "拥有代投服务、未分配代投顾问且尚未提交问卷的学生",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-students/unassigned-daitou": {
@@ -16030,7 +16991,14 @@
         "summary": "已提交问卷但未分配代投顾问的学生列表(管理员/代投主管)[Students with a submitted questionnaire but no daitou counselor]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-students/unassigned-daitou/{studentId}/questionnaire": {
@@ -16067,7 +17035,14 @@
         "summary": "获取指定学生最近一次已提交的代投问卷(管理员/代投主管)[Latest submitted daitou questionnaire of a student]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/proxy-students/{studentId}": {
@@ -16104,7 +17079,18 @@
         "summary": "获取指定学生的代投信息（关联顾问/代投机构/代投顾问/代投主管/支持顾问/管理员，顾问与代投机构需存在学生关系）[Get a student's proxy info]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ]
+        }
       }
     },
     "/api/proxy-students/{studentId}/questionnaires": {
@@ -16144,7 +17130,19 @@
         "summary": "获取指定学生全部已提交的代投问卷(学生本人/关联顾问/代投机构/代投顾问/代投主管/支持顾问/管理员)[Submitted proxy questionnaires of a student]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ]
+        }
       }
     },
     "/api/proxy-students/{studentId}/questionnaires/{questionnaireId}": {
@@ -16190,7 +17188,18 @@
         "summary": "顾问获取学生单条已提交问卷 [Get a student's submitted questionnaire as counselor]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "ProxyPartner"
+          ]
+        }
       },
       "patch": {
         "operationId": "ProxyStudentsController_patchCounselorQuestionnaire",
@@ -16244,7 +17253,16 @@
         "summary": "顾问修改学生已提交问卷 [Counselor edits a student's submitted questionnaire]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "SupportCounselor",
+            "ProxyPartner"
+          ]
+        }
       }
     },
     "/api/proxy-students/{studentId}/questionnaires/{questionnaireId}/files": {
@@ -16300,7 +17318,16 @@
         "summary": "顾问为学生已提交问卷附件文件 [Counselor attaches a file to a submitted questionnaire]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "SupportCounselor",
+            "ProxyPartner"
+          ]
+        }
       }
     },
     "/api/proxy-students/{studentId}/questionnaires/{questionnaireId}/files/{fileId}": {
@@ -16355,7 +17382,16 @@
         "summary": "顾问从学生已提交问卷上分离文件 [Counselor detaches a file from a submitted questionnaire]",
         "tags": [
           "Proxy Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "SupportCounselor",
+            "ProxyPartner"
+          ]
+        }
       }
     },
     "/api/query/placement/bd-analytics": {
@@ -16485,7 +17521,15 @@
         "summary": "Query BD job analytics dashboard",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "bd"
+          ]
+        }
       }
     },
     "/api/query/placement/bd-analytics/details": {
@@ -16645,7 +17689,15 @@
         "summary": "Query BD analytics detail records",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "bd"
+          ]
+        }
       }
     },
     "/api/query/placement/bd-applications/{applicationId}/assignment-context": {
@@ -16686,7 +17738,21 @@
         "summary": "Get BD application assignment context",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "bd",
+            "student",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/query/placement/interview-registrations/{id}/history": {
@@ -16725,7 +17791,17 @@
         "summary": "Get interview registration status history",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/query/placement/job-applications": {
@@ -17196,7 +18272,24 @@
         "summary": "Query job applications",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "mentor",
+            "admin",
+            "bd",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/query/placement/job-applications/not-interested-job-ids": {
@@ -17241,7 +18334,20 @@
         "summary": "Query not interested job IDs",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/query/placement/job-applications/recommended-job-ids": {
@@ -17330,7 +18436,10 @@
         "summary": "Query recommended job IDs",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/query/placement/job-applications/student-job-ids": {
@@ -17375,7 +18484,22 @@
         "summary": "Query student placement job IDs",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "student",
+            "admin",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor"
+          ]
+        }
       }
     },
     "/api/query/placement/job-applications/{id}/emails": {
@@ -17415,7 +18539,21 @@
         "summary": "Get the email timeline of a proxy job application",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "admin"
+          ]
+        }
       }
     },
     "/api/query/placement/job-applications/{id}/history": {
@@ -17459,7 +18597,10 @@
         "summary": "Get job application status history",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/query/placement/jobs": {
@@ -17891,7 +19032,10 @@
         "summary": "Query jobs",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/query/placement/jobs/total": {
@@ -18323,7 +19467,10 @@
         "summary": "Query job total",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt"
+        }
       }
     },
     "/api/query/placement/proxy-analytics": {
@@ -18425,7 +19572,14 @@
         "summary": "Query proxy analytics dashboard",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselorManager"
+          ]
+        }
       }
     },
     "/api/query/placement/proxy-analytics/details": {
@@ -18572,7 +19726,14 @@
         "summary": "Query proxy analytics detail records",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "PlacementCounselorManager"
+          ]
+        }
       }
     },
     "/api/query/placement/proxy-stats": {
@@ -18676,7 +19837,21 @@
         "summary": "Query proxy stats",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "admin",
+            "SupportCounselor",
+            "PlacementCounselorManager",
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/query/placement/referrals/recommendations/precheck": {
@@ -18732,7 +19907,18 @@
         "summary": "Pre-check referral recommendation conflicts",
         "tags": [
           "Placement"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PartnerCounselor",
+            "sales",
+            "SalesAdmin",
+            "Market"
+          ]
+        }
       }
     },
     "/api/students/listOfCounselorView": {
@@ -18893,7 +20079,22 @@
         "summary": "Get paginated student list for counselor view with school and major names",
         "tags": [
           "Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "SupportCounselor",
+            "admin",
+            "PartnerCounselor",
+            "Sales",
+            "SalesAdmin",
+            "Market",
+            "bd"
+          ]
+        }
       }
     },
     "/api/students/proxyStatus": {
@@ -18923,7 +20124,15 @@
         "summary": "Update proxy status for one or more students (unified single + batch)",
         "tags": [
           "Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/students/proxyWeeklyQuota": {
@@ -18953,7 +20162,15 @@
         "summary": "Update proxy weekly application quota for one or more students (null clears the value)",
         "tags": [
           "Students"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "PlacementCounselor",
+            "PlacementCounselorManager",
+            "admin"
+          ]
+        }
       }
     },
     "/api/students/{studentId}/profile/external-proxy-record-access": {
@@ -19000,7 +20217,59 @@
         "summary": "Show or hide one contract's external agency submissions to the student",
         "tags": [
           "Student Profile"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "admin"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student profiles",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own profile",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Staff access by role",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "counselor",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_profile"
+          }
+        }
       }
     },
     "/api/students/{studentId}/profile/proxy-record-access": {
@@ -19046,7 +20315,59 @@
         "summary": "Update student proxy record access",
         "tags": [
           "Student Profile"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "admin"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student profiles",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own profile",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Staff access by role",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "counselor",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_profile"
+          }
+        }
       }
     },
     "/api/students/{studentId}/profile/referral-record-access": {
@@ -19092,7 +20413,59 @@
         "summary": "Update student referral record access",
         "tags": [
           "Student Profile"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "admin"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student profiles",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own profile",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Staff access by role",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "counselor",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_profile"
+          }
+        }
       }
     },
     "/api/students/{studentId}/profile/referral-record-access/batch-recommend": {
@@ -19128,7 +20501,59 @@
         "summary": "Recommend the newest matching active referral jobs to the student in one batch",
         "tags": [
           "Student Profile"
-        ]
+        ],
+        "x-sa2-access": {
+          "auth": "jwt",
+          "rolesAnyOf": [
+            "counselor",
+            "PlacementCounselor",
+            "admin"
+          ],
+          "rowScopes": {
+            "idParam": "studentId",
+            "policies": [
+              {
+                "description": "All student profiles",
+                "roles": [
+                  "admin"
+                ],
+                "scope": "org:all"
+              },
+              {
+                "description": "Own profile",
+                "roles": [
+                  "student"
+                ],
+                "scope": "student:self"
+              },
+              {
+                "description": "Assigned students only",
+                "roles": [
+                  "mentor"
+                ],
+                "scope": "mentor:assigned_student"
+              },
+              {
+                "description": "Staff access by role",
+                "roles": [
+                  "bd",
+                  "TalentAdmin",
+                  "counselor",
+                  "PlacementCounselor",
+                  "PartnerCounselor",
+                  "sales",
+                  "SalesAdmin",
+                  "Market",
+                  "PlacementCounselorManager",
+                  "SupportCounselor",
+                  "ProxyPartner"
+                ],
+                "scope": "org:all"
+              }
+            ],
+            "resource": "student_profile"
+          }
+        }
       }
     }
   }
