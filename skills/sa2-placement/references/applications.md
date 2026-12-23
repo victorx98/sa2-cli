@@ -56,7 +56,7 @@ sa2 applications emails --id ID
 
 ### 5 天内重复投递
 
-改为 `submitted` 时，如果该学生 5 天内已投过相同或相近的岗位，服务端返回 `JOB_ALREADY_APPLIED_WITHIN_5_DAYS`，`error.details.duplicates` 列出每个候选的已投岗位（公司、岗位名、地点、链接）。
+改为 `submitted` 时，如果该学生 5 天内已投过相同或相近的岗位，服务端返回 `DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED`，`error.details.duplicates` 列出每个候选的已投岗位（公司、岗位名、地点、链接）。
 
 1. 把每组重复岗位展示给用户，逐个确认是否仍要继续。
 2. 对确认继续的候选，原样使用返回的 `candidateKey` 和 `matchToken`，写入 JSON 文件：`{"duplicateReview":{"confirmedCandidates":[{"candidateKey":"…","matchToken":"…"}]}}`；放弃的候选写入 `skippedCandidateKeys`。

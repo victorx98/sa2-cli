@@ -10,9 +10,29 @@ import (
 	"github.com/victorx98/sa2-cli/internal/app"
 )
 
+func TestStudentsListRejectsStudentBeforeRosterRequest(t *testing.T) {
+	api := new(fixture)
+	api.set(func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("unexpected roster request: %s", r.URL.Path)
+		w.WriteHeader(http.StatusForbidden)
+	})
+	h := startHarness(t, api.serve)
+	h.login()
+	h.expect(h.command("", "", "students", "list"), 3, "PREFLIGHT_ROLE_FORBIDDEN")
+}
+
 func TestStudentsListUsesSignedInScope(t *testing.T) {
 	api := new(fixture)
-	h := startHarness(t, api.serve)
+	h := startHarness(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/auth/login" || r.URL.Path == "/api/auth/refresh" {
+			writeJSON(w, 200, map[string]any{
+				"accessToken": mockAccess, "refreshToken": mockRefresh,
+				"user": map[string]any{"id": boundaryID, "email": "243099926@qq.com", "roles": []map[string]string{{"enName": "counselor"}}},
+			})
+			return
+		}
+		api.serve(w, r)
+	})
 	api.set(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet || r.URL.Path != "/api/students/listOfCounselorView" ||
 			r.Header.Get("Authorization") != "Bearer "+mockAccess {

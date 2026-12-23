@@ -50,7 +50,7 @@ sa2 proxy questionnaires get --student-id STUDENT_ID --questionnaire-id ID
 
 ## 代投投递
 
-- **新建**：`proxy applications create`，JSON 含 `jobId`、`studentId`、`contractId`。会**扣学生一次代投权益**。出现 `JOB_ALREADY_APPLIED_WITHIN_5_DAYS` 时按[投递记录](applications.md)中"5 天内重复投递"的步骤处理。
+- **新建**：`proxy applications create`，JSON 含 `jobId`、`studentId`、`contractId`。会**扣学生一次代投权益**。出现 `DUPLICATE_JOB_APPLICATION_REVIEW_REQUIRED` 时按[投递记录](applications.md)中"5 天内重复投递"的步骤处理。
 - **标记不匹配**：`proxy applications mismatch`，JSON 含 `jobId`、`studentId`，该岗位以后不再推给这个学生。
 - **删除**：`sa2 proxy applications delete --application-id ID`，会把这次扣掉的代投权益**退还**给学生。
 - **换学生**：`proxy applications reassign`，JSON 含 `newStudentId`、`newContractId`、`changeReason`；原学生退回一次权益，新学生扣一次。
